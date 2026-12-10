@@ -6,7 +6,7 @@
 
 | 页面 | 交互 |
 | --- | --- |
-| [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Max。项目和聊天记录保存在当前浏览器。 |
+| [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Off。项目和聊天记录保存在当前浏览器。 |
 | [Token activity](https://gaomingze.com/#profile) | 按天、按周或累计查看我公开的 Codex 用量。图表读取仓库里的聚合快照，更新日期取决于最近一次发布。 |
 | [Guestbook](https://gaomingze.com/#guestbook) | 留下公开消息，或展开一条留言回复。首次发言时会获得匿名身份。 |
 
