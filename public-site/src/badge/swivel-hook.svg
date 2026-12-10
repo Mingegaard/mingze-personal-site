@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="193" viewBox="0 0 108 193" fill="none">
+  <defs>
+    <linearGradient id="nickel" x1="0" x2="1" y1="0" y2=".75" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e0e0e0"/><stop offset=".14" stop-color="#969696"/>
+      <stop offset=".32" stop-color="#282828"/><stop offset=".48" stop-color="#606060"/>
+      <stop offset=".60" stop-color="#b1b1b1"/><stop offset=".77" stop-color="#454545"/>
+      <stop offset=".91" stop-color="#747474"/><stop offset="1" stop-color="#272727"/>
+    </linearGradient>
+    <linearGradient id="shaft">
+      <stop stop-color="#313131"/><stop offset=".23" stop-color="#858585"/>
+      <stop offset=".35" stop-color="#d0d0d0"/><stop offset=".58" stop-color="#606060"/>
+      <stop offset=".86" stop-color="#272727"/><stop offset="1" stop-color="#808080"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx=".32" cy=".26" r=".84">
+      <stop stop-color="#f7f7f7"/><stop offset=".33" stop-color="#c3c3c3"/>
+      <stop offset=".7" stop-color="#777"/><stop offset=".89" stop-color="#444"/>
+      <stop offset="1" stop-color="#b9b9b9"/>
+    </radialGradient>
+    <mask id="around-fold">
+      <rect width="108" height="164" fill="white"/>
+      <rect x="12.25" width="83.5" height="32" rx="1" fill="black"/>
+    </mask>
+    <linearGradient id="cast-face" x1="0" y1=".18" x2=".95" y2=".74">
+      <stop stop-color="#b2b2b2"/><stop offset=".1" stop-color="#686868"/>
+      <stop offset=".31" stop-color="#4b4b4b"/><stop offset=".69" stop-color="#373737"/>
+      <stop offset=".9" stop-color="#646464"/><stop offset="1" stop-color="#999"/>
+    </linearGradient>
+    <linearGradient id="gate-face" x1="0" y1=".75" x2=".92" y2=".13">
+      <stop stop-color="#262626"/><stop offset=".35" stop-color="#4e4e4e"/>
+      <stop offset=".77" stop-color="#8c8c8c"/><stop offset="1" stop-color="#585858"/>
+    </linearGradient>
+    <radialGradient id="pivot-well" cx=".43" cy=".36" r=".67">
+      <stop stop-color="#454545"/><stop offset=".67" stop-color="#414141"/>
+      <stop offset=".85" stop-color="#252525"/><stop offset="1" stop-color="#858585"/>
+    </radialGradient>
+    <mask id="through-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="193">
+      <path d="M0 0H108V193H61L53 184L43 179L0 174Z" fill="white"/>
+      <circle cx="54" cy="177.19" r="14.84" fill="white"/>
+    </mask>
+    <path id="bail" d="M12 31H96Q103 31 101 39C98 51 81 59 66 65Q54 71 42 65C27 59 10 52 7 39Q5 31 12 31Z"/>
+    <path id="casting" d="M134 104L222 105C222 129 228 155 234 186L246 252Q248 261 243 266L219 276Q215 278 210 272C197 257 179 249 162 250C141 251 127 264 119 282C107 310 101 339 101 363C101 397 119 424 147 434C165 441 186 438 201 431C223 420 237 396 238 371L239 354Q239 347 246 343L254 339Q258 338 261 345C273 378 261 426 231 447C209 462 184 467 157 462C115 456 83 430 73 390C66 364 69 338 75 307L101 210C114 165 126 120 134 104Z"/>
+  </defs>
+  <!-- The folded webbing wraps the straight bar. -->
+  <g mask="url(#around-fold)" stroke-linejoin="round">
+    <use href="#bail" stroke="#282828" stroke-width="9.15"/>
+    <use href="#bail" stroke="url(#nickel)" stroke-width="6.8"/>
+    <path d="M8 36C8 48 25 58 42 64M65 64C80 58 93 52 98 46" stroke="#dfdfdf" stroke-opacity=".8" stroke-width="1.15"/>
+  </g>
+  <circle cx="54" cy="10.5" r="6.8" fill="#1a1a1a" opacity=".4"/>
+  <circle cx="54" cy="10" r="6.3" fill="url(#rivet)" stroke="#656565" stroke-width=".65"/>
+  <path d="M49.2 9.5A5 5 0 0 1 54.4 5.3" stroke="#f0f0f0" stroke-width=".85" stroke-linecap="round"/>
+  <!-- Axle, rotating collar and retaining flange. -->
+  <path d="M50 64Q54 66 58 64L58 72H50Z" fill="url(#shaft)" stroke="#393939" stroke-width="1.4"/>
+  <rect x="46.5" y="70.5" width="15" height="12" rx="3.5" fill="url(#shaft)" stroke="#393939" stroke-width="1.5"/>
+  <path d="M47.5 74Q54 76 60.5 74M48.5 79.7Q54 81 59.5 79.7" stroke="#292929" stroke-width="1"/>
+  <rect x="49" y="81" width="10" height="5" rx="2" fill="url(#shaft)" stroke="#383838" stroke-width="1.2"/>
+  <!-- The broad cast body is continuous from the spindle shoulder to the fixed hook nose. -->
+  <g mask="url(#through-hole)">
+    <g transform="translate(7.8 53) scale(.258 .285)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M114 205C105 218 98 223 82 225L58 229C37 232 24 246 27 261C30 275 39 284 52 283L90 279L102 255Z" fill="url(#cast-face)" stroke="#292929" stroke-width="4"/>
+      <path d="M30 250C35 238 47 233 60 231L83 227" stroke="#a7a7a7" stroke-width="3"/>
+      <path d="M208 267L240 257L256 314C259 324 257 328 252 332L241 339Q232 344 230 334Z" fill="url(#gate-face)" stroke="#282828" stroke-width="4"/>
+      <path d="M242 268L254 315Q256 322 253 326" stroke="#aaa" stroke-width="2.8"/>
+      <use href="#casting" transform="translate(4 1.2)" fill="#262626" stroke="#292929" stroke-width="4"/>
+      <use href="#casting" fill="url(#cast-face)" stroke="#323232" stroke-width="3.5"/>
+      <path d="M136 129L218 131" stroke="#c1c1c1" stroke-width="3.7"/>
+      <path d="M107 203C115 174 125 134 131 117M74 363C73 340 77 312 83 291" stroke="#8d8d8d" stroke-width="3"/>
+      <path d="M106 317C115 281 131 253 158 250C180 245 199 257 214 273Q219 277 225 274L240 267" stroke="#c5c5c5" stroke-width="4.2"/>
+      <path d="M106 377C111 408 129 429 151 436C180 446 208 434 224 416" stroke="#969696" stroke-width="3.6"/>
+      <path d="M242 350L252 343Q255 341 257 344M249 413C239 431 224 444 210 450" stroke="#b4b4b4" stroke-width="3.1"/>
+      <ellipse cx="169.5" cy="209.5" rx="23.8" ry="25" fill="#282828" stroke="#989898" stroke-width="3.5"/>
+      <ellipse cx="169.5" cy="209.5" rx="19.2" ry="20.6" fill="url(#pivot-well)"/>
+      <path d="M151 204.7C153 194.8 160.5 188.5 170 188.7M186.8 216.2C183.7 224 177.7 228.4 171.3 229" stroke="#a7a7a7" stroke-width="2.8"/>
+    </g>
+  </g>
+  <rect x="36" y="76.7" width="36" height="6.7" rx="2.3" fill="url(#cast-face)" stroke="#363636" stroke-width="1.05"/>
+  <path d="M37.8 77.7H69.5" stroke="#ababab" stroke-width="1"/>
+</svg>

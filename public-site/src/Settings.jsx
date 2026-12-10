@@ -8,7 +8,7 @@ function SettingsIcon({kind}) {
   </svg>;
 }
 
-export function Settings({t,locale,setLocale,theme,setTheme,fontSize,setFontSize,fontFamily,setFontFamily,store,onClose}) {
+export function Settings({t,locale,setLocale,theme,setTheme,fontSize,setFontSize,fontFamily,setFontFamily,autoReadReplies,setAutoReadReplies,store,onClose}) {
   const dialog=useRef(null), id=useId();
   const [section,setSection]=useState('general');
   const [fontDraft,setFontDraft]=useState(fontFamily), [fontError,setFontError]=useState(false);
@@ -36,6 +36,14 @@ export function Settings({t,locale,setLocale,theme,setTheme,fontSize,setFontSize
             <h3 id={`${id}-appearance`}>{t('settingsAppearance')}</h3>
             <label className="site-setting-row"><span>{t('language')}</span><select value={locale} onChange={event=>setLocale(event.target.value)}>{languages.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
             <div className="site-setting-row"><span id={`${id}-theme`}>{t('appearance')}</span><div className="site-theme-options" role="group" aria-labelledby={`${id}-theme`}>{['light','dark','system'].map(value=><button key={value} type="button" aria-pressed={theme===value} onClick={()=>setTheme(value)}>{t(value)}</button>)}</div></div>
+          </section>
+          <section className="site-settings-group" aria-labelledby={`${id}-sound`}>
+            <h3 id={`${id}-sound`}>{t('siteSound')}</h3>
+            <label className="site-setting-row">
+              <span>{t('autoReadReplies')}</span>
+              <input className="site-setting-switch" type="checkbox" role="switch" checked={autoReadReplies}
+                onChange={event => setAutoReadReplies(event.target.checked)}/>
+            </label>
           </section>
           <section className="site-settings-group" aria-labelledby={`${id}-reading`}>
             <h3 id={`${id}-reading`}>{t('settingsReading')}</h3>

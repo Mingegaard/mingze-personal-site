@@ -3,6 +3,37 @@ import assert from 'node:assert/strict';
 import { createChatStore } from './src/chat-store.js';
 import { CHAT_MODELS, CHAT_EFFORTS, DEFAULT_SELECTION } from './chat-options.mjs';
 
+test('new replies wait for their own playback while saved history remains readable', async t => {
+  storageFor(t);
+  const store = createChatStore({requestChat: async () => ({content: 'Hello'})});
+  const reveals = [];
+  const detach = store.presentNewRepliesWith((text, reveal) => reveals.push(reveal));
+  const visibleOnUpdate = [];
+  store.subscribe(() => {
+    const state = store.getSnapshot();
+    const last = state.chats[0]?.messages.at(-1);
+    if (last?.role === 'assistant') visibleOnUpdate.push(last !== state.pendingReply);
+  });
+
+  store.draft('First question');
+  await store.send();
+  assert.deepEqual(visibleOnUpdate, [false]);
+  const restored = createChatStore();
+  assert.equal(restored.getSnapshot().chats[0].messages.at(-1).content, 'Hello');
+  assert.equal(restored.getSnapshot().pendingReply, null);
+  restored.dispose();
+
+  reveals[0]();
+  assert.deepEqual(visibleOnUpdate, [false, true]);
+  store.draft('Next question');
+  await store.send();
+  reveals[0]();
+  assert.equal(store.getSnapshot().pendingReply, store.getSnapshot().chats[0].messages.at(-1));
+  detach();
+  assert.equal(store.getSnapshot().pendingReply, null);
+  store.dispose();
+});
+
 test('model and effort survive reload, follow each conversation, and reach the request', async t => {
   const values = new Map();
   const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -263,13 +294,13 @@ test('archiving or deleting an active chat prevents a late response from revivin
 });
 
 
-test('migrates all unversioned model choices to official Flash with reasoning off, preserving history', async t => {
+test('migrates all unversioned model choices to official Flash with maximum reasoning, preserving history', async t => {
   const values=storageFor(t);
   let payload;
   t.mock.method(globalThis,'fetch',async(_,options)=>{payload=JSON.parse(options.body);return Response.json({content:'ok'});});
   assert.deepEqual(CHAT_MODELS,[{id:'deepseek-flash',name:'Mingze-V1.0'}]);
   assert.deepEqual(CHAT_EFFORTS,['off','low','medium','high','max']);
-  assert.deepEqual(DEFAULT_SELECTION,{model:'deepseek-flash',reasoningEffort:'off'});
+  assert.deepEqual(DEFAULT_SELECTION,{model:'deepseek-flash',reasoningEffort:'max'});
   for (const previousModel of ['deepseek-flash','deepseek-v4-flash','deepseek-v4-pro']) {
     for (const reasoningEffort of ['off','low','medium','high','max']) {
       const oldSelection={model:previousModel,reasoningEffort};
@@ -285,7 +316,7 @@ test('migrates all unversioned model choices to official Flash with reasoning of
       assert.equal(store.getSnapshot().projectId,'project');
       assert.deepEqual(store.getSnapshot().selection,DEFAULT_SELECTION);
       store.draft('continue');await store.send();
-      assert.equal(payload.model,'deepseek-flash');assert.equal(payload.reasoningEffort,'off');
+      assert.equal(payload.model,'deepseek-flash');assert.equal(payload.reasoningEffort,'max');
       assert.equal(payload.selectionVersion,undefined);
       store.dispose();
       const restored=createChatStore();

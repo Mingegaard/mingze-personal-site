@@ -1,0 +1,35 @@
+.profile-view-switch button[aria-pressed=true] { font-weight: 600; }
+
+.personal-guestbook {
+  --guestbook-ink: var(--dsw-alias-label-primary);
+  --guestbook-muted: var(--dsw-alias-label-secondary);
+}
+.guestbook-composer:focus-within,
+.guestbook-secondary:hover:not(:disabled) { border-color: var(--guestbook-muted); }
+.guestbook-submit {
+  border-color: transparent;
+  background: var(--guestbook-ink);
+  color: var(--ocean-paper);
+}
+.guestbook-submit:hover:not(:disabled) { background: var(--guestbook-muted); }
+.personal-guestbook button:focus-visible { outline-color: var(--guestbook-ink); }
+
+.site-shell .personal-guestbook :is(.guestbook-expand, .guestbook-more-replies, .guestbook-reply-context,
+  .guestbook-text-button:hover:not(:disabled), .guestbook-secondary:hover:not(:disabled),
+  .guestbook-inline-error button) { color: var(--guestbook-ink); }
+.guestbook-expand-line { background: var(--guestbook-muted); }
+.guestbook-replies { border-color: var(--ocean-line); }
+.site-shell .personal-guestbook .guestbook-composer-reply {
+  background: color-mix(in srgb, var(--guestbook-ink) 5%, transparent);
+}
+.guestbook-empty > svg { color: var(--guestbook-muted); }
+.guestbook-loading-dot { background: var(--guestbook-muted); }
+.site-shell .personal-guestbook .guestbook-avatar-bg {
+  fill: color-mix(in srgb, var(--guestbook-ink) 12%, var(--ocean-paper));
+}
+.site-shell .personal-guestbook .guestbook-avatar-tiles { fill: var(--guestbook-muted); }
+.site-shell .personal-guestbook :is(.guestbook-error, .guestbook-inline-error) {
+  color: var(--guestbook-ink);
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: 8px;
+}

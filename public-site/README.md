@@ -2,7 +2,13 @@
 
 Canonical website: [gaomingze.com](https://gaomingze.com/).
 
-This is the standalone GitHub Pages entry point. It reuses the personal site's React chat, profile, guestbook, styles, logo, ASCII sharks, and click ripples without starting Harness or exposing local administration.
+This is the standalone GitHub Pages entry point. The site opens directly to Chat, where a draggable Lanyard badge with Mingze’s animated ASCII portrait drops from the top of the Harness conversation screen behind the messages and composer. The badge follows the site theme, flips on a tap, and animates the portrait’s mouth during voice playback. The conversation screen shares the personal site’s chat history, project controls, and optional cloned voice.
+
+Run `npm run preview:local` from this directory, then open [localhost:4210/index.html](http://localhost:4210/index.html). This preview uses the personal site's existing chat handler, knowledge base, and server-side model configuration. Keep the command running while viewing the site.
+
+Set the server environment variable `MINIMAX_VOICE_ID` to the selected voice ID before starting the preview. The preview server reads the owner's MiniMax API key from the private SQLite database at `.local/site-private/credentials.sqlite` in the workspace. The credential persists across restarts. To rotate it locally, run `python3 scripts/set-voice-key.py` from this directory. Visitors can toggle playback. Their browser sends reply text to the preview server and receives the synthesized audio.
+
+A public deployment needs a server-side implementation of `POST /api/personal-speech` to return MiniMax audio for new replies. A GitHub Pages deployment by itself serves only the static site. Keep the MiniMax key on the speech server.
 
 From this directory:
 

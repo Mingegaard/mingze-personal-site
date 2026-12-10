@@ -1,0 +1,163 @@
+.personal-badge {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  contain: layout paint;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.personal-badge[hidden] { display: none; }
+.personal-badge:focus-visible { outline: none; }
+.personal-badge:focus-visible .personal-badge__stock { outline: 3px solid #888; outline-offset: 3px; }
+.personal-badge:focus-visible .personal-badge__hit { background: rgb(128 128 128 / 16%); }
+.personal-badge__stage,
+.personal-badge__still {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.personal-badge__stage { pointer-events: none; }
+.personal-badge__framing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--badge-anchor-x, 50%);
+  height: var(--badge-framing-height, 100%);
+  visibility: hidden;
+}
+.personal-badge__webgl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.personal-badge__hit {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 0 0, 0 0);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+.personal-badge__still {
+  bottom: auto;
+  height: var(--badge-framing-height, 100%);
+  pointer-events: none;
+}
+.personal-badge[data-renderer="webgl"] .personal-badge__still { visibility: hidden; }
+.personal-badge[data-placement="chat"][data-renderer="loading"] .personal-badge__still { visibility: hidden; }
+.personal-badge__assembly {
+  --badge-card-top: 15%;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--badge-anchor-x, 50%);
+  width: min(69cqw, 46.93cqh);
+  transform-origin: top center;
+  transform: translateX(-50%);
+}
+.personal-badge__stock {
+  position: absolute;
+  top: var(--badge-card-top);
+  width: 100%;
+  aspect-ratio: 768 / 1080;
+  border-radius: 4.6% / 3.3%;
+  container-type: inline-size;
+}
+.personal-badge__stock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid;
+  border-color: #dedede #cdcdcd #bfbfbf #d5d5d5;
+  border-radius: inherit;
+  /* The printed face covers this offset rim. Its empty center keeps the punch open. */
+  transform: translate(clamp(.75px, .34cqw, 1.5px), clamp(1px, .52cqw, 2px));
+  pointer-events: none;
+}
+.personal-badge__card {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.6% / 3.3%;
+  overflow: hidden;
+  background: #fff;
+  mask-image: radial-gradient(circle at 50% 5.78%, transparent calc(2.97cqw - .4px), #000 2.97cqw);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.personal-badge__card::after {
+  content: '';
+  position: absolute;
+  top: 5.78%;
+  left: 50%;
+  width: 6.55%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(155deg, #898989 2%, #c1c1c1 33%, #f9f9f9 80%);
+}
+body[data-ds-dark-theme] .personal-badge__card { background: #202327; }
+body[data-ds-dark-theme] .personal-badge__stock::before { border-color: #647079 #50585e #40474c #596169; }
+.personal-badge__card canvas { width: 100%; height: 100%; display: block; }
+.personal-badge[data-side="front"] .personal-badge__back,
+.personal-badge[data-side="back"] .personal-badge__front { display: none; }
+.personal-badge__hanger {
+  position: absolute;
+  top: var(--badge-card-top);
+  width: 100%;
+  aspect-ratio: 1;
+  z-index: 1;
+  pointer-events: none;
+}
+.personal-badge__strap {
+  position: absolute;
+  bottom: 120.9375%;
+  left: 50%;
+  width: 16.7%;
+  height: 200cqh;
+  transform: translateX(-50%);
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: center bottom;
+  border-radius: 0 0 4% 4% / 0 0 1px 1px;
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 28%), inset -1px 0 1px rgb(0 0 0 / 32%);
+}
+.personal-badge__strap::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 6;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, transparent, rgb(6 18 59 / 22%) 90%, rgb(255 255 255 / 32%));
+}
+.personal-badge__clip {
+  position: absolute;
+  top: -27.3125%;
+  left: 50%;
+  width: 21.6%;
+  aspect-ratio: 108 / 193;
+  transform: translateX(-50%);
+  background: url('./swivel-hook.svg') center / contain no-repeat;
+}
+.personal-badge[data-placement="chat"] .personal-badge__assembly {
+  /* Half of the actual card height, including when its width limits its size. */
+  --badge-card-top: max(16%, calc(41% - min(48.5156cqw, 33cqh)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .personal-badge[data-placement="chat"][data-renderer="print"] .personal-badge__assembly {
+    animation: badge-fall 1.35s both;
+  }
+  @keyframes badge-fall {
+    0% { transform: translate(-50%, -92%) rotate(5deg); animation-timing-function: cubic-bezier(.5, 0, .86, .42); }
+    39% { transform: translate(-50%, 5%) rotate(-5deg); animation-timing-function: ease-out; }
+    59% { transform: translate(-50%, -2%) rotate(2deg); animation-timing-function: ease-in-out; }
+    80% { transform: translate(-50%, .7%) rotate(-.7deg); }
+    100% { transform: translateX(-50%); }
+  }
+}

@@ -2,7 +2,7 @@ import { DEFAULT_SELECTION, validSelection, normalizeSelection } from '../chat-o
 const KEY = 'personal-ocean.chats.v1';
 const SELECTION_VERSION = 2;
 // Version each preference and conversation, including historic uses of the same model ID.
-// Only choices explicitly saved by this version may restore an enabled reasoning level.
+// Older formats fall back to the current default.
 const restoreSelection = (value, version) => version === SELECTION_VERSION ? normalizeSelection(value) : {...DEFAULT_SELECTION};
 export const orderedChats = chats => [...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
 export function createChatStore({requestChat} = {}) {
@@ -21,9 +21,10 @@ export function createChatStore({requestChat} = {}) {
   } catch {}
   let selection = DEFAULT_SELECTION;
   try { const savedSelection = JSON.parse(localStorage.getItem(KEY + '.selection')); selection = restoreSelection(savedSelection,savedSelection?.selectionVersion); } catch {}
-  let state = { chats:saved, projects, expandedProjects:[], projectId:null, projectView:false, selected:null, busy:false, error:null, storageError:false, draft:'', selection }; 
+  let state = { chats:saved, projects, expandedProjects:[], projectId:null, projectView:false, selected:null, busy:false, pendingReply:null, error:null, storageError:false, draft:'', selection };
   const listeners = new Set();
   let controller;
+  let replyPresenter;
   const publish = (patch, persist = true) => {
     state = {...state, ...patch};
     if (persist && (patch.chats || patch.projects)) {
@@ -47,6 +48,14 @@ export function createChatStore({requestChat} = {}) {
   const store = {
     getSnapshot: () => state,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+    presentNewRepliesWith(present) {
+      replyPresenter = present;
+      return () => {
+        if (replyPresenter !== present) return;
+        replyPresenter = null;
+        if (state.pendingReply) publish({pendingReply:null}, false);
+      };
+    },
     draft: draft => publish({draft}),
     setSelection: selection => {
       if (!validSelection(selection) || state.busy) return;
@@ -164,7 +173,18 @@ export function createChatStore({requestChat} = {}) {
         }
         if (typeof result?.content !== 'string') throw new Error(result?.error ?? 'unavailable');
         if (controller !== pending) return;
-        publish({chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,{role:'assistant',content:result.content}]} : c),busy:false});
+        const reply = {role:'assistant',content:result.content};
+        const present = replyPresenter;
+        // Persist the completed answer immediately. Only its first appearance
+        // in the current view waits for the presenter.
+        publish({
+          chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,reply]} : c),
+          busy:false, pendingReply:present ? reply : null,
+        });
+        if (present && state.pendingReply === reply) {
+          const reveal = () => { if (state.pendingReply === reply) publish({pendingReply:null}, false); };
+          try { present(reply.content, reveal); } catch { reveal(); }
+        }
       } catch (error) {
         if (controller !== pending) return;
         publish({chats:state.chats.map(c => c.id === chat.id ? {...c,failedMessageIndex:chat.messages.length - 1} : c),

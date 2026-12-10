@@ -12,7 +12,7 @@ export default defineConfig({
   },
   server: {
     host: '127.0.0.1', port: 4173, strictPort: true,
-    fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
+    fs: { allow: ['.', '../personal-ocean/src', '../personal-ocean/chat-options.mjs'].map(path => fileURLToPath(new URL(path, import.meta.url))) },
   },
   build: { target: ['chrome110', 'safari17'], sourcemap: false },
 });

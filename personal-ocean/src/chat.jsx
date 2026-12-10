@@ -2,7 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExte
 import { FolderIcon, ProjectNavigation, ProjectPage } from './chat-projects.jsx';
 import { ChatRow, useManagementDialog } from './chat-management.jsx';
 import { orderedChats } from './chat-store.js';
-import { ChatModelSelect } from './chat-model-select.jsx';
+import { ChatModelSelect, EffortPanel } from './chat-model-select.jsx';
 
 const CHAT_ERROR_KEYS = new Map([
   ['balance', 'chatBalance'],
@@ -22,12 +22,16 @@ function fitComposer(input) {
   input.style.overflowY = input.scrollHeight > input.clientHeight ? 'auto' : 'hidden';
 }
 
-export function PersonalChat({store, t}) {
+export function PersonalChat({store, t, portrait, welcome, backdrop, composerStart, docked = false}) {
   const state = useSyncExternalStore(store.subscribe,store.getSnapshot);
   const chat = state.chats.find(c => c.id === state.selected);
-  const messages = chat?.messages ?? [];
+  const history = chat?.messages ?? [];
+  const waitingForAudio = !!state.pendingReply && history.at(-1) === state.pendingReply;
+  const messages = waitingForAudio ? history.slice(0, -1) : history;
   const project = state.projects.find(p => p.id === state.projectId);
   const active = messages.length > 0;
+  const compact = docked || active;
+  const separateComposer = docked || Boolean(portrait);
   const showProject = state.projectView && !!project;
   const disclaimerId = useId();
   const end = useRef(null), composerInput = useRef(null);
@@ -44,35 +48,66 @@ export function PersonalChat({store, t}) {
     observer.observe(input);
     return () => observer.disconnect();
   },[showProject]);
-  useEffect(() => { end.current?.scrollIntoView({block:'nearest'}); },[messages.length,state.busy]);
-  if (showProject) return <ProjectPage project={project} state={state} store={store} t={t}/>;
-  return <section className="personal-chat" data-phase={active ? 'active' : 'hero'} aria-label={t('chatLabel')}>
-    <div className="personal-chat-scroll">
-      {project && <button type="button" className="personal-chat-project-context" onClick={()=>store.openProject(project.id)}><FolderIcon/><span>{project.name}</span></button>}
-      {messages.length === 0 ? <h1 className="personal-chat-title">{t('homeTitle')}</h1> :
-        <div className="personal-chat-messages" aria-live="polite">
-          {messages.map((message,index) => <article key={index} className={`personal-message personal-message-${message.role}`} aria-label={t(message.role === 'user' ? 'chatYou' : 'chatAssistant')}>
-            <div>{message.content}</div>
-          </article>)}
-          {state.busy && <p className="personal-chat-status" role="status">{t('chatThinking')}</p>}
-          <div ref={end}/>
-        </div>}
+  const hasPortrait = Boolean(portrait);
+  const latest = messages.at(-1);
+  useLayoutEffect(() => {
+    const list = end.current?.parentElement;
+    if (!list) return;
+    if (docked) {
+      list.scrollTop = list.scrollHeight;
+    } else if (hasPortrait && latest?.role === 'assistant' && !state.busy && !waitingForAudio) {
+      const reply = list.querySelector('.personal-message:last-of-type');
+      if (reply) list.scrollTop += reply.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    } else {
+      end.current.scrollIntoView({block: 'nearest'});
+    }
+  }, [latest, state.busy, waitingForAudio, hasPortrait, docked]);
+  if (showProject) return <ProjectPage project={project} state={state} store={store} t={t}>{backdrop}</ProjectPage>;
+  const disclaimer = <p id={disclaimerId} className="personal-chat-disclaimer" aria-hidden={!active || undefined}>{t('chatDisclaimer')}</p>;
+  const modelProps = {selection: state.selection, onSelect: store.setSelection, disabled: state.busy, t};
+  const composer = (
       <div className="personal-chat-compose-area">
-        {active && <p id={disclaimerId} className="personal-chat-disclaimer">{t('chatDisclaimer')}</p>}
+        {!docked && active && disclaimer}
+        <div className={docked ? 'chat-composer-shell' : undefined} style={docked ? undefined : {display:'contents'}}>
+        {docked && <EffortPanel {...modelProps} inline/>}
         <form className="personal-chat-composer" data-composer-card onSubmit={event => {event.preventDefault(); void store.send();}}>
-          <textarea ref={composerInput} aria-label={t('chatPlaceholder')} aria-describedby={active ? disclaimerId : undefined} placeholder={t('chatPlaceholder')} maxLength={8000}
-            value={state.draft} onChange={e=>store.draft(e.target.value)} rows={active ? 1 : 3}
+          {portrait && <span className="studio-input-prompt" aria-hidden="true">›</span>}
+          <textarea ref={composerInput} aria-label={t('chatPlaceholder')} aria-describedby={active ? disclaimerId : undefined} placeholder={t(welcome ? 'studioPlaceholder' : 'chatPlaceholder')} maxLength={8000}
+            value={state.draft} onChange={e=>store.draft(e.target.value)} rows={portrait || compact ? 1 : 3}
             onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void store.send();}}}/>
           <div className="personal-chat-actions">
-            <ChatModelSelect selection={state.selection} onSelect={store.setSelection} disabled={state.busy} t={t}/>
+            {composerStart}
+            <ChatModelSelect {...modelProps} inlineEffort={docked}/>
             {state.busy ? <button className="personal-chat-submit" type="button" aria-label={t('chatStop')} onClick={store.stop}>■</button> :
-              <button className="personal-chat-submit" type="submit" disabled={!state.draft.trim()} aria-label={t('chatSend')}>↑</button>}
+              <button className="personal-chat-submit" type="submit" disabled={!state.draft.trim()} aria-label={t('chatSend')}>{portrait ? '→' : '↑'}</button>}
           </div>
           {state.error && <p className="personal-chat-error" role="alert">{t(CHAT_ERROR_KEYS.get(state.error) ?? 'chatError')}</p>}
         </form>
+        </div>
+        {docked && disclaimer}
+        {state.storageError && <p className="personal-chat-error" role="alert">{t('chatStorageError')}</p>}
       </div>
-      {state.storageError && <p className="personal-chat-error" role="alert">{t('chatStorageError')}</p>}
+  );
+  return <section className="personal-chat" data-phase={compact ? 'active' : 'hero'} data-docked={docked || undefined} data-with-portrait={portrait ? '' : undefined} aria-label={t('chatLabel')}>
+    {portrait}
+    {backdrop}
+    <div className="personal-chat-scroll">
+      {project && <button type="button" className="personal-chat-project-context" onClick={()=>store.openProject(project.id)}><FolderIcon/><span>{project.name}</span></button>}
+      {messages.length === 0 ? (!docked && (welcome || <h1 className="personal-chat-title">{t('homeTitle')}</h1>)) :
+        <div className="personal-chat-messages" aria-live="polite">
+          {messages.map((message,index) => <article key={index} className={`personal-message personal-message-${message.role}`} aria-label={t(message.role === 'user' ? 'chatYou' : 'chatAssistant')}>
+            {portrait && <p className="studio-speaker"><span aria-hidden="true"/>{message.role === 'user' ? t('chatYou') : 'Mingze Gao'}</p>}
+            <div>{message.content}</div>
+          </article>)}
+          {(state.busy || waitingForAudio) && <p className={portrait ? 'personal-chat-status site-reply-wait' : 'personal-chat-status'} role="status" aria-atomic="true">
+            {portrait && <span className="site-reply-wait-dots" aria-hidden="true"><i/><i/><i/></span>}
+            <span>{t(waitingForAudio ? 'voiceLoading' : 'chatThinking')}</span>
+          </p>}
+          <div ref={end}/>
+        </div>}
+      {!separateComposer && composer}
     </div>
+    {separateComposer && composer}
   </section>;
 }
 

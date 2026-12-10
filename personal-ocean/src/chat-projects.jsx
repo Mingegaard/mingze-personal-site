@@ -61,10 +61,11 @@ export function ProjectNavigation({state,store,t,open,request}) {
   </>;
 }
 
-export function ProjectPage({project,state,store,t}) {
+export function ProjectPage({project,state,store,t,children}) {
   const chats = orderedChats(state.chats.filter(chat => chat.projectId === project.id && !chat.archived));
   return <section className="personal-chat personal-project-page" aria-label={project.name}>
     <div className="personal-chat-scroll">
+      {children}
       <div className="personal-project-panel">
         <header><div className="personal-project-title"><FolderIcon/><h1>{project.name}</h1></div>
           <button type="button" className="personal-project-start" onClick={()=>store.newChat(project.id)}>+ {t('projectNewChat')}</button></header>

@@ -168,7 +168,7 @@ html[data-personal-ocean] [data-phase='hero'] [class$='_headline'] {
 html[data-personal-ocean] [data-phase='hero'] [class$='_previewBadge'],
 html[data-personal-ocean] [data-phase='hero'] [class$='_fishHitbox'] { display: none; }
 html[data-personal-ocean] [data-phase='hero'] [class$='_titleGroup'] { max-width: 100%; }
-html[data-personal-ocean] [data-phase='hero'] [data-composer-card]:not([contenteditable]) { min-height: 136px; }
+html[data-personal-ocean] [data-phase='hero']:not([data-with-portrait]) [data-composer-card]:not([contenteditable]) { min-height: 136px; }
 html[data-personal-ocean] [data-slot='main'] > :not([data-slot='main.conversation']) {
   --dsw-alias-bg-base: var(--ocean-paper);
 }
