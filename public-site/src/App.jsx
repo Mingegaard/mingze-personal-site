@@ -189,9 +189,9 @@ export function App() {
           badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision}/>}
         {shownPage === 'profile' && <ProfilePage key={usageRevision} t={t} getLocale={() => locale}/>}
         {shownPage === 'guestbook' && <GuestbookPage t={guestbookT} api={api}/>}
+        <PageCurtain destination={page} shown={shownPage} onSwitch={setShownPage}/>
       </main>
     </div>
-    <PageCurtain destination={page} shown={shownPage} onSwitch={setShownPage}/>
     {settings && <Settings t={t} locale={locale} setLocale={setLocale} theme={theme} setTheme={setTheme} fontSize={fontSize} setFontSize={setFontSize} fontFamily={fontFamily} setFontFamily={setFontFamily}
       autoReadReplies={autoReadReplies} setAutoReadReplies={setAutoReadReplies} store={store} onClose={() => { setSettings(false); settingsOpener.current?.focus({preventScroll:true}); }}/>}
   </>;

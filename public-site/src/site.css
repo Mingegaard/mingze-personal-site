@@ -285,7 +285,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
 @media(prefers-reduced-transparency:reduce){.site-settings{background:var(--ocean-paper);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 .site-page-curtain {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
