@@ -7,7 +7,7 @@ import {columns, rows, createBadgeGlyphs} from './badge-glyphs.js';
 
 const blinkInterval = 3000;
 const frameInterval = 1000 / 24;
-const idleFrameInterval = 1000 / 18;
+const idleFrameInterval = 1000 / 12;
 const neutral = {open: 0, round: 0, spread: 0};
 const stillPosture = {yaw: 0, pitch: 0, roll: 0, gazeX: 0, gazeY: 0, breath: 0};
 let parked, expiry;
@@ -96,7 +96,7 @@ function createSource() {
     if (abort.signal.aborted) return;
     rig = face;
     applyPosture = bindPosture(pivot, face);
-    environment = lightPortrait(scene, renderer, {shadowSize: 256, blur: .035});
+    environment = lightPortrait(scene, renderer, {shadowSize: 256, blur: .035, environmentSize: 64});
   });
   return {
     ready, canvas, picture: glyphs.canvas, advancePosture: createPostureMotion(), lost: () => context.isContextLost(),

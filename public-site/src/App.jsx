@@ -140,7 +140,7 @@ export function App() {
     return () => media.removeEventListener('change', apply);
   }, [theme]);
   useEffect(() => {
-    // Optional explicitly published statistics only; no local account connection.
+    if (page !== 'profile' || window.__PERSONAL_CODEX_USAGE__) return;
     const controller = new AbortController();
     fetch(`${import.meta.env.BASE_URL}profile-usage.json`, { signal: controller.signal }).then(response => response.ok ? response.json() : null).then(data => {
       if (data && typeof data === 'object' && Array.isArray(data.dailyUsageBuckets)) {
@@ -149,7 +149,7 @@ export function App() {
       }
     }).catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [page]);
   return <>
     <a className="site-skip" href="#site-content" onClick={event => {event.preventDefault();document.getElementById('site-content')?.focus();}}>{t('skipContent')}</a>
     <div className="site-shell" data-page={shownPage} data-wide={wide}>

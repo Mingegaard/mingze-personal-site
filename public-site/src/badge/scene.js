@@ -300,7 +300,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
     const restLength = cardTop + anchorOverscan - swivelAboveCard - restingStretch;
     configureSimulation(sim, layout, Math.max(0.25, restLength));
     if (firstLayout) {
-      reset(placement === 'chat');
+      reset();
       if (placement !== 'chat') sim.body.velocity.x = -0.8;
     } else {
       const shift = oldAnchor.sub(sim.anchor).negate();
@@ -420,6 +420,10 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
     refreshPortrait() {
       frontTexture.needsUpdate = true;
       if (alive && !frame && inView && !document.hidden && !facingBack) renderer.render(scene, camera);
+    },
+    refreshBack() {
+      backTexture.needsUpdate = true;
+      if (alive && !frame && inView && !document.hidden && facingBack) renderer.render(scene, camera);
     },
     refreshPrint(dark) {
       edgeMaterial.color.setHex(dark ? 0x667079 : 0xffffff);

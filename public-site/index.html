@@ -18,6 +18,15 @@
         }
       } catch {}
     </script>
+    <script>
+      if (location.hash !== '#guestbook' && location.hash !== '#profile') {
+        const poster = document.createElement('link');
+        poster.rel = 'preload';
+        poster.as = 'image';
+        poster.href = './portrait/badge-ascii' + (document.body.hasAttribute('data-ds-dark-theme') ? '-dark' : '') + '.webp';
+        document.head.append(poster);
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="./src/main.jsx"></script>
   </body>

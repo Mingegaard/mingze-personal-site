@@ -132,7 +132,7 @@ const buildEnvironment = renderer => {
   panel(0.5, [0, -7, 1], [16, 6]);
   panel(0.9, [8, 0, -2], [4, 10]);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0.035);
+  const target = pmrem.fromScene(scene, 0.035, .1, 100, {size: 128});
   pmrem.dispose();
   geometry.dispose();
   materials.forEach(material => material.dispose());

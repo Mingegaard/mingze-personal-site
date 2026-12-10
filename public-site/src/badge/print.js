@@ -34,9 +34,10 @@ function imageAt(url) {
   return imageCache.get(url);
 }
 
-export function loadPrintImages() {
-  return Promise.all([imageAt(`${import.meta.env.BASE_URL}portrait/badge-ascii.webp`), imageAt(qrUrl), imageAt(`${import.meta.env.BASE_URL}portrait/badge-ascii-dark.webp`)]);
+export function loadPoster(dark) {
+  return imageAt(`${import.meta.env.BASE_URL}portrait/badge-ascii${dark ? '-dark' : ''}.webp`);
 }
+export function loadQr() { return imageAt(qrUrl); }
 
 function label(ctx, text, font, x, y, align = 'left') {
   ctx.font = font;
@@ -61,10 +62,9 @@ export function paintBadgePortrait(front, portrait, dark) {
   ctx.restore();
 }
 
-export function paintBadge(front, back, portrait, qr, dark = resolvedDark()) {
+export function paintBadgeBack(back, qr, dark = resolvedDark()) {
   const b = back.getContext('2d');
   const palette = dark ? darkPrint : lightPrint;
-  paintBadgePortrait(front, portrait, dark);
 
   b.fillStyle = palette.reverse;
   b.fillRect(0, 0, faceWidth, faceHeight);

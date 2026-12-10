@@ -135,7 +135,8 @@ body[data-ds-dark-theme] .personal-effort-menu{--effort-accent-cyan:#43d9e2;--ef
 /* Animate artwork inside the fixed SVG filter, never scale the finished outline. */
 .personal-effort-pose{position:absolute;inset:0;opacity:0;transition:opacity 180ms ease}
 .personal-effort-pose[data-active=true]{opacity:1}
-.personal-effort-figure-motion{transform-box:view-box;transform-origin:center}
+.personal-effort-figure { position: relative; }
+.personal-effort-figure-motion { position: absolute; inset: -6.25%; background-image: var(--effort-poses); background-size: 500% 100%; background-repeat: no-repeat; transform-origin: center; }
 .personal-effort-bloom-halo,.personal-effort-burst-ray{opacity:0;transform-origin:0 0}
 .personal-effort-menu[data-bloom=true] .personal-effort-pose[data-level=max] .personal-effort-figure-motion{animation:personal-effort-figure-open 550ms cubic-bezier(.2,.8,.2,1) 100ms both}
 .personal-effort-menu[data-bloom=true] .personal-effort-bloom-halo{animation:personal-effort-halo-open 800ms ease-out 100ms both}

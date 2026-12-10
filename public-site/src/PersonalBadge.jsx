@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { fabric, faceWidth, faceHeight, loadPrintImages, paintBadge, paintBadgePortrait, paintStrap } from './badge/print.js';
+import { fabric, faceWidth, faceHeight, loadPoster, loadQr, paintBadgeBack, paintBadgePortrait, paintStrap } from './badge/print.js';
 import { watchPrintProjection } from './badge/print-projection.js';
 import './badge/personal-badge.css';
 
@@ -63,11 +63,21 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     let alive = true;
     const art = artwork.current;
     function repaint() {
-      paintBadge(front.current, reverse.current, art.live ?? (art.dark ? art.darkPoster : art.poster), art.qr, art.dark);
+      paintBadgePortrait(front.current, art.live ?? (art.dark ? art.darkPoster : art.poster), art.dark);
+      paintBadgeBack(reverse.current, art.qr, art.dark);
       engine.current?.refreshPrint(art.dark);
     }
     function syncTheme() {
       const dark = document.body.hasAttribute('data-ds-dark-theme');
+      const key = dark ? 'darkPoster' : 'poster';
+      if (!art[key]) loadPoster(dark).then(image => {
+        if (!alive || !image) return;
+        art[key] = image;
+        if (art.dark === dark && !art.live) {
+          paintBadgePortrait(front.current, image, dark);
+          engine.current?.refreshPortrait();
+        }
+      });
       if (art.dark !== dark) art.live = null;
       art.dark = dark;
       avatar.current?.setTheme(dark);
@@ -82,15 +92,15 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     syncTheme();
     const theme = new MutationObserver(syncTheme);
     theme.observe(document.body, {attributes: true, attributeFilter: ['data-ds-dark-theme']});
-    async function load() {
-      const [poster, qr, darkPoster] = await loadPrintImages();
+    loadQr().then(async qr => {
       if (!alive) return;
-      Object.assign(art, {poster, qr, darkPoster});
-      repaint();
+      art.qr = qr;
       await document.fonts?.ready;
-      if (alive) repaint();
-    }
-    load();
+      if (alive) {
+        paintBadgeBack(reverse.current, qr, art.dark);
+        engine.current?.refreshBack();
+      }
+    });
     return () => { alive = false; theme.disconnect(); };
   }, [active]);
 
@@ -98,7 +108,8 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     if (!active || reduced || unavailable) return;
     let alive = true;
     let mounted;
-    import('./badge/scene.js').then(({ mountBadge }) => {
+    const entrance = front.current.closest('.personal-badge__assembly').getAnimations()[0];
+    Promise.all([import('./badge/scene.js'), entrance?.finished.catch(() => {})]).then(([{ mountBadge }]) => {
       if (!alive) return;
       mounted = mountBadge(stage.current, front.current, reverse.current, {
         placement, back: side.current, onFlip: changeSide, onUnavailable: () => setUnavailable(true)

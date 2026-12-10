@@ -50,7 +50,6 @@
   pointer-events: none;
 }
 .personal-badge[data-renderer="webgl"] .personal-badge__still { visibility: hidden; }
-.personal-badge[data-placement="chat"][data-renderer="loading"] .personal-badge__still { visibility: hidden; }
 .personal-badge__assembly {
   --badge-card-top: 15%;
   position: absolute;
@@ -150,8 +149,8 @@ body[data-ds-dark-theme] .personal-badge__stock::before { border-color: #647079 
   --badge-card-top: max(16%, calc(41% - min(48.5156cqw, 33cqh)));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .personal-badge[data-placement="chat"][data-renderer="print"] .personal-badge__assembly {
-    animation: badge-fall 1.35s both;
+  .personal-badge[data-placement="chat"]:not([data-renderer="webgl"]) .personal-badge__assembly {
+    animation: badge-fall .72s both;
   }
   @keyframes badge-fall {
     0% { transform: translate(-50%, -92%) rotate(5deg); animation-timing-function: cubic-bezier(.5, 0, .86, .42); }

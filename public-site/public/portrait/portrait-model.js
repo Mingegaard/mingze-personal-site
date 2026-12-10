@@ -4,7 +4,7 @@ import {
 } from './portrait-runtime.js';
 
 async function loadModel(signal) {
-  const response = await fetch(new URL('./model.bin', import.meta.url), {signal, cache: 'force-cache'});
+  const response = await fetch(new URL('./model.bin?v=badge2', import.meta.url), {signal, cache: 'force-cache'});
   if (!response.ok) throw new Error('Portrait model returned ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes.buffer;
@@ -15,7 +15,7 @@ async function loadModel(signal) {
   return gunzip(bytes).buffer;
 }
 
-export function lightPortrait(scene, renderer, {shadowSize = 1024, blur = .06} = {}) {
+export function lightPortrait(scene, renderer, {shadowSize = 1024, blur = .06, environmentSize = 256} = {}) {
   scene.add(new HemisphereLight(0xffffff, 0xd8e1f0, 0.85));
   const key = new DirectionalLight(0xfff8ee, 3.65);
   key.position.set(3.4, 3.9, 2.8);
@@ -30,7 +30,7 @@ export function lightPortrait(scene, renderer, {shadowSize = 1024, blur = .06} =
   scene.add(fill);
   const room = new RoomEnvironment();
   const generator = new PMREMGenerator(renderer);
-  const environment = generator.fromScene(room, blur);
+  const environment = generator.fromScene(room, blur, .1, 100, {size: environmentSize});
   scene.environment = environment.texture;
   scene.environmentIntensity = .10;
   room.dispose();

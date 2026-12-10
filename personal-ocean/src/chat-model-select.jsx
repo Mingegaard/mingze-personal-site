@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CHAT_MODELS, CHAT_EFFORTS } from '../chat-options.mjs';
-import evolutionSprite from './assets/reasoning-evolution-ui.png';
+import evolutionSprite from './assets/effort-poses.png?inline';
 
 function EffortHelp({t, open}) {
   const id = useId(), tooltip = useRef(null), trigger = useRef(null);
@@ -29,49 +29,18 @@ function EffortHelp({t, open}) {
   </div>;
 }
 
-// Tight frame bounds keep each pose readable inside the compact slider thumb.
-const evolutionFrames = [[55,367,340,308],[473,225,314,450],[859,116,316,558],[1262,69,420,606],[1729,55,388,620]];
-function EvolutionFigure({index, ready}) {
-  const id = useId(), clipId = `${id}-clip`, outlineId = `${id}-outline`;
-  const [x,y,width,height] = evolutionFrames[index] ?? evolutionFrames[0];
-  const unit = Math.max(width / 48, height / 52);
-  const outline = unit * 1.2;
-  const pad = unit * 6;
-  return <svg className="personal-effort-figure" viewBox={`0 0 ${width} ${height}`} style={{visibility:ready?'visible':'hidden'}} aria-hidden="true" focusable="false">
-    <defs>
-      <clipPath id={clipId}><rect width={width} height={height}/></clipPath>
-      <filter id={outlineId} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x={-pad} y={-pad} width={width+pad*2} height={height+pad*2} colorInterpolationFilters="sRGB">
-        <feComponentTransfer in="SourceAlpha" result="outlineAlpha"><feFuncA type="linear" slope="2" intercept="-.5"/></feComponentTransfer>
-        <feMorphology in="outlineAlpha" operator="dilate" radius={unit} result="closedGaps"/>
-        <feMorphology in="closedGaps" operator="erode" radius={unit} result="silhouette"/>
-        <feMorphology in="silhouette" operator="dilate" radius={outline} result="expanded"/>
-        <feComposite in="expanded" in2="silhouette" operator="out" result="rim"/>
-        <feFlood floodColor="var(--effort-figure-outline)"/>
-        <feComposite in2="rim" operator="in" result="blueOutline"/>
-        <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="figureTone"/>
-        <feComponentTransfer in="figureTone" result="lightFigure">
-          <feFuncR type="table" tableValues=".141 .239 .447 .714 .933"/>
-          <feFuncG type="table" tableValues=".282 .420 .588 .796 .953"/>
-          <feFuncB type="table" tableValues=".435 .620 .749 .894 .980"/>
-          <feFuncA type="linear" slope="1.2" intercept="-.04"/>
-        </feComponentTransfer>
-        <feMerge><feMergeNode in="blueOutline"/><feMergeNode in="lightFigure"/></feMerge>
-      </filter>
-    </defs>
-    {/* Scale the cropped artwork before the fixed-radius outline is generated. */}
-    <g filter={`url(#${outlineId})`}>
-      <g className="personal-effort-figure-motion">
-        <g clipPath={`url(#${clipId})`}><image href={evolutionSprite} x={-x} y={-y} width="2172" height="724"/></g>
-      </g>
-    </g>
-  </svg>;
+function EvolutionFigure({index}) {
+  return <span className="personal-effort-figure" aria-hidden="true">
+    <span className="personal-effort-figure-motion" style={{backgroundPositionX: `${index * 25}%`}}/>
+  </span>;
 }
 const accentColors = ['cyan', 'red', 'orange', 'yellow'];
-function EffortTrail() {
+function EffortTrail({showPixels}) {
   const id = useId(), gradientId = `${id}-gradient`, pixelGradientId = `${id}-pixel-gradient`;
   const trail = useRef(null);
   const [{width, height}, setSize] = useState({width:0, height:0});
   useEffect(()=>{
+    if (!showPixels) return;
     const observer = new ResizeObserver(([entry])=>{
       const {width, height} = entry.contentRect;
       setSize({width, height});
@@ -79,7 +48,7 @@ function EffortTrail() {
     // The fill animates; the grid must stay anchored to the full track.
     observer.observe(trail.current.closest('.personal-effort-track'));
     return ()=>observer.disconnect();
-  },[]);
+  },[showPixels]);
   const cellSize = 4, gap = 2, pitch = cellSize + gap;
   const columns = Math.floor(width / pitch), rows = Math.floor(height / pitch);
   // With an even row count the middle pair meets the curved part of the cap.
@@ -105,7 +74,7 @@ function EffortTrail() {
       </linearGradient>
     </defs>
     <g className="personal-effort-gradient-layer"><rect className="personal-effort-glow" width="100%" height="100%" fill={`url(#${gradientId})`}/></g>
-    <g className="personal-effort-pixel-layer">{Array.from({length:columns*rows},(_,i)=>{
+    <g className="personal-effort-pixel-layer">{showPixels && Array.from({length:columns*rows},(_,i)=>{
       const row=Math.floor(i/columns),col=i%columns,seed=(i*37+row*13)%101;
       const x = startX + col * pitch, y = startY + row * pitch;
       // Keep the outermost square corners inside the rail's one-pixel rim.
@@ -150,16 +119,6 @@ function EffortAura() {
   </svg>;
 }
 export function EffortPanel({selection, onSelect, disabled, t, inline = false, active = true, id, menuRef, position, onEscape}) {
-  const [spriteReady, setSpriteReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    // Preload outside the hidden popover and reveal only a fully decoded image.
-    // Otherwise browsers can paint a partly downloaded PNG into the SVG filter.
-    const image = new Image();
-    image.src = evolutionSprite;
-    image.decode().then(() => { if (active) setSpriteReady(true); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
   const [bloom, setBloom] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef(null);
@@ -184,11 +143,11 @@ export function EffortPanel({selection, onSelect, disabled, t, inline = false, a
         <EffortHelp t={t} open={active}/>
       </div>
       <div className="personal-effort-slider">
-        <div className="personal-effort-track" aria-hidden="true"><div className="personal-effort-fill"><EffortTrail/></div></div>
+        <div className="personal-effort-track" aria-hidden="true"><div className="personal-effort-fill"><EffortTrail showPixels={effortIndex === CHAT_EFFORTS.length - 1}/></div></div>
         <div className="personal-effort-ticks" aria-hidden="true">{CHAT_EFFORTS.map(level=><i key={level}/>)}</div>
-        <div className="personal-effort-thumb" aria-hidden="true"><EffortAura/>
+        <div className="personal-effort-thumb" aria-hidden="true" style={{'--effort-poses': `url(${evolutionSprite})`}}>{selection.reasoningEffort === 'max' && <EffortAura/>}
           {CHAT_EFFORTS.map((level,index)=><div key={level} className="personal-effort-pose" data-active={index===effortIndex} data-level={level}>
-            <EvolutionFigure index={index} ready={spriteReady}/>
+            <EvolutionFigure index={index}/>
           </div>)}
         </div>
         <input type="range" min="0" max={CHAT_EFFORTS.length-1} step="1" value={effortIndex} disabled={disabled}
