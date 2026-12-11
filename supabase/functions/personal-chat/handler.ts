@@ -21,7 +21,7 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       if (request.method !== 'POST') throw new ApiError(405, 'method');
       const input = await readJson(request, 80000);
-      const requestedModel = input?.model ?? MODEL, requestedEffort = input?.reasoningEffort ?? 'off';
+      const requestedModel = input?.model ?? MODEL, requestedEffort = input?.reasoningEffort ?? 'medium';
       if (![MODEL, LEGACY_MODEL].includes(requestedModel) || !efforts.includes(requestedEffort)) throw new ApiError(400, 'invalid-selection');
       const messages = input?.messages;
       if (!Array.isArray(messages) || messages.length === 0 || messages.length > 24 || messages.at(-1)?.role !== 'user'

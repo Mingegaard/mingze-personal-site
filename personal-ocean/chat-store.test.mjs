@@ -329,13 +329,13 @@ test('archiving or deleting an active chat prevents a late response from revivin
 });
 
 
-test('migrates all unversioned model choices to official Flash with reasoning off, preserving history', async t => {
+test('migrates unversioned model choices to the default effort while preserving history', async t => {
   const values=storageFor(t);
   let payload;
   t.mock.method(globalThis,'fetch',async(_,options)=>{payload=JSON.parse(options.body);return Response.json({content:'ok'});});
   assert.deepEqual(CHAT_MODELS,[{id:'deepseek-flash',name:'Mingze-V1.0'}]);
   assert.deepEqual(CHAT_EFFORTS,['off','low','medium','high','max']);
-  assert.deepEqual(DEFAULT_SELECTION,{model:'deepseek-flash',reasoningEffort:'off'});
+  assert.deepEqual(DEFAULT_SELECTION,{model:'deepseek-flash',reasoningEffort:'medium'});
   for (const previousModel of ['deepseek-flash','deepseek-v4-flash','deepseek-v4-pro']) {
     for (const reasoningEffort of ['off','low','medium','high','max']) {
       const oldSelection={model:previousModel,reasoningEffort};
@@ -351,7 +351,7 @@ test('migrates all unversioned model choices to official Flash with reasoning of
       assert.equal(store.getSnapshot().projectId,'project');
       assert.deepEqual(store.getSnapshot().selection,DEFAULT_SELECTION);
       store.draft('continue');await store.send();
-      assert.equal(payload.model,'deepseek-flash');assert.equal(payload.reasoningEffort,'off');
+      assert.equal(payload.model,'deepseek-flash');assert.equal(payload.reasoningEffort,'medium');
       assert.equal(payload.selectionVersion,undefined);
       store.dispose();
       const restored=createChatStore();
