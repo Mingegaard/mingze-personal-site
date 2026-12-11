@@ -1,6 +1,7 @@
 import {alignCharacterGrid, createCharacterGrid, useCharacterGrid} from '../public/portrait/character-grid.js';
 import {watchBadgeProjection} from './badge/projection.js';
 import {createGlyphShadow} from './badge/glyph-shadow.js';
+import {createGlyphRipples} from './glyph-ripples.js';
 
 import {fragments} from './bio-copy.js';
 
@@ -84,6 +85,8 @@ export function attachSurface(canvas) {
   let trailFrame = 0;
   let texture = null, projection = null, shadowFrame = 0;
   const shadowCoverage = createGlyphShadow();
+  const ripples = createGlyphRipples(ink, backgroundInk, grayStyles, () => painted);
+  let press = null;
 
   function trailStrength(mark, now) {
     return mark.peak * Math.max(0, 1 - (now - mark.time) / trailLifetime) ** 2;
@@ -108,7 +111,7 @@ export function attachSurface(canvas) {
     const {left, top, right, bottom} = letter;
     backgroundInk.fillStyle = grayStyles[gray];
     backgroundInk.fillRect(left, top, right - left, bottom - top);
-    if (!painted || letter.lastPaint !== paintNumber) {
+    if ((!painted || letter.lastPaint !== paintNumber) && !ripples.activeLetters.has(letter)) {
       ink.fillStyle = grayStyles[gray];
       ink.fillRect(left, top, right - left, bottom - top);
     }
@@ -151,7 +154,37 @@ export function attachSurface(canvas) {
     lastPointer = null;
   }
 
+  function resetInteractions() {
+    press = null;
+    clearTrail();
+    ripples.clear();
+  }
+
+  function rippleTarget(event) {
+    const target = event.target;
+    return target instanceof Element && target.closest('#site-content') &&
+      !target.closest('a, button, input, select, textarea, label, form, dialog, [role="button"], [role="slider"], [contenteditable]:not([contenteditable="false"]), .personal-badge, .personal-chat-compose-area');
+  }
+
+  function beginPress(event) {
+    press = null;
+    if (!texture || shell.inert || hideTexture || reducedMotion.matches ||
+        !event.isPrimary || event.button !== 0 || !rippleTarget(event)) return;
+    press = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  }
+
+  function endPress(event) {
+    const origin = press;
+    press = null;
+    if (!origin || origin.id !== event.pointerId || !texture || !rippleTarget(event) ||
+        Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 9 ||
+        document.getSelection()?.type === 'Range') return;
+    const bounds = canvas.getBoundingClientRect();
+    ripples.start(origin.x - bounds.left, origin.y - bounds.top, texture.letters, dpr, baseGray);
+  }
+
   function movePointer(event) {
+    if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9) press = null;
     if (shell.inert || event.pointerType !== 'mouse' || reducedMotion.matches || hideTexture || !grid) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
@@ -227,7 +260,7 @@ export function attachSurface(canvas) {
     if (!bounds.width || !bounds.height ||
       (width === bounds.width && height === bounds.height && dpr === nextDpr &&
        baseGray === nextGray && hideTexture === nextHideTexture && fontReady === nextFontReady)) return;
-    clearTrail();
+    resetInteractions();
     width = bounds.width;
     height = bounds.height;
     dpr = nextDpr;
@@ -436,13 +469,17 @@ export function attachSurface(canvas) {
   const events = new AbortController();
   const options = {signal: events.signal};
   forcedColors.addEventListener('change', redraw, options);
-  reducedMotion.addEventListener('change', clearTrail, options);
-  window.addEventListener('pointermove', movePointer, {...options, passive: true, capture: true});
+  reducedMotion.addEventListener('change', resetInteractions, options);
+  const pointerOptions = {...options, passive: true, capture: true};
+  window.addEventListener('pointerdown', beginPress, pointerOptions);
+  window.addEventListener('pointerup', endPress, pointerOptions);
+  window.addEventListener('pointercancel', () => { press = null; }, pointerOptions);
+  window.addEventListener('pointermove', movePointer, pointerOptions);
   window.addEventListener('pointerout', event => {
     if (!event.relatedTarget) lastPointer = null;
   }, options);
-  window.addEventListener('blur', clearTrail, options);
-  document.addEventListener('visibilitychange', clearTrail, options);
+  window.addEventListener('blur', resetInteractions, options);
+  document.addEventListener('visibilitychange', resetInteractions, options);
   window.addEventListener('resize', redraw, options);
   window.addEventListener('mingze:site-enter', scheduleShadow, options);
   window.addEventListener('scroll', scheduleCheck, {...options, capture: true});
@@ -462,7 +499,7 @@ export function attachSurface(canvas) {
     sizeObserver.disconnect();
     themeObserver.disconnect();
     contentObserver.disconnect();
-    clearTrail();
+    resetInteractions();
     cancelAnimationFrame(pending);
     restore();
     delete canvas.portraitSurface;
