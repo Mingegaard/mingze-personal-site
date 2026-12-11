@@ -83,7 +83,7 @@ export function attachSurface(canvas) {
   const trail = new Map();
   let lastPointer = null;
   let trailFrame = 0;
-  let texture = null, projection = null, shadowFrame = 0;
+  let texture = null, projection = null, shadowFrame = 0, paintedShadowStage = null;
   const shadowCoverage = createGlyphShadow();
   const ripples = createGlyphRipples(ink, backgroundInk, grayStyles, () => painted);
   let press = null;
@@ -130,7 +130,6 @@ export function attachSurface(canvas) {
   }
 
   function renderShadow(now) {
-    shadowFrame = 0;
     if (!texture || hideTexture) return;
     const mask = shadowCoverage(projection, canvas.getBoundingClientRect(), texture.cols, texture.rows);
     tintExistingInk(() => {
@@ -142,10 +141,14 @@ export function attachSurface(canvas) {
         tintLetter(letter, mark ? trailStrength(mark, now) : 0);
       }
     });
+    paintedShadowStage = projection?.stage ?? null;
   }
 
   function scheduleShadow() {
-    if (!document.getElementById('site-intro') && !shadowFrame) shadowFrame = requestAnimationFrame(renderShadow);
+    if (!document.getElementById('site-intro') && !shadowFrame) shadowFrame = requestAnimationFrame(now => {
+      shadowFrame = 0;
+      renderShadow(now);
+    });
   }
 
   function clearTrail() {
@@ -280,6 +283,7 @@ export function attachSurface(canvas) {
       indexGlyphs(texture.letters);
     }
     ink.drawImage(background, 0, 0);
+    paintedShadowStage = null;
     painted = null;
     if (projection) scheduleShadow();
     notify();
@@ -456,7 +460,7 @@ export function attachSurface(canvas) {
     if (!pending) pending = requestAnimationFrame(checkPlacement);
   }
 
-  canvas.portraitSurface = {layout, paint, remove};
+  canvas.portraitSurface = {layout, paint, remove, hasBadgeShadow: stage => hideTexture || paintedShadowStage === stage};
   const sizeObserver = new ResizeObserver(redraw);
   sizeObserver.observe(canvas);
   const themeObserver = new MutationObserver(redraw);
@@ -486,7 +490,13 @@ export function attachSurface(canvas) {
   window.addEventListener('scroll', scheduleShadow, {...options, capture: true, passive: true});
   const stopProjection = watchBadgeProjection(pose => {
     projection = pose;
-    scheduleShadow();
+    if (!document.getElementById('site-intro')) {
+      // The card renderer has just drawn this pose. Tint its letters before
+      // the same browser paint, even on the first visible frame of the fall.
+      cancelAnimationFrame(shadowFrame);
+      shadowFrame = 0;
+      renderShadow(performance.now());
+    }
   });
   redraw();
   document.fonts.load(textureFont).then(() => {

@@ -18,7 +18,7 @@ export function useHarnessChat(api) {
   return store;
 }
 
-export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen, dropRevision, soundOn, onToggleSound, autoReadReplies }) {
+export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen, dropRevision, entrance, soundOn, onToggleSound, autoReadReplies }) {
   const desk = useRef(null);
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   const speech = useAvatarSpeech(store, voiceAvailable && autoReadReplies, soundOn);
@@ -60,6 +60,6 @@ export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen,
   return <div ref={desk} className="harness-conversation chat-desk" data-badge-open={badgeOpen}>
     <PersonalChat store={store} t={translate} docked
       composerStart={<div className="harness-voice"><VoiceControls t={translate} speech={speech} soundOn={soundOn} onToggleSound={onToggleSound}/></div>}
-      backdrop={<ChatLanyard locale={locale} t={t} open={badgeOpen} setOpen={setBadgeOpen} dropRevision={dropRevision}/>}/>
+      backdrop={<ChatLanyard locale={locale} t={t} open={badgeOpen} setOpen={setBadgeOpen} dropRevision={dropRevision} entrance={entrance}/>}/>
   </div>;
 }

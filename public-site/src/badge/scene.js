@@ -147,6 +147,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
   let framingHeight = 0;
   let anchorX = 0;
   let feeding = false;
+  let waitingForDrop = placement === 'chat';
   let landingTime = 0;
 
   // Restrict pointer interception to the projected outline, including when the
@@ -235,7 +236,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
 
   function wake() {
     sim.calm = 0;
-    if (!alive || frame || !inView || document.hidden) return;
+    if (waitingForDrop || !alive || frame || !inView || document.hidden) return;
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
   }
@@ -300,7 +301,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
     const restLength = cardTop + anchorOverscan - swivelAboveCard - restingStretch;
     configureSimulation(sim, layout, Math.max(0.25, restLength));
     if (firstLayout) {
-      reset();
+      reset(waitingForDrop);
       if (placement !== 'chat') sim.body.velocity.x = -0.8;
     } else {
       const shift = oldAnchor.sub(sim.anchor).negate();
@@ -413,6 +414,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
     flip, nudge,
     drop() {
       if (placement !== 'chat' || !viewWidth) return;
+      waitingForDrop = false;
       reset(true);
       render();
       wake();

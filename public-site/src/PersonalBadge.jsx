@@ -24,12 +24,12 @@ function applyStrapTexture(element) {
   element.style.backgroundImage = `url(${strapTile})`;
 }
 
-export default function PersonalBadge({ lang = 'en', active = true, placement = 'home', dropRevision = 0 }) {
+export default function PersonalBadge({ lang = 'en', active = true, placement = 'home', dropRevision = 0, entrance = null }) {
   const stage = useRef(null);
   const front = useRef(null);
   const reverse = useRef(null);
   const engine = useRef(null);
-  const previousDrop = useRef(dropRevision);
+  const printProjection = useRef(null);
   const side = useRef(false);
   const avatar = useRef(null);
   const artwork = useRef({poster: null, darkPoster: null, qr: null, live: null, dark: false});
@@ -43,16 +43,8 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   const renderer = rendered ? 'webgl' : reduced || unavailable ? 'print' : 'loading';
   const text = labels[lang] ?? labels.en;
 
-  useEffect(() => {
-    const intro = document.getElementById('site-intro');
-    if (!intro || !active || placement !== 'chat') return;
-    const live = portraitState === 'live' || (reduced && portraitState === 'warming');
-    if (renderer === 'loading' || !(live || (portraitState === 'fallback' && posterSettled))) return;
-    const drop = () => { if (live && !prefersStill.current) engine.current?.drop(); };
-    window.addEventListener('mingze:site-enter', drop, {once: true});
-    intro.setAttribute('data-ready', '');
-    return () => window.removeEventListener('mingze:site-enter', drop);
-  }, [active, placement, renderer, portraitState, posterSettled, reduced]);
+  const portraitReady = portraitState === 'live' || (reduced && portraitState === 'warming')
+    || (portraitState === 'fallback' && posterSettled);
 
   function changeSide(value) {
     side.current = value;
@@ -123,8 +115,7 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     if (!active || reduced || unavailable) return;
     let alive = true;
     let mounted;
-    const entrance = front.current.closest('.personal-badge__assembly').getAnimations()[0];
-    Promise.all([import('./badge/scene.js'), entrance?.finished.catch(() => {})]).then(([{ mountBadge }]) => {
+    import('./badge/scene.js').then(({ mountBadge }) => {
       if (!alive) return;
       mounted = mountBadge(stage.current, front.current, reverse.current, {
         placement, back: side.current, onFlip: changeSide, onUnavailable: () => setUnavailable(true)
@@ -189,20 +180,50 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   }, [active]);
 
   useEffect(() => {
-    if (previousDrop.current === dropRevision) return;
-    previousDrop.current = dropRevision;
-    if (engine.current) engine.current.drop();
-    else {
-      const drop = front.current?.closest('.personal-badge__assembly')?.getAnimations()[0];
-      if (drop) { drop.currentTime = 0; drop.play(); }
+    if (active && renderer === 'print') {
+      const projection = watchPrintProjection(stage.current, front.current.closest('.personal-badge__assembly'));
+      printProjection.current = projection;
+      return () => { projection.dispose(); printProjection.current = null; };
     }
-  }, [dropRevision]);
+  }, [active, renderer]);
 
   useEffect(() => {
-    if (active && renderer === 'print') {
-      return watchPrintProjection(stage.current, front.current.closest('.personal-badge__assembly'));
+    if (!active || placement !== 'chat' || renderer === 'loading' || !portraitReady) return;
+    let cancelled = false, frame = 0;
+    function drop() {
+      if (cancelled || prefersStill.current) return;
+      if (engine.current) engine.current.drop();
+      else {
+        const fall = front.current.closest('.personal-badge__assembly').getAnimations()[0];
+        if (fall) { fall.currentTime = 0; fall.play(); }
+        printProjection.current?.measure();
+      }
     }
-  }, [active, renderer, placement, dropRevision]);
+    function prepare() {
+      const intro = document.getElementById('site-intro');
+      if (intro) {
+        window.addEventListener('mingze:site-enter', entrance ? prepare : drop, {once: true});
+        intro.setAttribute('data-ready', '');
+        return;
+      }
+      const surface = document.querySelector('.site-bio-texture')?.portraitSurface;
+      if (entrance && surface && !surface.hasBadgeShadow(stage.current)) {
+        frame = requestAnimationFrame(prepare);
+        return;
+      }
+      if (entrance) {
+        entrance.ready();
+        entrance.released.then(released => { if (released) drop(); });
+      } else drop();
+    }
+    prepare();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('mingze:site-enter', drop);
+      window.removeEventListener('mingze:site-enter', prepare);
+    };
+  }, [active, placement, portraitReady, renderer, entrance, dropRevision]);
 
   function flip() {
     if (engine.current) engine.current.flip();

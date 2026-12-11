@@ -71,10 +71,13 @@ export function watchPrintProjection(stage, assembly) {
   for (const element of [stage, assembly, stock]) observer.observe(element);
   for (const event of ['animationstart', 'animationend', 'animationcancel']) assembly.addEventListener(event, schedule);
   schedule();
-  return () => {
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    for (const event of ['animationstart', 'animationend', 'animationcancel']) assembly.removeEventListener(event, schedule);
-    clearBadgeProjection(stage);
+  return {
+    measure: schedule,
+    dispose() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      for (const event of ['animationstart', 'animationend', 'animationcancel']) assembly.removeEventListener(event, schedule);
+      clearBadgeProjection(stage);
+    }
   };
 }

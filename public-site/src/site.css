@@ -309,3 +309,4 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
   pointer-events: none;
   z-index: 120;
 }
+.site-page-curtain[data-covered] { background-color: var(--ocean-paper); }

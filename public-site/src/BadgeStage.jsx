@@ -35,7 +35,7 @@ export function BadgeHome({locale, t, openChat}) {
   </section>;
 }
 
-export function ChatLanyard({locale, t, open, setOpen, dropRevision}) {
+export function ChatLanyard({locale, t, open, setOpen, dropRevision, entrance}) {
   const id = useId();
   const toggle = useRef(null);
   return <>
@@ -51,7 +51,7 @@ export function ChatLanyard({locale, t, open, setOpen, dropRevision}) {
           toggle.current?.focus({preventScroll:true});
         }
       }}>
-      {open && <PersonalBadge lang={locale} placement="chat" dropRevision={dropRevision} active/>}
+      {open && <PersonalBadge lang={locale} placement="chat" dropRevision={dropRevision} entrance={entrance} active/>}
     </div>
   </>;
 }

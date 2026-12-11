@@ -60,19 +60,34 @@ export function PageCurtain({ destination, shown, onSwitch }) {
 
   useLayoutEffect(() => {
     const canvas = surface.current;
+    const pane = canvas.parentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0, coverage = 0, previous = 0, holdUntil = 0;
+    let frame = 0, coverage = 0, previous = 0, holdUntil = 0, entry = null;
     let pattern, scale, field, cols, rows, palette;
 
-    function settle() {
-      cancelAnimationFrame(frame);
-      frame = coverage = previous = holdUntil = 0;
+    function uncover() {
       canvas.hidden = true;
-      if (route.current.shown !== route.current.destination) switchPage();
+      canvas.removeAttribute('data-covered');
+      pane.inert = false;
+      pane.removeAttribute('aria-busy');
+      entry?.release(true);
+      entry = null;
+      holdUntil = 0;
     }
     function switchPage() {
-      route.current.shown = route.current.destination;
-      onSwitch(route.current.shown);
+      const page = route.current.destination;
+      route.current.shown = page;
+      entry?.release(false);
+      let release;
+      const released = new Promise(resolve => { release = resolve; });
+      const visit = {waiting: true, release};
+      entry = visit;
+      function ready() {
+        if (entry !== visit || !visit.waiting) return;
+        visit.waiting = false;
+        schedule();
+      }
+      onSwitch({page, entrance: {released, ready}});
     }
     function paint(ctx) {
       const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -103,32 +118,44 @@ export function PageCurtain({ destination, shown, onSwitch }) {
       }
     }
     function draw(now) {
+      frame = 0;
+      if (document.hidden) return;
+      const ctx = canvas.getContext('2d');
+      const instant = reduced.matches || !ctx;
       const delta = Math.max(0.1, Math.min(60, now - previous));
       previous = now;
       if (route.current.shown !== route.current.destination) {
-        coverage = Math.min(1, coverage + delta / 560);
+        coverage = instant ? 1 : Math.min(1, coverage + delta / 560);
         if (coverage === 1) {
           switchPage();
           holdUntil = now + 75;
         }
-      } else if (now >= holdUntil) {
-        coverage = Math.max(0, coverage - delta / 520);
+      } else if (!entry?.waiting && (instant || now >= holdUntil)) {
+        coverage = instant ? 0 : Math.max(0, coverage - delta / 520);
       }
-      if (!coverage) { settle(); return; }
-      paint(canvas.getContext('2d'));
+      if (!coverage) { uncover(); return; }
+      canvas.toggleAttribute('data-covered', coverage === 1);
+      if (ctx) paint(ctx);
+      // Keep the last opaque frame on screen while the mounted page warms up.
+      if (!frame && (!entry?.waiting || route.current.shown !== route.current.destination)) {
+        frame = requestAnimationFrame(draw);
+      }
+    }
+    function schedule() {
+      if (frame || document.hidden) return;
+      previous = performance.now();
       frame = requestAnimationFrame(draw);
     }
     function begin() {
-      if (reduced.matches || document.hidden) { settle(); return; }
-      if (frame || route.current.shown === route.current.destination) return;
+      if (canvas.hidden && route.current.shown === route.current.destination) return;
+      if (!canvas.hidden) { schedule(); return; }
       const ctx = canvas.getContext('2d');
-      if (!ctx) { settle(); return; }
       const density = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
       const style = getComputedStyle(canvas);
       const paper = style.getPropertyValue('--ocean-paper').trim();
       const text = style.getPropertyValue('--dsw-alias-label-secondary').trim();
       const colors = paper + text;
-      if (scale !== density || palette !== colors) {
+      if (ctx && (scale !== density || palette !== colors)) {
         palette = colors;
         scale = density;
         const ink = makeTypeBlock(scale, paper, text);
@@ -136,26 +163,30 @@ export function PageCurtain({ destination, shown, onSwitch }) {
         pattern.setTransform(new DOMMatrix().scale(1 / scale));
       }
       field = null;
+      pane.inert = true;
+      pane.setAttribute('aria-busy', 'true');
       canvas.hidden = false;
-      previous = performance.now();
-      frame = requestAnimationFrame(draw);
+      schedule();
     }
-    function skipIfNeeded() { if (document.hidden || reduced.matches) settle(); }
     start.current = begin;
-    reduced.addEventListener('change', skipIfNeeded);
-    document.addEventListener('visibilitychange', skipIfNeeded);
+    reduced.addEventListener('change', begin);
+    document.addEventListener('visibilitychange', begin);
     return () => {
       cancelAnimationFrame(frame);
-      reduced.removeEventListener('change', skipIfNeeded);
-      document.removeEventListener('visibilitychange', skipIfNeeded);
+      entry?.release(false);
+      entry = null;
+      pane.inert = false;
+      pane.removeAttribute('aria-busy');
+      reduced.removeEventListener('change', begin);
+      document.removeEventListener('visibilitychange', begin);
       start.current = null;
     };
   }, [onSwitch]);
 
   useLayoutEffect(() => {
-    route.current = { destination, shown };
+    route.current.destination = destination;
     start.current?.();
-  }, [destination, shown]);
+  }, [destination]);
 
   return <canvas ref={surface} className="site-page-curtain" hidden aria-hidden="true"/>;
 }

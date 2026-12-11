@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChatHistory } from '../../personal-ocean/src/chat.jsx';
 import { HarnessConversation, useHarnessChat } from './HarnessConversation.jsx';
 import { PageCurtain } from './PageCurtain.jsx';
@@ -81,14 +81,16 @@ export function App() {
     return saved.length<=200&&CSS.supports('font-family',saved)?saved:'';
   });
   const [page, setPage] = useState(currentPage);
-  const [shownPage, setShownPage] = useState(page);
+  const [{page: shownPage, entrance}, setView] = useState(() => ({page, entrance: null}));
   const [settings, setSettings] = useState(false);
   const [badgeOpen, setBadgeOpen] = useState(true);
   const [badgeDropRevision, setBadgeDropRevision] = useState(0);
-  useEffect(() => {
-    const intro = document.getElementById('site-intro');
-    if (shownPage !== 'chat' || !badgeOpen) intro?.setAttribute('data-ready', '');
-  }, [shownPage, badgeOpen]);
+  useLayoutEffect(() => {
+    if (shownPage !== 'chat' || !badgeOpen) {
+      entrance?.ready();
+      document.getElementById('site-intro')?.setAttribute('data-ready', '');
+    }
+  }, [shownPage, badgeOpen, entrance]);
   const settingsOpener = useRef(null);
   const [usageRevision, setUsageRevision] = useState(0);
   const api = useMemo(() => createGuestbookApi({ url: import.meta.env.VITE_SUPABASE_URL, publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }), []);
@@ -189,10 +191,10 @@ export function App() {
       <main id="site-content" className="site-content" tabIndex={-1}>
         {shownPage === 'chat' && <HarnessConversation locale={locale} t={t} store={store}
           soundOn={soundOn} onToggleSound={() => setSoundOn(on => !on)} autoReadReplies={autoReadReplies}
-          badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision}/>}
+          badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision} entrance={entrance}/>}
         {shownPage === 'profile' && <ProfilePage key={usageRevision} t={t} getLocale={() => locale}/>}
         {shownPage === 'guestbook' && <GuestbookPage t={guestbookT} api={api}/>}
-        <PageCurtain destination={page} shown={shownPage} onSwitch={setShownPage}/>
+        <PageCurtain destination={page} shown={shownPage} onSwitch={setView}/>
       </main>
     </div>
     {settings && <Settings t={t} locale={locale} setLocale={setLocale} theme={theme} setTheme={setTheme} fontSize={fontSize} setFontSize={setFontSize} fontFamily={fontFamily} setFontFamily={setFontFamily}
