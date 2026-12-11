@@ -13,3 +13,5 @@
   opacity: .63;
   pointer-events: none;
 }
+.site-bio-texture[data-intro-ink] { filter: brightness(.4); }
+body[data-ds-dark-theme] .site-bio-texture[data-intro-ink] { filter: brightness(5); }

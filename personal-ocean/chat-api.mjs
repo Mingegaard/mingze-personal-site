@@ -1,6 +1,7 @@
 import { DEFAULT_SELECTION, validSelection } from './chat-options.mjs';
 import { CHAT_COMPLETIONS_URL } from './chat-provider.mjs';
 import { SYSTEM_PROMPT } from './chat-prompt.mjs';
+import { parseWebsiteReply } from '../supabase/functions/personal-chat/reply.mjs';
 
 // Plain chat only. The host connection authenticates this route before dispatch.
 export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
@@ -35,14 +36,14 @@ export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
         // Reasoning is temporarily disabled for every saved UI choice to contain costs.
         body: JSON.stringify({ model: selection.model, thinking: { type: 'disabled' },
-          max_tokens: 1024, stream: false,
+          max_tokens: 1024, stream: false, response_format: { type: 'json_object' },
           messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages.map(({role, content}) => ({role, content}))] }),
       });
       if (!upstream.ok) return Response.json({ error: upstream.status === 402 ? 'balance' : 'upstream' }, { status: 502 });
       const result = await upstream.json();
-      const content = result.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || !content.trim()) return Response.json({ error: 'upstream' }, { status: 502 });
-      return Response.json({ content }, { headers: { 'Cache-Control': 'no-store' } });
+      const reply = parseWebsiteReply(result.choices?.[0]?.message?.content);
+      if (!reply) return Response.json({ error: 'upstream' }, { status: 502 });
+      return Response.json(reply, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
       if (error?.name === 'TimeoutError') return Response.json({ error: 'timeout' }, { status: 504 });
       if (error instanceof TypeError) return Response.json({ error: 'upstream-unreachable' }, { status: 502 });

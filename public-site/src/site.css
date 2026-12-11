@@ -12,6 +12,7 @@ html[data-personal-ocean] body {
   --ocean-paper: #fff;
   --ocean-glass: rgb(247 247 247 / 64%);
   --ocean-sidebar: #f8f8f8;
+  --pane-rule: #dbdbdb;
   --ocean-line: rgb(0 0 0 / 14%);
   --ocean-shadow: 0 14px 56px rgb(0 0 0 / 7%), 0 1px 3px rgb(0 0 0 / 4%);
   --ocean-halo: rgb(255 255 255 / 78%);
@@ -33,6 +34,7 @@ html[data-personal-ocean] body[data-ds-dark-theme] {
   --ocean-paper: #141414;
   --ocean-glass: rgb(34 34 34 / 65%);
   --ocean-sidebar: #202020;
+  --pane-rule: #3a3a3a;
   --ocean-line: rgb(255 255 255 / 16%);
   --ocean-shadow: 0 14px 56px rgb(0 0 0 / 16%), 0 1px 3px rgb(0 0 0 / 12%);
   --ocean-halo: rgb(20 20 20 / 82%);
@@ -167,6 +169,22 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
   pointer-events: none;
   transition: opacity 100ms ease-in, visibility 0s 100ms;
 }
+.site-pane-frame, .site-content {
+  border: 1px solid var(--pane-rule);
+  border-right: 0;
+  border-radius: 20px 0 0 20px;
+}
+.site-pane-frame {
+  position: absolute;
+  grid-column: 2 / -1;
+  inset: 0;
+  /* Keep the sidebar color in the two cutouts outside the rounded border. */
+  box-shadow: 0 0 0 20px var(--ocean-sidebar);
+  clip-path: inset(0);
+  pointer-events: none;
+  /* Keep fractional pixels of the sliding rail from blending over the stroke. */
+  z-index: 31;
+}
 .site-content {
   min-width: 0;
   min-height: 0;
@@ -175,9 +193,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
   outline: none;
   isolation: isolate;
   background: transparent;
-  border: 1px solid var(--ocean-line);
-  border-right: 0;
-  border-radius: 20px 0 0 20px;
+  border-color: transparent;
 }
 .site-mobile-shade { display: none; }
 .site-skip { position:fixed;left:20px;top:12px;transform:translateY(-150%);z-index:2000;background:var(--ocean-paper);border:1px solid var(--ocean-line);border-radius:8px;padding:8px 14px;color:inherit;text-decoration:none; }
@@ -250,6 +266,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
     border-right-color: var(--ocean-line);
     border-radius: 0 18px 18px 0;
   }
+  .site-shell[data-wide=true] .site-pane-frame { z-index: 1; }
   .site-shell[data-wide=false] .site-sidebar {
     width: 76px;
   }

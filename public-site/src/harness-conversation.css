@@ -14,6 +14,7 @@
 .personal-chat-actions:has(.harness-voice) {
   display: grid;
   grid-template-columns: minmax(32px, 1fr) minmax(0, max-content) auto;
+  column-gap: 4px;
 }
 
 .harness-voice { display: contents; }
@@ -61,6 +62,57 @@
   color: var(--dsw-alias-state-business-primary);
 }
 
+/* Share a grid cell so a wrapping suggestion reserves its own height. */
+.personal-compose-field {
+  display: grid;
+  min-width: 0;
+}
+.personal-compose-field > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.personal-compose-field[data-suggested] textarea::placeholder { opacity: 0; }
+.personal-compose-hint {
+  align-self: start;
+  position: relative;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.personal-tab-key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 5px;
+  vertical-align: 1px;
+  padding: 0 4px;
+  height: 18px;
+  border: 1px solid var(--ocean-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+  font: 500 10px/1 ui-monospace, monospace;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.personal-tab-key:is(:hover, :focus-visible) { color: var(--dsw-alias-label-primary); }
+@container (max-width: 350px) {
+  .personal-tab-key svg { display: none; }
+  .personal-compose-hint { text-wrap: pretty; }
+}
+@media (pointer: coarse) {
+  .personal-tab-key::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+}
+
 .harness-conversation .personal-chat-composer:focus-within {
   border-color: var(--ocean-line);
 }
@@ -76,9 +128,13 @@
   background: var(--dsw-alias-label-secondary);
 }
 .chat-desk .personal-message.personal-message-user {
-  background: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--ocean-paper));
-  border-color: var(--ocean-line);
-  color: var(--dsw-alias-label-primary);
+  background: #e2efff;
+  border-color: #c5d9ed;
+  color: #233b54;
+}
+.chat-desk .personal-message.personal-message-user {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: 0 3px 14px rgb(0 0 0 / 4%);
 }
 .personal-chat button:focus-visible,

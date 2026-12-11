@@ -33,37 +33,51 @@ function reveal() {
   intro.remove();
   window.dispatchEvent(new Event('mingze:site-enter'));
   if (!reduced.matches) {
+    const easing = 'cubic-bezier(.2,.75,.22,1)';
+    const sidebarDuration = 560;
     const slide = (selector, from, duration) => {
       root.querySelector(selector)?.animate([{translate: from}, {translate: '0 0'}],
-        {duration, easing: 'cubic-bezier(.2,.75,.22,1)'});
+        {duration, easing});
     };
-    slide('.site-sidebar', '-100% 0', 560);
+    slide('.site-sidebar', '-100% 0', sidebarDuration);
+    // The frame spans the content column. Its left edge travels one rail width
+    // while its right edge stays at the viewport edge.
+    root.querySelector('.site-pane-frame')?.animate([{left: 'calc(100% - 100vw)'}, {left: '0px'}],
+      {duration: sidebarDuration, easing});
     slide('.personal-chat-compose-area', '0 calc(100% + 36px)', 620);
     const secondary = root.querySelectorAll('.chat-badge-toggle, .personal-chat-scroll, .site-content > :not(.chat-desk)');
     for (const el of secondary) el.animate([{opacity: 0}, {opacity: 1}], {duration: 400});
-    root.querySelector('.site-content')?.animate([{borderColor: 'transparent'}, {}], {duration: 560});
   }
   root.inert = false;
   fill?.cancel();
 }
 
-function finishIfReady() {
+async function finishIfReady() {
   if (finishing || !fontSettled || !intro.hasAttribute('data-ready')) return;
   finishing = true;
   observer.disconnect();
   window.removeEventListener('resize', draw);
   reduced.removeEventListener('change', draw);
   clearTimeout(stall);
-  if (reduced.matches) return reveal();
-  const current = getComputedStyle(field).clipPath;
-  const bottom = parseFloat(current.split(' ')[2]) || 0;
-  const remaining = Math.max(1, Math.round(bottom * rows / 100));
-  fill?.cancel();
-  fill = field.animate([{clipPath: current}, {clipPath: mask(rows)}], {
-    duration: Math.min(480, Math.max(140, remaining * 12)),
-    easing: 'steps(' + remaining + ', end)', fill: 'forwards'
-  });
-  fill.finished.then(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));
+  if (!reduced.matches) {
+    const current = getComputedStyle(field).clipPath;
+    const bottom = parseFloat(current.split(' ')[2]) || 0;
+    const remaining = Math.max(1, Math.round(bottom * rows / 100));
+    fill?.cancel();
+    fill = field.animate([{clipPath: current}, {clipPath: mask(rows)}], {
+      duration: Math.min(480, Math.max(140, remaining * 12)),
+      easing: 'steps(' + remaining + ', end)', fill: 'forwards'
+    });
+    await fill.finished;
+  }
+  const ink = getComputedStyle(field).filter;
+  field.removeAttribute('data-intro-ink');
+  if (!reduced.matches) {
+    await field.animate([{filter: ink}, {filter: 'brightness(1)'}], {
+      duration: 380, easing: 'ease-in-out'
+    }).finished;
+  }
+  reveal();
 }
 
 try {

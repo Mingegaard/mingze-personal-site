@@ -34,6 +34,41 @@ test('new replies wait for their own playback while saved history remains readab
   store.dispose();
 });
 
+test('a follow-up stays with its reply across reload and only enters history when sent by the user', async t => {
+  storageFor(t);
+  const content = 'I built a wearable prototype.';
+  const followUp = 'How did you test it?';
+  const user = {role:'user', content:'What did you build?'};
+  let complete;
+  let store = createChatStore({requestChat: () => new Promise(resolve => { complete = resolve; })});
+  const spoken = [];
+  store.presentNewRepliesWith(text => spoken.push(text));
+  store.draft(user.content);
+  const pending = store.send();
+  store.draft('A question I am still typing');
+  complete({content,followUp});
+  await pending;
+  const state = store.getSnapshot();
+  assert.deepEqual(state.pendingReply, {role:'assistant',content,followUp});
+  assert.equal(state.draft, 'A question I am still typing');
+  assert.deepEqual(spoken, [content]);
+  store.dispose();
+
+  let nextMessages;
+  store = createChatStore({requestChat: async ({messages}) => {
+    nextMessages = messages;
+    return {content:'With volunteers.'};
+  }});
+  t.after(() => store.dispose());
+  store.select(state.selected);
+  assert.equal(store.getSnapshot().chats[0].messages.at(-1).followUp, followUp);
+  assert.equal(store.getSnapshot().draft, '');
+  store.draft(followUp);
+  await store.send();
+  assert.deepEqual(nextMessages, [user,{role:'assistant',content},{role:'user',content:followUp}]);
+  assert.deepEqual(store.getSnapshot().chats[0].messages.at(-1), {role:'assistant',content:'With volunteers.'});
+});
+
 test('model and effort survive reload, follow each conversation, and reach the request', async t => {
   const values = new Map();
   const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');

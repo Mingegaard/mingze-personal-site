@@ -91,7 +91,7 @@ export async function synthesizePortraitReply(request) {
       headers: {Authorization: 'Bearer ' + key, 'Content-Type': 'application/json'},
       body: JSON.stringify({
         model: 'speech-2.8-hd', text: text.trim(), stream: false, output_format: 'hex',
-        voice_setting: {voice_id: portraitVoice, speed: 1, vol: 1, pitch: 0},
+        voice_setting: {voice_id: portraitVoice, speed: 1.3, vol: 1, pitch: 0},
         audio_setting: {format: 'mp3', sample_rate: 32000, bitrate: 128000, channel: 1},
       }),
     });

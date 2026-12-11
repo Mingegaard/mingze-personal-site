@@ -185,6 +185,7 @@ export function App() {
         <div className="site-history" aria-hidden={!wide} inert={wide ? undefined : ''}><ChatHistory store={store} t={t} wide open={openChat}/></div>
         <button type="button" ref={settingsOpener} className="site-nav-button site-settings-trigger" onClick={() => setSettings(true)} title={wide ? undefined : t('settings')} aria-label={t('settings')}><Icon kind="settings"/><span>{t('settings')}</span></button>
       </aside>
+      <div className="site-pane-frame" aria-hidden="true"/>
       <main id="site-content" className="site-content" tabIndex={-1}>
         {shownPage === 'chat' && <HarnessConversation locale={locale} t={t} store={store}
           soundOn={soundOn} onToggleSound={() => setSoundOn(on => !on)} autoReadReplies={autoReadReplies}

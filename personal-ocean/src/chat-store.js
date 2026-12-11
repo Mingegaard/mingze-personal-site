@@ -160,7 +160,7 @@ export function createChatStore({requestChat} = {}) {
         const messages = []; let size = 0;
         for (const message of [...chat.messages].reverse().slice(0,24)) {
           if (size + message.content.length > 50000) break;
-          messages.unshift(message); size += message.content.length;
+          messages.unshift({role:message.role,content:message.content}); size += message.content.length;
         }
         let result;
         if (requestChat) {
@@ -174,6 +174,8 @@ export function createChatStore({requestChat} = {}) {
         if (typeof result?.content !== 'string') throw new Error(result?.error ?? 'unavailable');
         if (controller !== pending) return;
         const reply = {role:'assistant',content:result.content};
+        const followUp = typeof result.followUp === 'string' ? result.followUp.trim() : '';
+        if (followUp) reply.followUp = followUp;
         const present = replyPresenter;
         // Persist the completed answer immediately. Only its first appearance
         // in the current view waits for the presenter.

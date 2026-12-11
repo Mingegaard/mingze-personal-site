@@ -109,11 +109,10 @@
 .chat-desk[data-badge-open=true] .personal-project-page .personal-chat-scroll {
   padding-block-start: calc(var(--badge-framing-height) * .88 + 12px);
 }
-.chat-desk[data-badge-open=true] .personal-message-assistant {
+.chat-desk .personal-message-assistant {
   width: fit-content;
   max-width: 100%;
-  padding: 8px 12px;
-  border-radius: 14px;
+  padding: 9px 13px;
 }
 .chat-desk .personal-chat-composer { background: color-mix(in srgb, var(--ocean-glass), var(--ocean-paper) 52%); }
 .chat-desk .personal-chat-disclaimer { margin: 8px 0 0; text-shadow: 0 0 4px var(--ocean-paper); }

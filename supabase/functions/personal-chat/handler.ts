@@ -1,5 +1,6 @@
 import { ApiError, cors, failure, json, readJson, visitorHash, requestHash } from '../_shared/http.ts';
 import type { Env, Rpc } from '../_shared/http.ts';
+import { parseWebsiteReply, websiteSystemPrompt } from './reply.mjs';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-flash';
@@ -12,7 +13,7 @@ const boundedSetting = (env: Env, name: string, fallback: number, max: number) =
 };
 
 export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { env: Env; rpc: Rpc; profile: string; fetchImpl?: typeof fetch }) {
-  const system = `${profile.trim()}\n\n## Website Runtime\nYou are the AI representative on Mingze Gao's personal website. His public username is mingze_gao2026. You have no access to local files, directories, terminals, browsers, or other tools, and cannot perform actions on a visitor's computer. Do not claim that you have performed such actions.`;
+  const system = websiteSystemPrompt(profile);
   return async (request: Request): Promise<Response> => {
     let headers: Record<string, string> = {}, reservation: string | undefined, upstreamSignal: AbortSignal | undefined;
     try {
@@ -47,15 +48,16 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         signal: upstreamSignal,
         body: JSON.stringify({ model: MODEL, stream: false, max_tokens: maxTokens,
-          thinking: { type: 'disabled' }, messages: upstreamMessages }),
+          thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: upstreamMessages }),
       });
       if (!upstream.ok) throw new ApiError(502, upstream.status === 402 ? 'balance' : 'upstream');
-      const result = await upstream.json(), content = result?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || !content.trim()) throw new ApiError(502, 'upstream');
+      const result = await upstream.json();
+      const reply = parseWebsiteReply(result?.choices?.[0]?.message?.content);
+      if (!reply) throw new ApiError(502, 'upstream');
       const usage = Object.fromEntries(usageFields
         .filter(field => Number.isSafeInteger(result?.usage?.[field]) && result.usage[field] >= 0)
         .map(field => [field, result.usage[field]]));
-      return json({ content, ...(Object.keys(usage).length ? { usage } : {}) }, headers);
+      return json({ ...reply, ...(Object.keys(usage).length ? { usage } : {}) }, headers);
     } catch (error) {
       if (!(error instanceof ApiError) && upstreamSignal) {
         if (request.signal.aborted) error = new ApiError(499, 'cancelled');

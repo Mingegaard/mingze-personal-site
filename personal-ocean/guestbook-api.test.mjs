@@ -52,13 +52,14 @@ test('concurrent first writes share registration and never retry throttled posts
 });
 test('cloud chats share visitor identity and omit browser abort signals from the body', async()=>{
   let captured;
+  const reply = {content:'Hello!',followUp:'What are you building?'};
   const {api}=setup(async(url,options)=>{
     if(JSON.parse(options.body).action==='register')return Response.json({token:'token',visitor:{id:'visitor'}});
-    captured={url,options};return Response.json({content:'reply'});
+    captured={url,options};return Response.json(reply);
   });
   const controller=new AbortController();
   const result=await api.requestChat({messages:[{role:'user',content:'hello'}],model:'deepseek-v4-flash',reasoningEffort:'off',signal:controller.signal});
-  assert.deepEqual(result,{content:'reply'});
+  assert.deepEqual(result,reply);
   assert.equal(captured.url,'https://example.supabase.co/functions/v1/personal-chat');
   assert.equal(captured.options.signal,controller.signal);
   assert.equal(JSON.parse(captured.options.body).signal,undefined);

@@ -87,14 +87,15 @@ test('chat reserves budget before its single upstream call and preserves the ful
       events.push('upstream'); payload = JSON.parse(options.body);
       assert.equal(url, 'https://api.deepseek.com/chat/completions');
       assert.equal(options.headers.Authorization, 'Bearer test-only-provider-key');
-      return Response.json({ choices: [{ message: { content: '你好' } }] });
+      return Response.json({ choices: [{ message: { content: JSON.stringify({answer: '你好', followUp: '你在做什么项目？'}) } }] });
     },
   });
   const response = await handler(req({ messages: [{ role: 'user', content: '你现在在哪里工作？', tool_calls: ['bad'] }], tools: ['bad'] }));
-  assert.deepEqual(await response.json(), { content: '你好' });
+  assert.deepEqual(await response.json(), { content: '你好', followUp: '你在做什么项目？' });
   assert.deepEqual(events, ['site_reserve_ai_request', 'upstream', 'site_finish_ai_request']);
   assert.equal(payload.model, 'deepseek-flash');
   assert.equal(payload.max_tokens, 1024);
+  assert.deepEqual(payload.response_format, { type: 'json_object' });
   assert.deepEqual(payload.thinking, { type: 'disabled' });
   assert.equal(payload.reasoning_effort, undefined);
   assert.equal(payload.messages[0].role, 'system');

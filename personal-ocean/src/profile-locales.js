@@ -48,6 +48,20 @@ const chatCopy = {
 for (const [locale, values] of Object.entries(chatCopy)) Object.assign(profileLocales[locale],
  Object.fromEntries(['chatLabel','chatYou','chatAssistant','chatThinking','chatPlaceholder','chatStop','chatSend','chatHistory','chatHistoryEmpty','chatError'].map((key,i)=>[key,values[i]])));
 
+const composerCopy = {
+ zh:['输入消息…', '按 Tab 填入「{question}」'],
+ en:['Write a message…', 'Press Tab to insert “{question}”'],
+ ja:['メッセージを入力…', 'Tab キーで「{question}」を入力'],
+ es:['Escribe un mensaje…', 'Pulsa Tab para insertar «{question}»'],
+ fr:['Écrivez un message…', 'Appuyez sur Tab pour insérer « {question} »'],
+ de:['Nachricht schreiben…', 'Mit Tab „{question}“ einfügen'],
+ ru:['Напишите сообщение…', 'Нажмите Tab, чтобы вставить «{question}»'],
+ pt:['Escreva uma mensagem…', 'Prima Tab para inserir «{question}»'],
+};
+for (const [locale, [chatInputPrompt, chatInsertSuggestion]] of Object.entries(composerCopy)) {
+  Object.assign(profileLocales[locale], {chatInputPrompt, chatInsertSuggestion});
+}
+
 const chatDisclaimers = {
  zh:'AI 生成的内容可能有误，请核实重要信息。',
  en:'AI can make mistakes. Check important information.',
