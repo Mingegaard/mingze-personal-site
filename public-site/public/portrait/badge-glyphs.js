@@ -1,7 +1,7 @@
 // The print grid runs from the crown to the chest. Four lighting samples
 // per character retain the eyelid crease and the opening between the lips.
-export const columns = 51;
-export const rows = 43;
+export const columns = 58;
+export const rows = 49;
 const cellWidth = 12;
 const cellHeight = 17;
 const ramp = ' .,:;!/+ivcsnoahXH#8@';

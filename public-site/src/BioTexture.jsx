@@ -1,27 +1,8 @@
-import React, { useEffect, useRef } from 'react';
 import {alignCharacterGrid, createCharacterGrid, useCharacterGrid} from '../public/portrait/character-grid.js';
 import {watchBadgeProjection} from './badge/projection.js';
 import {createGlyphShadow} from './badge/glyph-shadow.js';
 
-// English excerpts adapted from the public-facing facts in the personal agent's knowledge base.
-const fragments = [
-  'Mingze Gao',
-  'I studied information design at Tsinghua University',
-  'WristPP estimates hand pose and pressure from the wrist',
-  'I worked on AI platform products at Xiaohongshu',
-  'Can a model tell what a finger points to in first-person video?',
-  'I co-founded a wearable technology company',
-  'PalmSpace explores touch on the palm',
-  'I designed benchmarks for image generation at TikTok Shop',
-  'Human-computer interaction',
-  'Earinter explores eating pace with everyday earbuds',
-  'I also studied economics and finance',
-  'I helped build image-generation tools for merchants',
-  'User-defined triggers for wearable activity sensing',
-  'My toolkit includes Figma, Blender and Arduino',
-  'I led the development of a wristband for collecting training data',
-  'Art and technology at Tsinghua',
-].map(line => line.toUpperCase() + '  ·  ');
+import {fragments} from './bio-copy.js';
 
 const textureFont = '500 11px "Geist Mono"';
 const grayStyles = Array.from({length: 256}, (_, gray) => `rgb(${gray}, ${gray}, ${gray})`);
@@ -83,12 +64,12 @@ function drawTexture(ink, width, height, dpr, baseGray) {
   return {letters, cols, rows};
 }
 
-function attachSurface(canvas) {
+export function attachSurface(canvas) {
   const ink = canvas.getContext('2d');
   const background = document.createElement('canvas');
   const backgroundInk = background.getContext('2d');
   if (!ink || !backgroundInk) return;
-  const shell = canvas.parentElement;
+  const shell = document.getElementById('root');
   const forcedColors = matchMedia('(forced-colors: active)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let width, height, dpr, baseGray, hideTexture, fontReady, grid;
@@ -161,7 +142,7 @@ function attachSurface(canvas) {
   }
 
   function scheduleShadow() {
-    if (!shadowFrame) shadowFrame = requestAnimationFrame(renderShadow);
+    if (!document.getElementById('site-intro') && !shadowFrame) shadowFrame = requestAnimationFrame(renderShadow);
   }
 
   function clearTrail() {
@@ -171,7 +152,7 @@ function attachSurface(canvas) {
   }
 
   function movePointer(event) {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches || hideTexture || !grid) return;
+    if (shell.inert || event.pointerType !== 'mouse' || reducedMotion.matches || hideTexture || !grid) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
     const now = performance.now();
@@ -463,6 +444,7 @@ function attachSurface(canvas) {
   window.addEventListener('blur', clearTrail, options);
   document.addEventListener('visibilitychange', clearTrail, options);
   window.addEventListener('resize', redraw, options);
+  window.addEventListener('mingze:site-enter', scheduleShadow, options);
   window.addEventListener('scroll', scheduleCheck, {...options, capture: true});
   window.addEventListener('scroll', scheduleShadow, {...options, capture: true, passive: true});
   const stopProjection = watchBadgeProjection(pose => {
@@ -485,10 +467,4 @@ function attachSurface(canvas) {
     restore();
     delete canvas.portraitSurface;
   };
-}
-
-export function BioTexture() {
-  const ref = useRef(null);
-  useEffect(() => attachSurface(ref.current), []);
-  return <canvas className="site-bio-texture" ref={ref} aria-hidden="true"/>;
 }

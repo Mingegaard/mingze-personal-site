@@ -1,0 +1,88 @@
+import {attachSurface} from './BioTexture.jsx';
+import './bio-texture.css';
+
+const intro = document.getElementById('site-intro');
+const root = document.getElementById('root');
+const field = document.querySelector('.site-bio-texture');
+const action = intro.querySelector('button');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const started = performance.now();
+let rows, fill, finishing = false, fontSettled = false;
+
+function mask(filled) {
+  return 'inset(0 0 ' + (100 * (rows - filled) / rows) + '% 0)';
+}
+
+function draw() {
+  if (finishing) return;
+  rows = Math.max(1, Math.round(field.clientHeight / 14));
+  fill?.cancel();
+  if (reduced.matches) return;
+  const middle = Math.floor(rows * .66);
+  const end = Math.floor(rows * .92);
+  fill = field.animate([
+    {clipPath: mask(0), offset: 0, easing: 'steps(' + Math.max(1, middle) + ', end)'},
+    {clipPath: mask(middle), offset: .18, easing: 'steps(' + Math.max(1, end - middle) + ', end)'},
+    {clipPath: mask(end), offset: 1}
+  ], {duration: 7000, fill: 'both'});
+  fill.currentTime = performance.now() - started;
+}
+
+function reveal() {
+  // Position the live card above the viewport before unlocking the first visible frame.
+  intro.remove();
+  window.dispatchEvent(new Event('mingze:site-enter'));
+  if (!reduced.matches) {
+    const slide = (selector, from, duration) => {
+      root.querySelector(selector)?.animate([{translate: from}, {translate: '0 0'}],
+        {duration, easing: 'cubic-bezier(.2,.75,.22,1)'});
+    };
+    slide('.site-sidebar', '-100% 0', 560);
+    slide('.personal-chat-compose-area', '0 calc(100% + 36px)', 620);
+    const secondary = root.querySelectorAll('.chat-badge-toggle, .personal-chat-scroll, .site-content > :not(.chat-desk)');
+    for (const el of secondary) el.animate([{opacity: 0}, {opacity: 1}], {duration: 400});
+    root.querySelector('.site-content')?.animate([{borderColor: 'transparent'}, {}], {duration: 560});
+  }
+  root.inert = false;
+  fill?.cancel();
+}
+
+function finishIfReady() {
+  if (finishing || !fontSettled || !intro.hasAttribute('data-ready')) return;
+  finishing = true;
+  observer.disconnect();
+  window.removeEventListener('resize', draw);
+  reduced.removeEventListener('change', draw);
+  clearTimeout(stall);
+  if (reduced.matches) return reveal();
+  const current = getComputedStyle(field).clipPath;
+  const bottom = parseFloat(current.split(' ')[2]) || 0;
+  const remaining = Math.max(1, Math.round(bottom * rows / 100));
+  fill?.cancel();
+  fill = field.animate([{clipPath: current}, {clipPath: mask(rows)}], {
+    duration: Math.min(480, Math.max(140, remaining * 12)),
+    easing: 'steps(' + remaining + ', end)', fill: 'forwards'
+  });
+  fill.finished.then(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));
+}
+
+try {
+  if (localStorage.getItem('personal-ocean.site.locale') === 'zh') {
+    intro.setAttribute('aria-label', '正在加载网站');
+    action.textContent = '重新加载';
+  }
+} catch {}
+const observer = new MutationObserver(finishIfReady);
+observer.observe(intro, {attributes: true, attributeFilter: ['data-ready']});
+action.onclick = () => location.reload();
+const stall = setTimeout(() => { action.hidden = false; }, 15000);
+window.addEventListener('resize', draw);
+reduced.addEventListener('change', draw);
+
+import('./main.jsx').catch(() => { action.hidden = false; });
+draw();
+attachSurface(field);
+document.fonts.load('500 11px "Geist Mono"').catch(() => {}).then(() => {
+  fontSettled = true;
+  finishIfReady();
+});

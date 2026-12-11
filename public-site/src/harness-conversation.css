@@ -153,7 +153,7 @@
   opacity: .95;
 }
 .personal-effort-menu[data-inline] .personal-effort-slider { touch-action: pan-y; }
-.personal-effort-menu[data-inline][data-effort=max] { --effort-figure-shift: 1px; }
+.personal-effort-menu[data-inline][data-effort=max] { --effort-figure-shift: 4px; }
 .personal-effort-menu[data-inline] .personal-effort-aura {
   width: 62px; height: 62px; top: -11px; left: calc(-13px + var(--effort-figure-shift, 0px));
 }

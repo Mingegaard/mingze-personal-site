@@ -38,8 +38,21 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   const [reduced, setReduced] = useState(reducedMotion);
   const prefersStill = useRef(reduced);
   const [unavailable, setUnavailable] = useState(false);
+  const [portraitState, setPortraitState] = useState('loading');
+  const [posterSettled, setPosterSettled] = useState(false);
   const renderer = rendered ? 'webgl' : reduced || unavailable ? 'print' : 'loading';
   const text = labels[lang] ?? labels.en;
+
+  useEffect(() => {
+    const intro = document.getElementById('site-intro');
+    if (!intro || !active || placement !== 'chat') return;
+    const live = portraitState === 'live' || (reduced && portraitState === 'warming');
+    if (renderer === 'loading' || !(live || (portraitState === 'fallback' && posterSettled))) return;
+    const drop = () => { if (live && !prefersStill.current) engine.current?.drop(); };
+    window.addEventListener('mingze:site-enter', drop, {once: true});
+    intro.setAttribute('data-ready', '');
+    return () => window.removeEventListener('mingze:site-enter', drop);
+  }, [active, placement, renderer, portraitState, posterSettled, reduced]);
 
   function changeSide(value) {
     side.current = value;
@@ -71,7 +84,9 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
       const dark = document.body.hasAttribute('data-ds-dark-theme');
       const key = dark ? 'darkPoster' : 'poster';
       if (!art[key]) loadPoster(dark).then(image => {
-        if (!alive || !image) return;
+        if (!alive || art.dark !== dark) return;
+        setPosterSettled(true);
+        if (!image) return;
         art[key] = image;
         if (art.dark === dark && !art.live) {
           paintBadgePortrait(front.current, image, dark);
@@ -133,11 +148,13 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     let alive = true;
     const art = artwork.current;
     const card = front.current;
+    let liveFrames = 0;
     function showPoster() {
       art.live = null;
       card.dataset.portrait = 'static';
       paintBadgePortrait(card, art.dark ? art.darkPoster : art.poster, art.dark);
       engine.current?.refreshPortrait();
+      setPortraitState('fallback');
     }
     const url = new URL(`${import.meta.env.BASE_URL}portrait/badge-portrait.js`, document.baseURI).href;
     import(/* @vite-ignore */ url).then(({mountBadgePortrait}) => {
@@ -146,9 +163,15 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
         dark: art.dark, front: !side.current, reduced: prefersStill.current, onFallback: showPoster,
         onFrame(canvas) {
           art.live = canvas;
-          card.dataset.portrait = 'live';
           paintBadgePortrait(card, canvas, art.dark);
           engine.current?.refreshPortrait();
+          if (++liveFrames === 1) {
+            card.dataset.portrait = 'live';
+            setPortraitState('warming');
+          } else if (liveFrames === 3) {
+            // Only changed ASCII frames reach this callback after the first one.
+            setPortraitState('live');
+          }
         }
       });
     }).catch(() => { if (alive) showPoster(); });
@@ -197,7 +220,7 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   }
 
   return <div className="personal-badge" role="button" tabIndex={active ? 0 : -1}
-    hidden={!active} data-placement={placement} data-renderer={renderer} data-side={isBack ? 'back' : 'front'}
+    hidden={!active} data-placement={placement} data-renderer={renderer} data-avatar={portraitState} data-side={isBack ? 'back' : 'front'}
     aria-label={text[0]} aria-pressed={isBack} aria-description={[rendered && text[1], isBack && text[2]].filter(Boolean).join(' ') || undefined}
     onKeyDown={onKeyDown} onClick={event => {
       const activatedByButton = event.detail === 0 && event.target === event.currentTarget;

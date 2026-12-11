@@ -51,7 +51,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
   width: 100%;
   position: relative;
   isolation: isolate;
-  background: var(--ocean-sidebar);
+  background: transparent;
   transition: grid-template-columns var(--sidebar-duration) var(--sidebar-easing);
 }
 .site-shell[data-wide=false] { grid-template-columns: 80px minmax(0, 1fr); }
@@ -174,7 +174,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
   overflow: hidden;
   outline: none;
   isolation: isolate;
-  background: var(--ocean-paper);
+  background: transparent;
   border: 1px solid var(--ocean-line);
   border-right: 0;
   border-radius: 20px 0 0 20px;

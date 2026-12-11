@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+.site-bio-texture {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  opacity: .63;
+  pointer-events: none;
+}

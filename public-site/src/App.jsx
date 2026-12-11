@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChatHistory } from '../../personal-ocean/src/chat.jsx';
 import { HarnessConversation, useHarnessChat } from './HarnessConversation.jsx';
 import { PageCurtain } from './PageCurtain.jsx';
-import { BioTexture } from './BioTexture.jsx';
 import { BadgeIcon } from './BadgeStage.jsx';
 import { ProfilePage, ProfileIcon } from '../../personal-ocean/src/profile.jsx';
 import { profileLocales } from '../../personal-ocean/src/profile-locales.js';
@@ -86,6 +85,10 @@ export function App() {
   const [settings, setSettings] = useState(false);
   const [badgeOpen, setBadgeOpen] = useState(true);
   const [badgeDropRevision, setBadgeDropRevision] = useState(0);
+  useEffect(() => {
+    const intro = document.getElementById('site-intro');
+    if (shownPage !== 'chat' || !badgeOpen) intro?.setAttribute('data-ready', '');
+  }, [shownPage, badgeOpen]);
   const settingsOpener = useRef(null);
   const [usageRevision, setUsageRevision] = useState(0);
   const api = useMemo(() => createGuestbookApi({ url: import.meta.env.VITE_SUPABASE_URL, publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }), []);
@@ -183,7 +186,6 @@ export function App() {
         <button type="button" ref={settingsOpener} className="site-nav-button site-settings-trigger" onClick={() => setSettings(true)} title={wide ? undefined : t('settings')} aria-label={t('settings')}><Icon kind="settings"/><span>{t('settings')}</span></button>
       </aside>
       <main id="site-content" className="site-content" tabIndex={-1}>
-        <BioTexture/>
         {shownPage === 'chat' && <HarnessConversation locale={locale} t={t} store={store}
           soundOn={soundOn} onToggleSound={() => setSoundOn(on => !on)} autoReadReplies={autoReadReplies}
           badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision}/>}

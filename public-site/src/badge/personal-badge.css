@@ -149,7 +149,7 @@ body[data-ds-dark-theme] .personal-badge__stock::before { border-color: #647079 
   --badge-card-top: max(16%, calc(41% - min(48.5156cqw, 33cqh)));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .personal-badge[data-placement="chat"]:not([data-renderer="webgl"]) .personal-badge__assembly {
+  #root:not([inert]) .personal-badge[data-placement="chat"]:not([data-renderer="webgl"], [data-avatar="fallback"]) .personal-badge__assembly {
     animation: badge-fall .72s both;
   }
   @keyframes badge-fall {
