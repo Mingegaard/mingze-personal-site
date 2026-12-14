@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChatHistory } from '../../personal-ocean/src/chat.jsx';
 import { HarnessConversation, useHarnessChat } from './HarnessConversation.jsx';
+import { useSpeechAvailability } from './useAvatarSpeech.js';
 import { PageCurtain } from './PageCurtain.jsx';
 import { BadgeIcon } from './BadgeStage.jsx';
 import { ProfilePage, ProfileIcon } from '../../personal-ocean/src/profile.jsx';
@@ -56,6 +57,7 @@ export function App() {
     savedPreference(preferences.sound, savedPreference('personal-ocean.site.read-replies', 'on')) !== 'off'
   );
   const [autoReadReplies, setAutoReadReplies] = useState(() => savedPreference(preferences.autoRead, 'on') !== 'off');
+  const voiceAvailable = useSpeechAvailability();
   const [desktopWide, setDesktopWide] = useState(() => savedPreference(preferences.sidebar, 'wide') === 'wide');
   const [smallScreen, setSmallScreen] = useState(() => matchMedia('(max-width: 759px)').matches);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -156,8 +158,13 @@ export function App() {
     return () => controller.abort();
   }, [page]);
   return <>
-    <a className="site-skip" href="#site-content" onClick={event => {event.preventDefault();document.getElementById('site-content')?.focus();}}>{t('skipContent')}</a>
-    <div className="site-shell" data-page={shownPage} data-wide={wide}>
+    <a className="site-skip" tabIndex={drawerOpen ? -1 : undefined} href="#site-content" onClick={event => {event.preventDefault();document.getElementById('site-content')?.focus();}}>{t('skipContent')}</a>
+    <div className="site-shell" data-page={shownPage} data-wide={wide} onKeyDown={event => {
+      if (drawerOpen && event.key === 'Escape' && !event.defaultPrevented && !event.target.closest('dialog, [role="menu"]')) {
+        event.preventDefault();
+        collapseSidebar();
+      }
+    }}>
       <button className="site-mobile-shade" aria-label={t('collapseSidebar')} aria-hidden={!wide} tabIndex={wide ? 0 : -1} onClick={collapseSidebar}/>
       <aside id="site-sidebar" className="site-sidebar" data-slot="sidebar" aria-label={t('navigation')}>
         <header className="site-brand-row">
@@ -190,14 +197,15 @@ export function App() {
       <div className="site-pane-frame" aria-hidden="true"/>
       <main id="site-content" className="site-content" tabIndex={-1}>
         {shownPage === 'chat' && <HarnessConversation locale={locale} t={t} store={store}
+          voiceAvailable={voiceAvailable} onToggleMotion={() => setAutoReadReplies(on => !on)}
           soundOn={soundOn} onToggleSound={() => setSoundOn(on => !on)} autoReadReplies={autoReadReplies}
           badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision} entrance={entrance}/>}
         {shownPage === 'profile' && <ProfilePage key={usageRevision} t={t} getLocale={() => locale}/>}
         {shownPage === 'guestbook' && <GuestbookPage t={guestbookT} api={api}/>}
-        <PageCurtain destination={page} shown={shownPage} onSwitch={setView}/>
+        <PageCurtain destination={page} shown={shownPage} onSwitch={setView} drawerOpen={drawerOpen}/>
       </main>
     </div>
     {settings && <Settings t={t} locale={locale} setLocale={setLocale} theme={theme} setTheme={setTheme} fontSize={fontSize} setFontSize={setFontSize} fontFamily={fontFamily} setFontFamily={setFontFamily}
-      autoReadReplies={autoReadReplies} setAutoReadReplies={setAutoReadReplies} store={store} onClose={() => { setSettings(false); settingsOpener.current?.focus({preventScroll:true}); }}/>}
+      voiceAvailable={voiceAvailable} autoReadReplies={autoReadReplies} setAutoReadReplies={setAutoReadReplies} store={store} onClose={() => { setSettings(false); settingsOpener.current?.focus({preventScroll:true}); }}/>}
   </>;
 }

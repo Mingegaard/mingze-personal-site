@@ -40,11 +40,24 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   const [unavailable, setUnavailable] = useState(false);
   const [portraitState, setPortraitState] = useState('loading');
   const [posterSettled, setPosterSettled] = useState(false);
+  const [warmupExpired, setWarmupExpired] = useState(false);
   const renderer = rendered ? 'webgl' : reduced || unavailable ? 'print' : 'loading';
   const text = labels[lang] ?? labels.en;
 
-  const portraitReady = portraitState === 'live' || (reduced && portraitState === 'warming')
+  const portraitReady = warmupExpired || portraitState === 'live' || (reduced && portraitState === 'warming')
     || (portraitState === 'fallback' && posterSettled);
+
+  // A stalled model or renderer must not trap visitors behind the curtain.
+  // Keep the portrait request alive so it can replace the print in place.
+  const waiting = active && (!portraitReady || renderer === 'loading');
+  useEffect(() => {
+    if (!waiting) return;
+    const timeout = setTimeout(() => {
+      if (!engine.current && !prefersStill.current) setUnavailable(true);
+      setWarmupExpired(true);
+    }, 12000);
+    return () => clearTimeout(timeout);
+  }, [waiting]);
 
   function changeSide(value) {
     side.current = value;
@@ -190,6 +203,7 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
   useEffect(() => {
     if (!active || placement !== 'chat' || renderer === 'loading' || !portraitReady) return;
     let cancelled = false, frame = 0;
+    const projectionDeadline = performance.now() + 1500;
     function drop() {
       if (cancelled || prefersStill.current) return;
       if (engine.current) engine.current.drop();
@@ -207,7 +221,7 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
         return;
       }
       const surface = document.querySelector('.site-bio-texture')?.portraitSurface;
-      if (entrance && surface && !surface.hasBadgeShadow(stage.current)) {
+      if (entrance && surface && !surface.hasBadgeShadow(stage.current) && performance.now() < projectionDeadline) {
         frame = requestAnimationFrame(prepare);
         return;
       }

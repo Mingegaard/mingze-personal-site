@@ -106,6 +106,8 @@
   .personal-compose-hint { text-wrap: pretty; }
 }
 @media (pointer: coarse) {
+  .harness-conversation .personal-chat-composer textarea,
+  .personal-compose-hint { font-size: 16px; }
   .personal-tab-key::after {
     content: '';
     position: absolute;
@@ -220,4 +222,12 @@
     padding: 7px 19px 7px 11px;
   }
   .personal-effort-menu[data-inline] .personal-effort-heading { flex-direction: column; align-items: flex-start; font-size: 12px; gap: 0; }
+}
+@container (max-width: 250px) {
+  .chat-composer-shell .personal-effort-menu[data-inline] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 5px;
+  }
+  .personal-effort-menu[data-inline] .personal-effort-heading { flex-direction: row; gap: 6px; }
 }

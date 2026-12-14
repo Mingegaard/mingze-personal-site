@@ -1,11 +1,32 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { prepareSpeechClip, followSpeech } from './speech-mouth.js';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { prepareSpeechClip, followSpeech, followText } from './speech-mouth.js';
 
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
-const supported = !!(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
+const textOnly = import.meta.env.MODE === 'github-pages' ||
+  !(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
+const localPreview = import.meta.env.MODE === 'local-preview';
 const idle = {status: 'idle', error: null};
 const serverErrors = new Set(['voice-unconfigured', 'voice-auth', 'voice-balance', 'voice-limit',
   'voice-unavailable', 'voice-upstream', 'busy', 'timeout']);
+
+// The full preview always mounts the speech API. Pages is static. Only
+// deployments with an unknown backend need to probe it, once per app.
+export function useSpeechAvailability() {
+  const [available, setAvailable] = useState(!textOnly && localPreview);
+  useEffect(() => {
+    if (textOnly || localPreview) return;
+    const controller = new AbortController();
+    fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })
+      .then(response => response.ok && response.headers.get('content-type')?.includes('application/json')
+        ? response.json() : null)
+      .then(status => {
+        if (!controller.signal.aborted) setAvailable(status?.configured === true);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return available;
+}
 
 function speechChunks(text) {
   let rest = text.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/\*\*|__/g, '').trim();
@@ -81,12 +102,13 @@ function playClip(context, output, clip, signal, onStart) {
   });
 }
 
-export function bindAvatarReplies(store, soundOn, report) {
+export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true) {
   let previous = store.getSnapshot();
   let context, output, resume, current = null;
 
   // Called synchronously from the actual Send or Retry gesture for Safari/iOS.
   function prime() {
+    if (!voiceAvailable) return;
     try {
       if (!context || context.state === 'closed') {
         context = new AudioEngine();
@@ -145,6 +167,9 @@ export function bindAvatarReplies(store, soundOn, report) {
       job.reveal();
       job.failed = true;
       const code = error.message === 'playback-blocked' || serverErrors.has(error.message) ? error.message : 'playback-failed';
+      if (!job.clip) {
+        job.stopMotion = followText(job.parts.slice(job.index).join(' '), signal);
+      }
       report({status: 'error', error: code});
     }
   }
@@ -152,7 +177,12 @@ export function bindAvatarReplies(store, soundOn, report) {
     const parts = speechChunks(text);
     if (document.hidden || !parts.length) { reveal(); return; }
     current = {parts, index: 0, reveal, controller: new AbortController()};
-    void read(current);
+    if (voiceAvailable) {
+      void read(current);
+    } else {
+      followText(parts.join(' '), current.controller.signal);
+      reveal();
+    }
   }
   const detachPresenter = store.presentNewRepliesWith(presentReply);
   if (previous.busy) prime();
@@ -174,6 +204,8 @@ export function bindAvatarReplies(store, soundOn, report) {
     retry() {
       if (!current?.failed) return;
       current.failed = false;
+      current.stopMotion?.();
+      current.stopMotion = null;
       prime();
       report({status: 'loading', error: null});
       void read(current);
@@ -189,7 +221,7 @@ export function bindAvatarReplies(store, soundOn, report) {
   };
 }
 
-export function useAvatarSpeech(store, autoRead, soundOn) {
+export function useAvatarSpeech(store, autoRead, soundOn, voiceAvailable) {
   const [playback, report] = useState(idle);
   const sound = useRef(soundOn);
   const player = useRef(null);
@@ -199,10 +231,10 @@ export function useAvatarSpeech(store, autoRead, soundOn) {
     player.current?.setSoundOn(soundOn);
   }, [soundOn]);
   useLayoutEffect(() => {
-    if (!supported || !autoRead) return;
-    const binding = bindAvatarReplies(store, sound.current, report);
+    if (!autoRead) return;
+    const binding = bindAvatarReplies(store, sound.current, report, voiceAvailable);
     player.current = binding;
     return () => { binding.dispose(); player.current = null; };
-  }, [store, autoRead]);
-  return {supported, ...playback, retry};
+  }, [store, autoRead, voiceAvailable]);
+  return {...playback, retry};
 }

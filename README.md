@@ -6,7 +6,7 @@
 
 | 页面 | 交互 |
 | --- | --- |
-| [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Off。项目和聊天记录保存在当前浏览器。 |
+| [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Medium。项目和聊天记录保存在当前浏览器。 |
 | [Token activity](https://gaomingze.com/#profile) | 按天、按周或累计查看我公开的 Codex 用量。图表读取仓库里的聚合快照，更新日期取决于最近一次发布。 |
 | [Guestbook](https://gaomingze.com/#guestbook) | 留下公开消息，或展开一条留言回复。首次发言时会获得匿名身份。 |
 
@@ -22,7 +22,7 @@ npm ci
 npm run preview:local
 ```
 
-打开 [本地完整预览](http://localhost:4210/)。工牌、主题和转场可以直接体验。需要生成回答或朗读时，先为运行预览的进程配置对应服务，再启动预览。
+打开 [本地完整预览](http://localhost:4210/)。在 macOS 上安装依赖后，也可以双击 `public-site/preview.command` 打开预览，使用期间请保持终端窗口开启。工牌、主题和转场可以直接体验。需要生成回答或朗读时，先为运行预览的进程配置对应服务，再启动预览。
 
 | 本地能力 | 服务端配置 |
 | --- | --- |
@@ -48,7 +48,7 @@ npm run preview:local
 
 ## 发布与维护
 
-GitHub Pages 托管静态网站，线上对话和留言分别由 Supabase 的 `personal-chat` 和 `guestbook` 函数处理。克隆语音在本地完整预览中提供。正式站启用朗读还需要同源的语音状态与合成接口。[前端与语音说明](public-site/README.md)
+GitHub Pages 托管静态网站，线上对话和留言分别由 Supabase 的 `personal-chat` 和 `guestbook` 函数处理。正式站根据回答文字生成无声口型，可通过输入框左下方的笑脸按钮开关。本地完整预览支持克隆语音，口型跟随音轨同步。[前端与语音说明](public-site/README.md)
 
 1. 在仓库 **Settings → Pages** 中选择 **GitHub Actions** 作为发布来源。
 2. 在 **Settings → Secrets and variables → Actions → Variables** 中设置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`。这两个值会进入浏览器构建。
@@ -56,10 +56,10 @@ GitHub Pages 托管静态网站，线上对话和留言分别由 Supabase 的 `p
 
 更新 AI 资料后，在仓库根目录运行 `node supabase/sync-prompt.mjs`，再部署 `personal-chat`。数据库迁移、匿名访客限流、预算和留言管理由 Supabase 单独维护。[服务端部署说明](supabase/README.md)
 
-从仓库根目录运行聊天与留言客户端测试：
+从仓库根目录运行聊天、口型与留言客户端测试
 
 ```sh
-node --test personal-ocean/chat-store.test.mjs personal-ocean/guestbook-api.test.mjs
+node --test public-site/test/*.test.mjs personal-ocean/chat-store.test.mjs personal-ocean/guestbook-api.test.mjs
 ```
 
 服务端测试使用独立依赖：

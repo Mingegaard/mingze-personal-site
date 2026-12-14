@@ -4,11 +4,13 @@ Canonical website: [gaomingze.com](https://gaomingze.com/).
 
 This is the standalone GitHub Pages entry point. The site opens directly to Chat, where a draggable Lanyard badge with Mingze’s animated ASCII portrait drops from the top of the Harness conversation screen behind the messages and composer. The badge follows the site theme, flips on a tap, and animates the portrait’s mouth during voice playback. The conversation screen shares the personal site’s chat history, project controls, and optional cloned voice.
 
-Run `npm run preview:local` from this directory, then open [localhost:4210/index.html](http://localhost:4210/index.html). This preview uses the personal site's existing chat handler, knowledge base, and server-side model configuration. Keep the command running while viewing the site.
+Run `npm run preview:local` from this directory, then open [localhost:4210/index.html](http://localhost:4210/index.html). This preview uses the personal site's existing chat handler, knowledge base, and server-side model configuration. Keep the command running while viewing the site. On macOS you can also double-click `preview.command` after installing dependencies. It reuses a running preview or starts one on port 4210.
 
 Set the server environment variable `MINIMAX_VOICE_ID` to the selected voice ID before starting the preview. The preview server reads the owner's MiniMax API key from the private SQLite database at `.local/site-private/credentials.sqlite` in the workspace. The credential persists across restarts. To rotate it locally, run `python3 scripts/set-voice-key.py` from this directory. Visitors can toggle playback. Their browser sends reply text to the preview server and receives the synthesized audio.
 
-A public deployment needs a server-side implementation of `POST /api/personal-speech` to return MiniMax audio for new replies. A GitHub Pages deployment by itself serves only the static site. Keep the MiniMax key on the speech server.
+The Pages workflow builds with `npm run build -- --mode github-pages`. In this static mode, the portrait animates silently using the text of new replies. The face button and the switch in Settings toggle this animation. No speech service is contacted.
+
+For a server-backed deployment, use the default build mode. Serve `GET /api/personal-speech/status` with `{"configured":true}` and `POST /api/personal-speech` with MiniMax audio on the same origin. The portrait uses the playback clock for lip sync. If audio generation fails, the remaining text animates silently until a retry. Keep all speech credentials on the server.
 
 From this directory:
 

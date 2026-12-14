@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PersonalChat } from '../../personal-ocean/src/chat.jsx';
 import { createChatStore } from '../../personal-ocean/src/chat-store.js';
 import { useAvatarSpeech } from './useAvatarSpeech.js';
-import { VoiceControls } from './VoiceControls.jsx';
+import { VoiceControls, LipMotionControl } from './VoiceControls.jsx';
 import { ChatLanyard } from './BadgeStage.jsx';
 import { voiceLocales } from './voice-locales.js';
 import '../../personal-ocean/src/chat.css';
@@ -18,10 +18,9 @@ export function useHarnessChat(api) {
   return store;
 }
 
-export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen, dropRevision, entrance, soundOn, onToggleSound, autoReadReplies }) {
+export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen, dropRevision, entrance, soundOn, onToggleSound, autoReadReplies, voiceAvailable, onToggleMotion }) {
   const desk = useRef(null);
-  const [voiceAvailable, setVoiceAvailable] = useState(false);
-  const speech = useAvatarSpeech(store, voiceAvailable && autoReadReplies, soundOn);
+  const speech = useAvatarSpeech(store, autoReadReplies, soundOn, voiceAvailable);
   const translate = useCallback(
     (key, values) => voiceLocales[locale]?.[key] ?? t(key, values),
     [locale, t]
@@ -44,22 +43,11 @@ export function HarnessConversation({ locale, t, store, badgeOpen, setBadgeOpen,
     };
   }, []);
 
-  useEffect(() => {
-    if (!speech.supported) return;
-    const controller = new AbortController();
-    fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })
-      .then(response => response.ok && response.headers.get('content-type')?.includes('application/json')
-        ? response.json() : null)
-      .then(status => {
-        if (!controller.signal.aborted) setVoiceAvailable(status?.configured === true);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [speech.supported]);
-
   return <div ref={desk} className="harness-conversation chat-desk" data-badge-open={badgeOpen}>
     <PersonalChat store={store} t={translate} docked
-      composerStart={<div className="harness-voice"><VoiceControls t={translate} speech={speech} soundOn={soundOn} onToggleSound={onToggleSound}/></div>}
+      composerStart={<div className="harness-voice">{voiceAvailable
+        ? <VoiceControls t={translate} speech={speech} soundOn={soundOn} onToggleSound={onToggleSound}/>
+        : <LipMotionControl t={translate} enabled={autoReadReplies} onToggle={onToggleMotion}/>}</div>}
       backdrop={<ChatLanyard locale={locale} t={t} open={badgeOpen} setOpen={setBadgeOpen} dropRevision={dropRevision} entrance={entrance}/>}/>
   </div>;
 }

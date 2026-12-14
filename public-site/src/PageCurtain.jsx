@@ -53,7 +53,7 @@ function makeField(cols, rows) {
   return field;
 }
 
-export function PageCurtain({ destination, shown, onSwitch }) {
+export function PageCurtain({ destination, shown, onSwitch, drawerOpen }) {
   const surface = useRef(null);
   const route = useRef({ destination, shown });
   const start = useRef(null);
@@ -68,7 +68,7 @@ export function PageCurtain({ destination, shown, onSwitch }) {
     function uncover() {
       canvas.hidden = true;
       canvas.removeAttribute('data-covered');
-      pane.inert = false;
+      pane.inert = route.current.drawerOpen;
       pane.removeAttribute('aria-busy');
       entry?.release(true);
       entry = null;
@@ -182,6 +182,11 @@ export function PageCurtain({ destination, shown, onSwitch }) {
       start.current = null;
     };
   }, [onSwitch]);
+
+  useLayoutEffect(() => {
+    route.current.drawerOpen = drawerOpen;
+    surface.current.parentElement.inert = drawerOpen || !surface.current.hidden;
+  }, [drawerOpen]);
 
   useLayoutEffect(() => {
     route.current.destination = destination;

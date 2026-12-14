@@ -96,7 +96,12 @@ reduced.addEventListener('change', draw);
 import('./main.jsx').catch(() => { action.hidden = false; });
 draw();
 attachSurface(field);
-document.fonts.load('500 11px "Geist Mono"').catch(() => {}).then(() => {
+// The texture redraws when the font arrives. A stalled font should not
+// keep a fully functional conversation behind the loading screen.
+function settleFont() {
+  clearTimeout(fontTimeout);
   fontSettled = true;
   finishIfReady();
-});
+}
+const fontTimeout = setTimeout(settleFont, 3000);
+document.fonts.load('500 11px "Geist Mono"').then(settleFont, settleFont);

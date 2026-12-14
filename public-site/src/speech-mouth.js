@@ -57,3 +57,42 @@ export function followSpeech(poses, elapsed) {
     publish(silent);
   };
 }
+
+// Static hosting has no audio track. Use syllable-sized movements with
+// distinct closures and pauses, without substituting a browser TTS voice.
+export function followText(text, signal) {
+  const cues = [];
+  const words = text.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '');
+  const units = words.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[aeiouyаеёиоуыэюя]+|[bmpбмп]|[.,!?;:，。！？；：、…\n]|\p{N}/gu) ?? [];
+  for (const unit of units) {
+    if (/[.,!?;:，。！？；：、…\n]/u.test(unit)) {
+      const pause = /[.!?。！？…\n]/u.test(unit) ? 8 : 4;
+      for (let i = 0; i < pause; i++) cues.push(silent);
+    } else if (/[bmpбмп]/u.test(unit)) {
+      cues.push(silent, silent);
+    } else {
+      const rounded = /[ouоу]/u.test(unit);
+      const wide = /[ieие]/u.test(unit);
+      const vowel = {
+        open: wide ? .25 : .33 + (unit.codePointAt(0) % 5) * .035,
+        round: rounded ? .65 : 0, spread: wide ? .42 : .08,
+      };
+      cues.push({open: .10, round: 0, spread: 0}, vowel, vowel, {...vowel, open: vowel.open * .65}, silent);
+    }
+  }
+  if (!cues.length || signal.aborted) return;
+  const start = performance.now();
+  window.dispatchEvent(new CustomEvent('mingze:speaking', {detail: {active: true}}));
+  const close = followSpeech(cues, () => (performance.now() - start) / 1000);
+  let timer = setTimeout(finish, cues.length / fps * 1000);
+  function finish() {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = 0;
+    signal.removeEventListener('abort', finish);
+    close();
+    window.dispatchEvent(new CustomEvent('mingze:speaking', {detail: {active: false}}));
+  }
+  signal.addEventListener('abort', finish, {once: true});
+  return finish;
+}

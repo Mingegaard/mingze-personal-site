@@ -28,6 +28,12 @@
     </script>
     <script>
       if (location.hash !== '#guestbook' && location.hash !== '#profile') {
+        const model = document.createElement('link');
+        model.rel = 'preload';
+        model.as = 'fetch';
+        model.crossOrigin = 'anonymous';
+        model.href = './portrait/model.bin?v=badge2';
+        document.head.append(model);
         const poster = document.createElement('link');
         poster.rel = 'preload';
         poster.as = 'image';

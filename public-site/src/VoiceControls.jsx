@@ -1,5 +1,15 @@
 import React from 'react';
 
+export function LipMotionControl({ t, enabled, onToggle }) {
+  return <button type="button" className="site-voice" aria-label={t('animateReplies')} title={t('animateReplies')} aria-pressed={enabled} onClick={onToggle}>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="M9 9v1m6-1v1"/>
+      {enabled ? <path d="M8 14h8a4.3 4.3 0 0 1-8 0Z"/> : <path d="M9 15h6"/>}
+    </svg>
+  </button>;
+}
+
 export function VoiceControls({ t, speech, soundOn, onToggleSound }) {
   let statusLabel;
   if (speech.error) {

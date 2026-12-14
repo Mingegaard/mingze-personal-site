@@ -143,7 +143,9 @@
   .chat-desk[data-badge-open=true] [data-docked] .personal-chat-messages { max-height: min(100%, 32dvh); }
 }
 @media (max-height: 550px) {
-  .chat-desk .personal-chat[data-docked] { --badge-framing-height: 73%; }
+  .chat-desk .personal-chat[data-docked] {
+    --badge-framing-height: clamp(140px, calc((100% - 204px - env(safe-area-inset-bottom)) / .82), 73%);
+  }
   .chat-desk .personal-project-page { --badge-framing-height: 27dvh; }
   .badge-home-footer { padding-block: 6px 8px; }
   .badge-home-name h1 { font-size: 24px; }
