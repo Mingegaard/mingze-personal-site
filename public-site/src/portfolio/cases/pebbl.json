@@ -1,0 +1,444 @@
+{
+  "subtitle": "Wearable opportunistic crowdsensing for open-vocabulary activity data collection through user-scheduled trigger–action routines",
+  "subtitleZh": "用自定触发规则，在日常习惯中采集开放词汇的可穿戴活动数据",
+  "intro": "I wanted to make it easier to label everyday movements for machine learning. I also wanted a habit tracker that could remind me at just the right moment. A single interaction on a watch could do both.",
+  "introZh": "训练模型需要给动作打标签，我想让这件事更省力。我也一直想要一个能在恰当时刻提醒我养成习惯的工具。后来我发现，在手表上做一次确认，就能同时完成这两件事。",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Jun – Sep 2025",
+      "valueZh": "2025 年 6 月至 9 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Development, experiments and design",
+      "valueZh": "开发、实验与设计"
+    },
+    {
+      "label": "Support",
+      "labelZh": "指导教师",
+      "value": "Prof. Yuntao Wang",
+      "valueZh": "Yuntao Wang 教授"
+    },
+    {
+      "label": "Publication",
+      "labelZh": "论文",
+      "value": "Under review during the project, published in IMWUT 2026",
+      "valueZh": "项目期间在审，后发表于 IMWUT 2026"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Background",
+      "titleZh": "研究背景",
+      "blocks": [
+        {
+          "text": "Think about the last time a website asked you to pick out street signs in a grid of photos. With reCAPTCHA, the few seconds people spent proving they were human also helped label images and digitize old texts. I wondered what an equivalent exchange might look like for wearable AI.",
+          "textZh": "在一组照片里点出路牌，也许只需要几秒钟。过去，许多人通过 reCAPTCHA 验证身份，顺手帮助标注了图像，也参与了旧文献的数字化。我开始想，可穿戴设备上的 AI 能不能也借用这样一个日常动作？",
+          "images": [
+            {
+              "src": "works/pebbl-labels.webp",
+              "width": 1920,
+              "height": 848,
+              "alt": "Illustrated scenes comparing annotation in the wild and in controlled settings.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Wearable and embodied AI systems need examples of people moving in real settings. In a lab, a participant can follow a script precisely, but the movements can feel staged. Out in the world, a sensor can record hours of natural activity. By evening, who can remember exactly when each action started and ended?",
+          "textZh": "可穿戴 AI 和具身智能需要人在真实环境中的动作样本。实验室里，参与者可以精确地按脚本完成动作，动作却难免刻意。走出实验室，传感器能记录一整天的自然活动。可到了晚上，谁还记得每个动作从哪一秒开始、又在哪一秒结束？",
+          "images": [
+            {
+              "src": "works/pebbl-collection.webp",
+              "width": 1920,
+              "height": 952,
+              "alt": "An outdoor run and a recording session in the lab.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A habit as a label",
+      "titleZh": "把习惯变成动作标签",
+      "blocks": [
+        {
+          "text": "What makes people pay attention to a specific moment, over and over? Practicing a tiny habit does. Pebbl is a habit tracker that collects activity data when people act on their own plans. A person describes the action in advance and confirms it as it happens. That gives us a label in their own words and a clear time interval.",
+          "textZh": "有什么事会让人一次又一次地留意当下？练习一个小习惯就会。Pebbl 是一款习惯追踪应用，用户先用自己的话描述想做的动作，执行时再确认。这条描述就成了动作标签，确认操作则标出了动作的起止时间。"
+        },
+        {
+          "heading": "Creating a recipe",
+          "headingZh": "创建规则",
+          "text": "A language model helps the user write a recipe on their phone. One example is “After I flush the toilet, I’ll do three push-ups.” The first half is a cue the watch can detect, and the second half is an action the user chooses freely.",
+          "textZh": "用户在手机上和大语言模型一起写下自己的习惯规则。比如「冲完马桶后，做三个俯卧撑」。前半句是手表能识别的信号，后半句是用户自由决定的动作。"
+        },
+        {
+          "heading": "Optional practice",
+          "headingZh": "试做一次",
+          "text": "After saving a recipe, the user can rehearse it once. They try the cue, perform the action and see how the phone and watch record the sequence.",
+          "textZh": "保存规则后，用户可以先试一次，触发信号、完成动作，看看手机和手表如何记录全过程。"
+        },
+        {
+          "heading": "Everyday use",
+          "headingZh": "日常执行",
+          "text": "When the watch detects the cue in daily life, it asks the user to start. The user accepts the prompt, performs the action and taps to finish. The sensor recording inherits the action description from the recipe.",
+          "textZh": "日常使用中，手表识别到信号就发出提示。用户确认开始，完成动作后点一下结束。手表这段时间采集的传感器数据会自动关联规则中的动作描述。",
+          "images": [
+            {
+              "src": "works/pebbl-routine.webp",
+              "width": 1720,
+              "height": 713,
+              "alt": "Creating a habit on the phone and following its prompts on a watch.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Fogg Behavior Model",
+      "titleZh": "福格行为模型",
+      "blocks": [
+        {
+          "text": "B. J. Fogg’s model describes how a behavior happens when motivation, ability and a timely prompt come together. His Tiny Habits method anchors a small, achievable action to an existing routine.",
+          "textZh": "福格行为模型认为，动机、能力和适时的提示同时具备时，行为才容易发生。福格的「微习惯」方法把一个容易做到的小动作接在原有的生活习惯之后。",
+          "images": [
+            {
+              "src": "works/pebbl-fogg.webp",
+              "width": 1902,
+              "height": 1500,
+              "alt": "The Fogg Behavior Model relates motivation, ability and a prompt.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "We built this anchor into Pebbl’s “if this, then that” rules. A familiar sound or a particular time of day cues a small movement. The reason to return each day is personal progress. Every repetition also gives researchers another example of the movement in context.",
+          "textZh": "我们把这个「锚点」写进了 Pebbl 的「如果……就……」规则。熟悉的声音或一天中的某个时刻，都可以提醒用户做一个简单动作。用户能看到自己每天的进展，研究者也能从每次练习中获得带有生活情境的动作样本。"
+        }
+      ]
+    },
+    {
+      "title": "Journey map",
+      "titleZh": "用户旅程",
+      "blocks": [
+        {
+          "text": "The routine starts on the phone. People describe their goal, choose a time and pin a location on a map. After an optional rehearsal, the phone invites them to start monitoring when the time and place match. At the moment of action, the watch lets them record or skip the activity. They can check the history on their phone later and adjust a recipe they keep missing.",
+          "textZh": "用户先在手机上描述目标、选定时间，在地图上标好地点，也可以先试做一遍。等时间和地点都符合条件，手机就会提示开启监测。信号出现时，用户在手表上选择记录或跳过这次活动。之后可以回到手机上查看历史记录，调整那些常常错过的规则。",
+          "images": [
+            {
+              "src": "works/pebbl-journey.webp",
+              "width": 1920,
+              "height": 1204,
+              "alt": "The user journey from choosing an activity on the phone to acting on a watch reminder.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Technical implementation",
+      "titleZh": "技术实现",
+      "blocks": [
+        {
+          "text": "We built native apps for iPhone and Apple Watch. The watch processes sound and motion on the device so it can respond quickly, limit exposure of sensor data and conserve battery. Sound Analysis listens for relevant cues, while motion signals and Core ML help filter out false triggers.",
+          "textZh": "我们分别开发了 iPhone 和 Apple Watch 原生应用。手表在本地处理声音和运动信号，以缩短响应时间、减少传感器数据外传并控制耗电。Sound Analysis 负责识别相关声音，运动信号和 Core ML 则帮助过滤误触发。"
+        },
+        {
+          "text": "On iOS, the recipe assistant saves the configuration with SwiftData. The phone can activate a recipe in the right location, show its progress through Live Activities and summarize the day in charts. We used Xcode Cloud to build and sign the apps and TestFlight to distribute study versions.",
+          "textZh": "在 iOS 端，规则助手通过 SwiftData 保存配置。手机可以在用户到达指定地点后启用规则，用实时活动显示进度，并把每天的完成情况汇成图表。我们通过 Xcode Cloud 构建和签名应用，再用 TestFlight 分发实验版本。",
+          "images": [
+            {
+              "src": "works/pebbl-technology.webp",
+              "width": 1920,
+              "height": 1586,
+              "alt": "Components of the Pebbl phone, watch and backend implementation.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Data storage",
+          "headingZh": "数据存储",
+          "text": "The phone keeps recipes and execution records in a local database. Raw audio and motion samples live in separate files. Each successful execution links its files, description, start time and end time. Skipped prompts carry a reason and a timestamp, so we can distinguish a missed activity from a mistaken trigger.",
+          "textZh": "手机把规则和执行记录保存在本地数据库里，原始音频和运动数据则单独存成文件。每次成功执行后，系统把对应文件、动作描述和起止时间关联起来。跳过的提醒也有原因和时间戳，方便区分是用户没有做，还是系统认错了信号。",
+          "images": [
+            {
+              "src": "works/pebbl-data-flow.webp",
+              "width": 1920,
+              "height": 1433,
+              "alt": "Data passed between the watch, phone, processing services and storage.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Expert workshop",
+      "titleZh": "专家工作坊",
+      "blocks": [
+        {
+          "text": "We invited six human activity recognition researchers from four institutions to evaluate Pebbl. They were potential users of the dataset, so we asked them to help decide how to compare collection methods.",
+          "textZh": "我们邀请了来自四家研究机构的六位人体活动识别研究者。作为这套数据未来的使用者，他们和我们一起确定了比较采集方法的标准。"
+        },
+        {
+          "heading": "Workshop procedure",
+          "headingZh": "工作坊流程",
+          "text": "After a demonstration, the experts grouped existing methods, agreed on evaluation criteria and scored each method independently. A group discussion brought out the reasons behind the scores and possible directions for the next version.",
+          "textZh": "看过演示后，专家先归纳现有方法，共同制定评价标准，再各自独立评分。最后大家一起讨论打分理由，并提出下一版可以改进的方向。",
+          "images": [
+            {
+              "src": "works/pebbl-workshop.webp",
+              "width": 1920,
+              "height": 302,
+              "alt": "The sequence of tasks in the expert workshop.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Collection methods",
+          "headingZh": "采集方法",
+          "text": "The group identified three common approaches. Researchers can prescribe a sequence in a lab, record daily life and label it afterward, or ask people to report their own activities. Pebbl adds a step to self-reporting. People name the activity in advance, then confirm it on the spot.",
+          "textZh": "专家归纳出三类常见做法。第一类在实验室里按规定流程采集，第二类记录日常活动后再补标，第三类由参与者自己报告活动。Pebbl 在自我报告中加入了预先描述和当场确认两个环节。",
+          "images": [
+            {
+              "src": "works/pebbl-methods.webp",
+              "width": 1920,
+              "height": 820,
+              "alt": "The four collection methods considered in the expert workshop.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Evaluation criteria",
+          "headingZh": "评价标准",
+          "text": "The criteria covered the range of activities, scale, annotation accuracy, cost, sampling bias, privacy and sensor coverage. For cost and bias, a lower score was preferable.",
+          "textZh": "评价维度涵盖活动种类、可扩展性、标注准确性、成本、采样偏差、隐私和传感器覆盖范围。其中，成本和偏差越低越好。",
+          "images": [
+            {
+              "src": "works/pebbl-criteria.webp",
+              "width": 1904,
+              "height": 2000,
+              "alt": "Criteria that workshop participants used to evaluate data collection.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Expert ratings",
+          "headingZh": "专家评分",
+          "text": "Experts saw low participant burden as Pebbl’s main strength. They rated the range of activity labels at 6.67 and scalability at 6.5. They also valued the privacy of local sensing and the chance to collect movements as they naturally occur. The controlled protocol still scored higher for timing accuracy.",
+          "textZh": "专家最看重的是 Pebbl 让参与者少做了许多额外工作。活动标签的丰富度得分为 6.67，可扩展性为 6.5。他们也肯定了本地感知对隐私的保护，以及在自然情境中采集动作的价值。在时间标注精度上，实验室的标准流程仍然得分更高。",
+          "images": [
+            {
+              "src": "works/pebbl-scores.webp",
+              "width": 1920,
+              "height": 1021,
+              "alt": "Scores assigned by experts to each collection method.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In-lab evaluation",
+      "titleZh": "实验室评估",
+      "blocks": [
+        {
+          "text": "Twenty-one people aged 21 to 31 took part in a two-hour study in a moderately noisy meeting room. The group included 10 men and 11 women. Each participant tried Pebbl and the comparison tools so we could assess both habit tracking and labeling reliability within the same person.",
+          "textZh": "21 名参与者在一间有适度环境噪声的会议室里完成了约两小时的实验。他们年龄在 21 至 31 岁之间，其中男性 10 人、女性 11 人。每位参与者都体验了 Pebbl 和对照工具，让我们能在同一个人身上比较习惯追踪体验和标注可靠性。"
+        },
+        {
+          "heading": "Study procedure",
+          "headingZh": "实验流程",
+          "text": "Participants created three types of recipes and carried them out among distracting activities. They then recalled their actions, tried other annotation methods, rated the tools from both perspectives and annotated their own data.",
+          "textZh": "参与者创建了三种规则，在穿插其他干扰任务的情况下执行。随后，他们回忆自己的动作，试用其他标注方法，分别以习惯追踪用户和标注者的身份打分，最后标注自己的数据。",
+          "images": [
+            {
+              "src": "works/pebbl-study.webp",
+              "width": 1720,
+              "height": 647,
+              "alt": "Illustrations of the stages of the Pebbl study.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tracking a habit",
+          "headingZh": "作为习惯追踪工具",
+          "text": "As habit trackers, participants rated their willingness to use Pebbl at 5.38, compared with 2.62 for the baseline. They reported less mental effort and were more willing to recommend Pebbl and keep using it. The difference in physical effort was smaller and did not reach statistical significance.",
+          "textZh": "从习惯追踪的角度，参与者使用 Pebbl 的意愿得分为 5.38，对照应用为 2.62。他们觉得使用 Pebbl 更省心，也更愿意推荐给朋友并坚持使用。两种应用在体力负担方面的差异较小，未达到统计显著水平。",
+          "images": [
+            {
+              "src": "works/pebbl-experience.webp",
+              "width": 1920,
+              "height": 1090,
+              "alt": "Participants compare Pebbl with the baseline habit tracker.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Labeling an activity",
+          "headingZh": "作为动作标注工具",
+          "text": "As annotators, the same people gave Pebbl the highest preference and confidence ratings of the four methods. They reported the least physical and mental effort and estimated the lowest cost per annotation.",
+          "textZh": "换到标注者的视角，同一批参与者在四种方法中最偏好 Pebbl，对标签的信心也最高。他们认为这种方法体力和脑力负担最轻，预估的单次标注成本也最低。",
+          "images": [
+            {
+              "src": "works/pebbl-ratings.webp",
+              "width": 1720,
+              "height": 787,
+              "alt": "Participant ratings of different methods of annotating activity data.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Annotation quality",
+          "headingZh": "标注质量",
+          "text": "We measured whether a label described the right activity and how closely its time interval matched the recording. We ranked participants by temporal intersection over union (IoU), the overlap of the two intervals divided by their combined span. A length ratio of 1 means the annotation and the recording lasted equally long. We also distinguished cameras with and without electronic image stabilization (EIS).",
+          "textZh": "我们既检查标签有没有说对动作，也比较标出的时间段和记录是否吻合。参与者按时间交并比（IoU）排序，即两个时间段的交集时长除以并集时长。时长比为 1，表示标注与记录持续的时间相同。分析中还区分了有无电子防抖（EIS）的两种相机。",
+          "images": [
+            {
+              "src": "works/pebbl-performance.webp",
+              "width": 1920,
+              "height": 1280,
+              "alt": "Participant-level comparisons of annotation quality and effort.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pilot deployment",
+      "titleZh": "日常环境试用",
+      "blocks": [
+        {
+          "text": "Eight iPhone and Apple Watch owners aged 20 to 27 tried Pebbl in their own routines. Each person installed the app, learned how it worked and chose two recipes. Over roughly four hours of ordinary activity, they aimed to trigger their recipes about four times. They also tried a manual habit tracker, then rated both experiences and took part in an interview.",
+          "textZh": "8 位同时使用 iPhone 和 Apple Watch 的参与者把 Pebbl 带进了自己的日常生活。他们年龄在 20 至 27 岁之间。每个人安装应用、熟悉用法后，设定两条规则，在约四小时的日常活动中尝试触发四次左右。他们还试用了手动打卡应用，最后为两段体验评分并接受访谈。"
+        },
+        {
+          "heading": "Recovering from errors",
+          "headingZh": "如何处理识别错误",
+          "text": "We added two controls for moments the watch got wrong. “Manual Recipe” lets the user start a recording after a missed cue. “Change Recipe” lets them correct the action when the watch detects the wrong routine.",
+          "textZh": "针对手表认错信号的情况，我们增加了两个操作。漏掉提醒时，用户可以用「手动启动」补一次记录。识别成另一条规则时，可以用「更换规则」当场纠正。",
+          "images": [
+            {
+              "src": "works/pebbl-watch.webp",
+              "width": 1720,
+              "height": 1406,
+              "alt": "The watch screens for recording and confirming a habit.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "What happened outside the lab",
+          "headingZh": "走出实验室之后",
+          "text": "Noisy surroundings sometimes caused false prompts, with large differences between people. One participant had none, while another had eight, half of that person’s triggers. Participants still preferred Pebbl to manual tracking because the prompt arrived when they could act on it and took little effort to handle.",
+          "textZh": "环境噪声有时会引起误报，不同人之间的差异很大。有一位参与者一次误报都没遇到，另一位遇到了八次，占其全部触发次数的一半。参与者整体上仍更喜欢 Pebbl，因为提醒发生在可以马上行动的时刻，操作也很简单。",
+          "images": [
+            {
+              "src": "works/pebbl-triggers.webp",
+              "width": 1000,
+              "height": 500,
+              "alt": "Erroneous triggers by participant and trigger type.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        },
+        {
+          "images": [
+            {
+              "src": "works/pebbl-field-ratings.webp",
+              "width": 1920,
+              "height": 1011,
+              "alt": "Participant scores for Pebbl and the baseline across six dimensions during the field study.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Conclusion",
+      "titleZh": "结论",
+      "blocks": [
+        {
+          "text": "The key design decision was to let the person practicing the habit choose the words for the activity. The assistant turns that description into a routine, the watch supplies a timely cue and the person confirms the action. The same interaction supports a personal goal and yields a labeled example for research.",
+          "textZh": "对我来说，最重要的设计决定，是让练习习惯的人自己给动作命名。助手把这句话整理成规则，手表在合适的时候提醒，用户当场确认。这样一次交互既能帮助用户完成个人目标，也为研究留下一段有标签的动作记录。"
+        },
+        {
+          "heading": "Code and acknowledgments",
+          "headingZh": "代码与致谢",
+          "text": "When I wrote up the project, I planned to share the code on GitHub after submission. I’m grateful to the study participants for their collaboration and to the CHI 2026 reviewers for their feedback.",
+          "textZh": "整理这份项目记录时，我计划在投稿后通过 GitHub 分享代码。感谢所有参与实验的朋友，也感谢 CHI 2026 审稿人提出的宝贵意见。"
+        }
+      ]
+    }
+  ],
+  "demo": "works/pebbl.mp4"
+}

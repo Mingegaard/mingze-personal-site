@@ -47,13 +47,28 @@ function Citation({paper, labels}) {
   </>;
 }
 
-export function Publications({labels, locale}) {
+export function Publications({labels, locale, pane}) {
+  const [selected, setSelected] = useState(() => location.hash.split('/')[1]);
+  useEffect(() => {
+    const update = () => {
+      if (/^#publications?(?:\/|$)/.test(location.hash)) setSelected(location.hash.split('/')[1]);
+    };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  useEffect(() => {
+    const list = pane.current;
+    const paper = list.querySelector('.paper[data-selected]');
+    if (paper) paper.scrollIntoView({block: 'center'});
+    else list.scrollTop = 0;
+  }, [selected, pane]);
   return <>
     <Heading title={labels.publications} count={papers.length}>
       <External href={scholar}>Google Scholar</External>
     </Heading>
     <div className="paper-list">
-      {papers.map(paper => <article className="paper" key={paper.doi}>
+      {papers.map(paper => <article className="paper" key={paper.doi}
+        data-selected={selected && paper.work === selected ? '' : undefined}>
         <div className="paper-venue" title={paper.publication}>{paper.venue} <span>{paper.year}</span>
           {paper.citations > 0 && <a className="paper-count" href={paper.scholarUrl} target="_blank"
             rel="noopener noreferrer" title={'Google Scholar · ' + snapshot}>{citedBy[locale]} {paper.citations}</a>}
@@ -65,7 +80,10 @@ export function Publications({labels, locale}) {
           </React.Fragment>)}</p>
           <div className="folio-actions">
             <External href={paper.pdfUrl} icon="pdf">PDF</External>
-            {paper.projectUrl && <External href={paper.projectUrl}>{labels.viewProject}</External>}
+            {paper.work && <a className="folio-link" href={'#works/' + paper.work}>
+              {labels.viewProject}<PortfolioIcon name="arrow" size={16}/>
+            </a>}
+            {paper.projectUrl && <External href={paper.projectUrl}>{labels.projectSite}</External>}
             <Citation paper={paper} labels={labels}/>
           </div>
         </div>

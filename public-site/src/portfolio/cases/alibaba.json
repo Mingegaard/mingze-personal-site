@@ -1,0 +1,101 @@
+{
+  "subtitle": "A screenwriting assistant inside the editor",
+  "subtitleZh": "把编剧助手放进写作界面",
+  "intro": "At Alibaba, I led the design of an AI assistant for screenwriters, from user interviews to launch and iteration. The central design question was how to offer help without interrupting a writer mid-scene.",
+  "introZh": "在阿里巴巴，我负责 AI 编剧助手从用户访谈到上线迭代的设计。最重要的问题是，如何在编剧需要帮助的时候给出建议，又不打断他们写作的节奏。",
+  "facts": [],
+  "sections": [
+    {
+      "title": "From conversation to draft",
+      "titleZh": "从对话到剧本",
+      "blocks": [
+        {
+          "text": "Writers can ask the assistant about the current script, read its suggestions and decide what to take back to the draft. The conversation and the document share a workspace.",
+          "textZh": "编剧可以直接针对当前剧本提问，阅读助手的反馈，再决定把哪些建议写进草稿。对话和文档放在同一个工作区内。",
+          "images": [
+            {
+              "src": "works/alibaba-assistant.webp",
+              "width": 1720,
+              "height": 1716,
+              "alt": "A conversation with the Xing Yun AI screenwriting assistant.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keeping the script in view",
+      "titleZh": "让剧本留在视野里",
+      "blocks": [
+        {
+          "text": "I explored how the assistant could open beside the script. The immersive layout folds away secondary navigation, leaving room to compare a line of dialogue with a suggestion.",
+          "textZh": "我尝试把助手展开在剧本旁边。进入沉浸模式时收起二级导航，为并排阅读台词和建议留出空间。",
+          "images": [
+            {
+              "src": "works/alibaba-selection.webp",
+              "width": 1920,
+              "height": 1916,
+              "alt": "The immersive writing mode with a proposed direction selected.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/alibaba-editor.webp",
+              "width": 1720,
+              "height": 956,
+              "alt": "Script editor and assistant conversation displayed side by side.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "The right pane has a maximum width so the script remains readable as the writer expands the conversation.",
+          "textZh": "右侧面板设有最大宽度，展开对话时能为左侧剧本保留足够的阅读空间。",
+          "images": [
+            {
+              "src": "works/alibaba-panel.webp",
+              "width": 1920,
+              "height": 1067,
+              "alt": "The expanded writing assistant panel alongside the screenplay.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Choosing when to help",
+      "titleZh": "选择介入时机",
+      "blocks": [
+        {
+          "text": "I refined the rules for when the assistant should step in. The changes improved the accuracy of agent triggers by 40%.",
+          "textZh": "我调整了助手介入写作流程的时机和交互方式，让智能体的触发准确率提升了 40%。",
+          "images": [
+            {
+              "src": "works/alibaba-flow.webp",
+              "width": 1720,
+              "height": 983,
+              "alt": "Wireframes for successive steps in the writing workflow.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,523 @@
+{
+  "subtitle": "A Wrist-Worn System for Hand Pose and Pressure Estimation",
+  "subtitleZh": "用腕上摄像头估计手部姿态与压力",
+  "intro": "You can tap a desk, press down hard or rest a finger on it. All three can look like the same click to a computer. We built WristP² to capture both how the hand moves and how firmly it touches a surface.",
+  "introZh": "指尖轻叩桌面、用力按下，或只是搭在桌上，在电脑看来都可能是同一次点击。我们做了 WristP²，想让设备同时看懂手怎么动、按得有多重。",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Jul – Sep 2025",
+      "valueZh": "2025 年 7 月至 9 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Experiments and design",
+      "valueZh": "实验与设计"
+    },
+    {
+      "label": "Publication",
+      "labelZh": "论文发表",
+      "value": "ACM CHI 2026",
+      "valueZh": "ACM CHI 2026"
+    },
+    {
+      "label": "Advisor",
+      "labelZh": "指导教师",
+      "value": "Prof. Jianjiang Feng",
+      "valueZh": "冯建江教授"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Motivation",
+      "titleZh": "研究动机",
+      "blocks": [
+        {
+          "text": "The way we move a hand carries information long before a button goes down. A fingertip pauses, the hand changes shape, several fingers share the load. I wanted a wearable device to pick up these differences so that one hand could do more in augmented reality and in everyday interactions.",
+          "textZh": "手指按下按键之前，动作里就已经有了很多信息。指尖有短暂的停顿，手形随之变化，几根手指分担着不同的力。我希望可穿戴设备能捕捉到这些差别，让一只手在增强现实和日常交互里都能表达更多意图。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-poses.webp",
+              "width": 1920,
+              "height": 960,
+              "alt": "Eighteen hand poses illustrated in three rows.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What the camera measures",
+      "titleZh": "摄像头能测到什么",
+      "blocks": [
+        {
+          "text": "WristP² uses a single wide-angle fisheye camera to reconstruct the hand in 3D in real time. At every vertex of the hand mesh, it estimates the pressure applied to a surface. That gives us a map of where the hand touches and how the force changes as the hand moves.",
+          "textZh": "WristP² 只用一枚广角鱼眼摄像头，实时重建三维手形，并估计手部网格上每个顶点施加的压力。这样就能看出手上哪些部位接触了表面，以及移动时各处的受力如何变化。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-reach.webp",
+              "width": 640,
+              "height": 427,
+              "alt": "A wrist-mounted camera and a virtual hand reaching toward each other.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        },
+        {
+          "text": "The prototype had a mean joint position error of 2.88 mm and a mean joint angle error of 3.15°. Contact accuracy reached 97%, with a contact intersection over union of 72%. Mean pressure error was about 10.4 g across foreground vertices. The wristband could run for three hours at full power.",
+          "textZh": "原型的平均关节位置误差为 2.88 毫米，平均关节角度误差为 3.15°。接触判断的准确率为 97%，预测接触区域与真实区域的交并比为 72%，前景顶点的平均压力误差约为 10.4 克。满功率运行时，腕带可续航 3 小时。"
+        },
+        {
+          "text": "For context, the systems we reviewed from 2012 to 2025 reported averages of about 10.5 mm in joint position error, 7.1° in angle error and 92% in contact accuracy. The studies used different setups, so these figures give a rough point of comparison.",
+          "textZh": "作为参照，我们回顾了 2012 至 2025 年的相关研究。其中，关节位置误差平均约为 10.5 毫米，角度误差约为 7.1°，接触准确率约为 92%。各项研究的实验条件并不相同，这些数字只能用来粗略比较。"
+        }
+      ]
+    },
+    {
+      "title": "Applications",
+      "titleZh": "应用场景",
+      "blocks": [
+        {
+          "heading": "Mid-air gestures in XR",
+          "headingZh": "在扩展现实中隔空操控",
+          "text": "I used hand movements to control video playback in an XR environment. The hand could move freely in the air, with no controller to hold.",
+          "textZh": "在扩展现实环境里，我用空中手势控制视频播放。手可以自由移动，也不必握着控制器。",
+          "clip": 1
+        },
+        {
+          "heading": "Presentation controls",
+          "headingZh": "用自定义动作控制演示",
+          "text": "I mapped gestures to presentation controls so a speaker could move through slides while walking in front of a large screen.",
+          "textZh": "我把自定义手势映射到幻灯片的控制指令上。演讲者在大屏幕前走动时，动动手就能翻页。",
+          "clip": 2
+        },
+        {
+          "heading": "A virtual touchpad on the go",
+          "headingZh": "随处可用的虚拟触控板",
+          "text": "A flat surface can act as a touchpad for a mobile device. In the demo, finger movements across the surface control a web page on a virtual display.",
+          "textZh": "把身边的平面当作移动设备的触控板。演示中，手指沿平面滑动，就能浏览虚拟显示屏上的网页。",
+          "clip": 3
+        },
+        {
+          "heading": "Left and right clicks",
+          "headingZh": "模拟鼠标左右键",
+          "text": "By recognizing which finger touched down, WristP² let us perform left and right mouse clicks on an ordinary surface.",
+          "textZh": "通过判断哪根手指接触了平面，WristP² 可以在普通桌面上区分鼠标左键和右键操作。",
+          "clip": 4
+        },
+        {
+          "heading": "Controlling a robotic hand",
+          "headingZh": "远程操控机械手",
+          "text": "We mapped the wearer’s movements to a robotic hand. Industrial inspection and remote handling of hazardous materials are two settings where this kind of control could be useful.",
+          "textZh": "我们把佩戴者的手部动作映射到灵巧机械手上。工业巡检和危险物品的远程搬运，都是这种操控方式可能发挥作用的场景。",
+          "clip": 5
+        }
+      ]
+    },
+    {
+      "title": "Hardware",
+      "titleZh": "硬件实现",
+      "blocks": [
+        {
+          "text": "The prototype combined a nylon wristband, an RGB camera and a Raspberry Pi Zero 2 W. A camera close to the wrist has a limited view of the fingers, so we used a 180° fisheye lens on the palm side of the wrist.",
+          "textZh": "原型由尼龙腕带、RGB 摄像头和 Raspberry Pi Zero 2 W 组成。镜头贴近手腕时很难同时看清各根手指，因此我们在手腕内侧装了一枚视场角为 180° 的鱼眼镜头。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-mount.webp",
+              "width": 917,
+              "height": 544,
+              "alt": "A side view of the camera and band strapped to a pointing hand.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/wristp2-hinge.webp",
+              "width": 917,
+              "height": 544,
+              "alt": "The side of the wristband with its camera tilted toward the hand.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        },
+        {
+          "text": "A 3D-printed magnetic hinge holds the camera about 15 mm above the skin. It rotates through 90°, so the wearer can adjust the camera’s position.",
+          "textZh": "我们用 3D 打印的磁吸转轴把摄像头支起，让镜头与皮肤相距约 15 毫米。转轴可以旋转 90°，便于佩戴者调整摄像头位置。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-prototype.webp",
+              "width": 810,
+              "height": 483,
+              "alt": "WristP² hardware with the wide-angle camera and Raspberry Pi on a wristband.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A dataset of pose and pressure",
+      "titleZh": "姿态与压力数据集",
+      "blocks": [
+        {
+          "text": "My teammate and I built a synchronized recording system to capture the shape of a hand and the pressure beneath it at the same instant. We collected 93,000 frames from 15 participants under different lighting conditions and against different backgrounds.",
+          "textZh": "我和队友搭建了一套同步采集系统，在同一时刻记录手的形状和手下的压力分布。我们邀请 15 名参与者，在不同光照和背景下采集了 93,000 帧数据。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-seated.webp",
+              "width": 465,
+              "height": 352,
+              "alt": "A seated participant performs gestures on the pressure pad."
+            },
+            {
+              "src": "works/wristp2-standing.webp",
+              "width": 465,
+              "height": 338,
+              "alt": "A participant performs mid-air gestures in the motion capture setup."
+            }
+          ]
+        },
+        {
+          "heading": "Synchronizing the sensors",
+          "headingZh": "同步多种传感器",
+          "text": "A motion capture system tracked the hand in 3D while a high-resolution pressure pad recorded how hard it pressed. We synchronized both streams with the view from the wrist camera.",
+          "textZh": "动作捕捉系统追踪手在三维空间中的运动，高分辨率压力板记录各处的按压力度。我们把这两路数据与腕上摄像头的画面逐帧对齐。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-pressure-pad.webp",
+              "width": 465,
+              "height": 352,
+              "alt": "A participant places a hand on the pressure-sensing pad."
+            },
+            {
+              "src": "works/wristp2-recording.webp",
+              "width": 465,
+              "height": 344,
+              "alt": "Synchronized views of pressure, wrist camera input and hand tracking."
+            },
+            {
+              "src": "works/wristp2-rig.webp",
+              "width": 671,
+              "height": 707,
+              "alt": "The camera layout around the capture volume.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        },
+        {
+          "text": "We developed a pipeline that automatically aligned a 3D hand model to the sensor data. It produced a hand mesh with a pressure label for each vertex, without manual frame-by-frame annotation.",
+          "textZh": "我们开发了一套自动处理流程，把三维手模型与传感器数据对齐，生成手部网格和每个顶点的压力标签，省去了逐帧手工标注。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-pipeline.webp",
+              "width": 1720,
+              "height": 815,
+              "alt": "How the hand model estimates pose and pressure from a wrist camera image.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "48 surface interactions",
+          "headingZh": "48 种平面交互",
+          "text": "We included familiar touchpad actions such as clicking and dragging. More complex combinations let us capture a wider variety of contact patterns on the pressure pad.",
+          "textZh": "平面动作涵盖点击、拖动等常见触控板操作。为了采集更多样的接触分布，我们还设计了一些更复杂的组合动作。"
+        },
+        {
+          "heading": "28 mid-air gestures",
+          "headingZh": "28 种空中手势",
+          "text": "We recorded ten static letters from the American Sign Language alphabet alongside 18 gestures used in everyday interaction.",
+          "textZh": "空中手势包括美国手语字母表中的 10 个静态字母手势，以及日常交互中常见的 18 个动作。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-gesture-set.webp",
+              "width": 1400,
+              "height": 752,
+              "alt": "The 28 mid-air gestures recorded for the dataset, including ten ASL letters.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reconstructing a hand from one image",
+      "titleZh": "从单张图像重建手部",
+      "blocks": [
+        {
+          "text": "We paired a Vision Transformer with a vector-quantized variational autoencoder (VQ-VAE). The model draws from a learned set of realistic poses to reconstruct a plausible hand. From one frame, it predicts hand shape, pressure and the camera’s position relative to the hand.",
+          "textZh": "我们把视觉 Transformer 与向量量化变分自编码器（VQ-VAE）结合起来。模型从训练中学到一组真实手势，重建时以此约束手形，使姿态符合人体结构。只凭一帧画面，模型就能同时估计手形、压力和摄像头相对手的位置。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-architecture.webp",
+              "width": 1820,
+              "height": 1072,
+              "alt": "The WristP² model reconstructs the hand mesh and estimates pressure and camera placement.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "We pre-trained on general hand data, then fine-tuned on wrist images with randomly replaced backgrounds. This helped the model follow the hand as the surroundings changed.",
+          "textZh": "我们先用通用手部数据预训练，再随机替换腕上摄像头画面的背景进行微调，帮助模型在环境变化时仍然关注手部。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-views.webp",
+              "width": 1720,
+              "height": 844,
+              "alt": "Fisheye camera views of hand gestures under different lighting conditions.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Offline evaluation",
+      "titleZh": "离线评估",
+      "blocks": [
+        {
+          "text": "I evaluated three predictions separately. For pose, we compared the reconstructed hand (red) with the motion capture reference (blue). For pressure, we checked the contact area and the load at each point. The third task was to estimate the position and orientation of the camera itself.",
+          "textZh": "我把评估分成三部分。第一部分比较模型重建的手部姿态（红色）与动捕系统提供的参考姿态（蓝色）。第二部分检查接触区域和各点的受力。最后还要检查模型对摄像头自身位置和朝向的估计。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-predictions.webp",
+              "width": 1400,
+              "height": 619,
+              "alt": "Wrist camera views alongside measured hand poses in blue and predictions in red.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "3D hand pose",
+          "headingZh": "三维手部姿态",
+          "text": "I measured joint and mesh vertex positions in the hand’s local coordinate system, both directly (MPJPE and PVE) and after Procrustes alignment (PA-MPJPE and PA-PVE). I also measured the mean joint angle error, or MJAE. Across lighting conditions, the mean joint position error was 2.9 mm and the mean angle error was 3.2°. Even in low light, the position error was 3.1 mm.",
+          "textZh": "我在手部局部坐标系中计算关节位置和网格顶点的误差（MPJPE、PVE），再用普氏对齐消除整体变换的影响，得到 PA-MPJPE 和 PA-PVE。我还统计了平均关节角度误差（MJAE）。综合各档光照，平均关节位置误差为 2.9 毫米，平均角度误差为 3.2°。低照度下的位置误差为 3.1 毫米。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-pose-error.webp",
+              "width": 1461,
+              "height": 456,
+              "alt": "3D hand pose errors across high, medium and low lighting.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contact and pressure at each vertex",
+          "headingZh": "逐顶点接触与压力",
+          "text": "We counted a point as being in contact when the load exceeded 10 g. I measured contact accuracy, the overlap of contact regions and the overlap of pressure volumes. For pressure error, I calculated the mean absolute error over the foreground vertices and again over the full hand mesh. We repeated the tests across different surfaces and light levels.",
+          "textZh": "我们把受力超过 10 克的顶点判定为接触点。我统计了接触准确率、接触区域交并比和压力体积交并比。对于压力数值，我分别计算了前景顶点和全部网格顶点上的平均绝对误差，并比较了不同材质和光照条件下的表现。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-materials.webp",
+              "width": 1461,
+              "height": 615,
+              "alt": "Contact and pressure results across six surfaces.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-light.webp",
+              "width": 1461,
+              "height": 456,
+              "alt": "Contact and pressure results for three lighting levels.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Camera position and orientation",
+          "headingZh": "摄像头的位置和朝向",
+          "text": "I compared the predicted camera extrinsics against the reference measurements. The mean rotation error was 2.3° and the translation error was 8.9 mm.",
+          "textZh": "我将模型预测的摄像头外参与参考值进行比较，平均旋转误差为 2.3°，平移误差为 8.9 毫米。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-extrinsics.webp",
+              "width": 1461,
+              "height": 456,
+              "alt": "Wrist camera rotation, translation and reprojection errors by lighting condition.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "User studies",
+      "titleZh": "用户研究",
+      "blocks": [
+        {
+          "heading": "1  A virtual air mouse",
+          "headingZh": "实验一  空中鼠标",
+          "text": "Participants moved a cursor with their index finger and pinched to click in a Fitts’ law pointing task. Throughput reached 2.5 bits per second, comparable to a laptop touchpad. The task tested whether a user could point precisely without resting the hand on a surface.",
+          "textZh": "在符合菲茨定律的指向任务中，参与者通过移动食指控制光标，再用捏合动作点击。任务吞吐量达到每秒 2.5 比特，与笔记本电脑触控板相近。这项实验检验了手在空中没有支撑时，用户能否准确选中目标。"
+        },
+        {
+          "heading": "2  Controlling pressure with several fingers",
+          "headingZh": "实验二  多指压力控制",
+          "text": "We asked participants to hold target pressures using 13 randomly ordered finger combinations, from a single fingertip to a full-hand press. Fingers often hid one another from the wrist camera. Even with this occlusion, participants met the pressure targets in 86.7% of trials.",
+          "textZh": "我们随机呈现 13 种手指组合，从单指触碰到全掌按压，要求参与者把压力维持在目标范围内。手指在腕上摄像头的视角里经常互相遮挡。即便如此，参与者在 86.7% 的试次中仍能达到压力要求。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-targets.webp",
+              "width": 1152,
+              "height": 939,
+              "alt": "Multi-finger pressure targets and the recorded force over time.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "3  A pressure-sensitive desktop",
+          "headingZh": "实验三  把桌面变成压感触控板",
+          "text": "We turned a bare desk into a virtual pressure-sensitive touchpad. Participants had to drag in two dimensions while keeping downward pressure within a specified range. They succeeded in 98.0% of trials. This task tested whether the model could track a moving hand and estimate pressure independently at the same time.",
+          "textZh": "我们把普通桌面当作虚拟压感触控板。参与者需要在平面上拖动，同时把向下按压的力度保持在指定范围内。任务成功率达到 98.0%。这项复合任务考察模型能否一边跟踪手的移动，一边独立估计按压力度。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/wristp2-gestures.webp",
+              "width": 1720,
+              "height": 909,
+              "alt": "Hand models showing touch and movement across a flat surface.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What we learned",
+      "titleZh": "研究结论",
+      "blocks": [
+        {
+          "text": "A single wrist camera can track a moving hand and estimate the pressure at many points at once. With the sensors on the wrist, we could use a bare desk as a pressure-sensitive input surface and carry the same controls into the air.",
+          "textZh": "一枚腕上摄像头可以同时追踪运动中的手，并估计多个位置的受力。传感器戴在手腕上，普通桌面就能用来进行压感输入。把手抬起来，同一套设备还能继续追踪空中动作。"
+        },
+        {
+          "heading": "Acknowledgments",
+          "headingZh": "致谢",
+          "text": "I thank everyone who took part in our user studies and the CHI 2026 reviewers for their detailed feedback.",
+          "textZh": "感谢所有参与实验的志愿者，也感谢 CHI 2026 的审稿人提出的细致建议。"
+        }
+      ]
+    },
+    {
+      "title": "From research to a startup",
+      "titleZh": "从研究到创业",
+      "blocks": [
+        {
+          "text": "WristP² and PalmTrack formed the technical foundation of the company I co-founded. These were the questions people asked us as we began turning our research prototypes into a product.",
+          "textZh": "WristP² 和 PalmTrack 奠定了我参与创办的公司的技术基础。我们刚开始把研究原型做成产品时，常有人问起下面几个问题。"
+        },
+        {
+          "heading": "Why start a company?",
+          "headingZh": "为什么选择创业？",
+          "text": "I kept thinking about how people first used tools. We could pick one up and act on an intention directly. I wanted to bring some of that immediacy to computing. As AI improved, I saw an opportunity to teach devices to read small differences in how we move and touch things.",
+          "textZh": "我常想，人最初使用工具时，拿起工具就能直接做自己想做的事。我希望和计算机交互也能这么自然。随着 AI 的发展，我看到了一个机会，让设备通过动作和触碰之间细微的差别，理解人想做什么。"
+        },
+        {
+          "heading": "What was your role?",
+          "headingZh": "你在团队中负责什么？",
+          "text": "I was a co-founder and contributed the underlying technology. At that stage our team had seven people. My six teammates were PhDs from Tsinghua University.",
+          "textZh": "我是联合创始人，也是核心技术的贡献者。项目起步时团队有 7 个人，另外 6 名成员都是清华大学的博士。"
+        },
+        {
+          "heading": "What could developers build?",
+          "headingZh": "开发者可以拿它做什么？",
+          "text": "Our plan was to offer an SDK so developers could decide what each gesture meant in their own applications. A person might operate a robotic hand remotely, control a game with a grip, wave to close the curtains or snap their fingers to switch on a light.",
+          "textZh": "我们当时计划提供一套 SDK，让开发者在自己的应用里定义每个动作的含义。比如远程操控灵巧手，用抓握动作与游戏互动，在家里挥手拉上窗帘，或打个响指开灯。"
+        },
+        {
+          "heading": "How far had you got?",
+          "headingZh": "当时进展到了哪一步？",
+          "text": "By the time I documented the project, we had completed our angel round. We planned to open-source the work after the related papers were published and the patent process was complete, so other developers could test it and share their feedback.",
+          "textZh": "写下这份项目记录时，我们已经完成天使轮融资。当时的计划是等相关论文发表、专利流程完成后再开放源代码，让更多开发者试用并提出建议。"
+        }
+      ]
+    }
+  ],
+  "demo": "works/wristp2.mp4"
+}

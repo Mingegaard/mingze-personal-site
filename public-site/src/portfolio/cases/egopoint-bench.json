@@ -1,0 +1,95 @@
+{
+  "subtitle": "Do MLLMs Understand Pointing?",
+  "subtitleZh": "多模态大模型能看懂人指的是什么吗？",
+  "intro": "When I point to an object and say “that one,” the words alone tell you very little. We tested whether a model looking through my eyes could follow my finger and pick out the right object.",
+  "introZh": "当我指着一件东西说「那一个」时，单看这三个字几乎找不到答案。我们让模型从我的视角观察手势，测试它能不能顺着指尖选对物体。",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Oct 2025 – Jan 2026",
+      "valueZh": "2025 年 10 月至 2026 年 1 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Experiments and design",
+      "valueZh": "实验与设计"
+    },
+    {
+      "label": "Authorship",
+      "labelZh": "论文署名",
+      "value": "Third author",
+      "valueZh": "第三作者"
+    },
+    {
+      "label": "Publication",
+      "labelZh": "论文",
+      "value": "ACL Findings 2026",
+      "valueZh": "ACL Findings 2026"
+    },
+    {
+      "label": "Advisor",
+      "labelZh": "指导教师",
+      "value": "Prof. Jianjiang Feng",
+      "valueZh": "冯建江教授"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Following the finger",
+      "titleZh": "顺着指尖找目标",
+      "blocks": [
+        {
+          "text": "A brightly colored object may draw attention even if the user is pointing just past it. We call it a referential hallucination when a model gives an answer that fits the distracting object instead of the one the user meant.",
+          "textZh": "一件鲜艳的物体很容易吸引注意，手指却可能指向它的后方。模型有时会给出一个合理的描述，答的却是旁边那件物体。我们把这类错误称为「指代幻觉」。",
+          "images": [
+            {
+              "src": "works/egopoint-bench-examples.webp",
+              "width": 1720,
+              "height": 1310,
+              "alt": "Two first-person pointing scenes and the objects chosen by different models.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building the benchmark",
+      "titleZh": "建立评测基准",
+      "blocks": [
+        {
+          "text": "We paired simulated scenes with real first-person recordings to build a set of 11,729 questions and answers. The questions range from identifying a target to reading its text or describing what it does. Some explicitly mention a pointing gesture. Others rely entirely on a pronoun and the image.",
+          "textZh": "我们把模拟场景和真实的第一视角录像结合起来，整理了 11,729 组问答。问题涵盖辨认物体、读取文字、判断用途和状态等。有的问题明确提到手指，有的只给出一个代词，让模型根据画面推断所指。",
+          "images": [
+            {
+              "src": "works/egopoint-bench-benchmark.webp",
+              "width": 1720,
+              "height": 1023,
+              "alt": "The simulated and real-world scenes used to build EgoPoint-Bench.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Published paper",
+      "titleZh": "正式论文",
+      "blocks": [
+        {
+          "paper": true,
+          "text": "Chentao Li, Zirui Gao, Mingze Gao, Yinglian Ren, Jianjiang Feng and Jie Zhou. Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision. Findings of ACL 2026.",
+          "textZh": "Chentao Li、Zirui Gao、Mingze Gao、Yinglian Ren、Jianjiang Feng、Jie Zhou 合著。论文发表于 Findings of ACL 2026。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import { PortfolioIcon } from './Icon.jsx';
-import { asset, External, Heading, number, ViewSwitch } from './Elements.jsx';
+import { Cover, Heading, number, ViewSwitch } from './Elements.jsx';
 import works from './works.json';
 
 const categories = ['AI', 'Hardware', 'SoftEng', 'UX', 'Web'];
@@ -8,50 +8,13 @@ const workUrl = work => '#works/' + work.id;
 const currentWork = () => works.find(work => workUrl(work) === location.hash);
 const summary = (work, locale) => locale === 'zh' ? work.summaryZh : work.summary;
 
-function Cover({work, lazy = false}) {
-  const base = asset('works/' + work.id);
-  return <img className="work-photo" src={asset(work.cover)} width={work.width} height={work.height}
-    srcSet={base + '-480.webp 480w, ' + base + '-800.webp 800w, ' + asset(work.cover) + ' ' + work.width + 'w'}
-    sizes="(max-width: 759px) calc(100vw - 108px), (max-width: 1130px) 50vw, min(44vw, 760px)"
-    loading={lazy ? 'lazy' : 'eager'} alt={work.coverAlt}/>;
-}
-
-function WorkDetail({work, labels, locale}) {
-  const chinese = locale === 'zh';
-  return <article className="work-detail">
-    <a className="folio-link work-back" href="#works"><PortfolioIcon name="back"/>{labels.works}</a>
-    <div className="work-lead">
-      <div>
-        <p className="folio-meta">{work.tags.join(' / ')}</p>
-        <h1>{work.title}</h1>
-        <p className="work-summary">{summary(work, locale)}</p>
-        <div className="folio-actions">
-          {work.video && <External href={work.video}>{labels.watch}</External>}
-          <External href={work.url}>{labels.original}</External>
-        </div>
-      </div>
-      <div className="folio-frame"><Cover work={work}/></div>
-    </div>
-    <div className="work-story">
-      {(work.timeframe || work.role) && <dl>
-        {work.timeframe && <><dt>{labels.timeframe}</dt><dd>{work.timeframe}</dd></>}
-        {work.role && <><dt>{labels.role}</dt><dd>{work.role}</dd></>}
-      </dl>}
-      <div>{work.details.map(part => <div key={part.title}>
-        <h2>{chinese ? part.titleZh : part.title}</h2>
-        <p>{chinese ? part.textZh : part.text}</p>
-      </div>)}</div>
-    </div>
-    <div className="work-media">
-      {work.media.map(image => <img key={image.src} src={asset(image.src)} width={image.width}
-        height={image.height} loading="lazy" alt={image.alt}/>)}
-    </div>
-    <a className="folio-link work-back" href="#works"><PortfolioIcon name="back"/>{labels.works}</a>
-  </article>;
-}
+const loadDetails = () => import('./WorkDetail.jsx').catch(() => ({
+  default: ({labels}) => <button className="site-retry" onClick={() => location.reload()}>{labels.retry}</button>
+}));
+const WorkDetail = React.lazy(loadDetails);
 
 function ProjectIndex({filtered, active, select, labels, locale}) {
-  return <div className="work-split">
+  return <div className="work-split" onPointerEnter={loadDetails} onFocus={loadDetails}>
     <ol className="work-rows">
       {filtered.map(work => <li key={work.id}>
         <a href={workUrl(work)} className="work-row" data-active={work === active}
@@ -78,18 +41,19 @@ function ProjectIndex({filtered, active, select, labels, locale}) {
   </div>;
 }
 
-export function Works({locale, labels, pane}) {
+export function Works({locale, labels, pane, closeLabel}) {
   const [detail, setDetail] = useState(currentWork);
+  const [waiting, transition] = useTransition();
   const [category, setCategory] = useState('');
   const [selected, select] = useState(works[0]);
   const [view, setView] = useState('index');
-  const [narrow, setNarrow] = useState(() => document.getElementById('site-content').clientWidth < 850);
+  const [narrow, setNarrow] = useState(() => document.getElementById('site-content').clientWidth < 775);
   const last = useRef(null);
   const filtered = works.filter(work => !category || work.tags.includes(category));
   const active = filtered.includes(selected) ? selected : filtered[0];
 
   useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 850));
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 775));
     observer.observe(pane.current);
     return () => observer.disconnect();
   }, [pane]);
@@ -97,27 +61,29 @@ export function Works({locale, labels, pane}) {
     const change = () => {
       if (!location.hash.startsWith('#works')) return;
       const next = currentWork();
-      if (next) last.current = {scroll: pane.current.scrollTop, item: next};
-      setDetail(next);
+      if (next && !detail) last.current = {scroll: pane.current.scrollTop, item: next};
+      transition(() => setDetail(next));
     };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
-  }, [pane]);
-  useEffect(() => {
+  }, [pane, detail, transition]);
+  useLayoutEffect(() => {
     const root = pane.current;
-    if (detail) {
-      root.scrollTop = 0;
-      if (last.current) root.querySelector('.work-back')?.focus({preventScroll: true});
-    } else if (last.current) {
-      root.scrollTop = last.current.scroll;
-      root.querySelector('a[href="' + workUrl(last.current.item) + '"]')?.focus({preventScroll: true});
-      last.current = null;
-    }
+    if (!root) return;
+    root.scrollTop = detail ? 0 : last.current?.scroll ?? 0;
+    if (!last.current) return;
+    const selector = detail ? '.work-back' : 'a[href="' + workUrl(last.current.item) + '"]';
+    root.querySelector(selector)?.focus({preventScroll: true});
+    if (!detail) last.current = null;
   }, [detail, pane]);
 
-  if (detail) return <WorkDetail work={detail} labels={labels} locale={locale}/>;
+  if (detail) {
+    const next = works[(works.indexOf(detail) + 1) % works.length];
+    return <WorkDetail key={detail.id} work={detail} next={next} {...{labels, locale, pane, closeLabel}}/>;
+  }
   return <>
     <Heading title={labels.works} count={filtered.length}>
+      {waiting && <span className="work-pending" role="progressbar" aria-label={labels.viewProject}/>}
       {!narrow && <ViewSwitch options={[['index',labels.index],['gallery',labels.gallery]]} value={view} change={setView}/>}
     </Heading>
     <div className="work-filters" role="group" aria-label={labels.filter}>
@@ -127,7 +93,7 @@ export function Works({locale, labels, pane}) {
       </button>)}
     </div>
     {narrow || view === 'gallery'
-      ? <div className="work-grid">
+      ? <div className="work-grid" onFocus={loadDetails} onPointerDown={loadDetails}>
         {filtered.map((work, index) => <a href={workUrl(work)} key={work.id} className="work-card">
           <div className="work-card-title"><h2>{work.title}</h2><PortfolioIcon name="arrow" size={20}/></div>
           <div className="folio-meta">{work.tags.join(' / ')}</div>

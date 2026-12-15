@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { portfolioLabels, portfolioPages } from '../src/portfolio/labels.js';
 import { languages } from '../src/locales.js';
 import projects from '../src/portfolio/works.json' with { type: 'json' };
@@ -30,16 +30,59 @@ test('each work has its own route, bilingual summary and local gallery', async (
   for (const work of projects) {
     assert.match(work.id, /^[a-z0-9-]+$/);
     assert.ok(work.summary && work.summaryZh && work.coverAlt && work.tags.length);
-    assert.ok(work.details.every(item => item.title && item.text && item.titleZh && item.textZh));
-    assert.equal(new URL(work.url).hostname, 'mingegaard.github.io');
+    assert.equal(work.url, undefined, 'work details should have no legacy redirect');
     await checkWebP(work.cover, work.width, work.height);
     for (const width of [480, 800]) {
       await checkWebP('works/' + work.id + '-' + width + '.webp', width, Math.round(width * work.height / work.width));
     }
-    for (const item of work.media) {
-      assert.ok(item.alt);
-      await checkWebP(item.src, item.width, item.height);
+  }
+});
+
+test('every chapter has bilingual content, its own images and playable media files', async () => {
+  const files = new Set();
+  const counts = [];
+  const checkMovie = async path => {
+    assert.match(path, /^works\/[a-z0-9-]+\.mp4$/);
+    assert.ok((await stat(new URL('../public/' + path, import.meta.url))).size > 1024);
+  };
+  for (const {id} of projects) {
+    const text = await readFile(new URL('../src/portfolio/cases/' + id + '.json', import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /mingegaard\.github\.io/i);
+    const story = JSON.parse(text);
+    assert.ok(story.subtitle && story.subtitleZh && story.intro && story.introZh);
+    assert.ok(story.facts.every(f => f.label && f.value && f.labelZh && f.valueZh));
+    if (story.demo) await checkMovie(story.demo);
+    const start = files.size;
+    for (const section of story.sections) {
+      assert.ok(section.title && section.titleZh && section.blocks.length);
+      for (const block of section.blocks) {
+        assert.ok(block.text || block.images?.length || block.clip);
+        if (block.heading) assert.ok(block.headingZh);
+        if (block.text) assert.ok(block.textZh);
+        if (block.clip) {
+          const path = 'works/' + id + '-' + block.clip;
+          await checkMovie(path + '.mp4');
+          await checkWebP(path + '.webp', 800, 450);
+        }
+        for (const img of block.images ?? []) {
+          assert.ok(img.alt && !files.has(img.src), img.src);
+          await checkWebP(img.src, img.width, img.height);
+          for (const width of img.previews ?? []) {
+            const path = img.src.replace('works/', 'works/previews/' + width + '-');
+            await checkWebP(path, width, Math.round(width * img.height / img.width));
+          }
+          files.add(img.src);
+        }
+      }
     }
+    counts.push([story.sections.length, files.size - start]);
+  }
+  assert.deepEqual(counts, [[9,23], [10,21], [9,18], [8,19], [3,2], [2,4], [3,5], [3,3]]);
+});
+
+test('paper links resolve to a project on this site', () => {
+  for (const {work} of papers.filter(p => p.work)) {
+    assert.ok(projects.some(project => project.id === work), work);
   }
 });
 

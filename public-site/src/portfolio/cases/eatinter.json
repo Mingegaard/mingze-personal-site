@@ -1,0 +1,414 @@
+{
+  "subtitle": "A just-in-time intervention system for regulating eating pace using commodity earbuds",
+  "subtitleZh": "用日常耳机在进食过快时给予即时提醒",
+  "intro": "Eatinter began with a question I called “Hear Health.” Could the earbuds I already wear detect when I’m eating too fast and give me a quiet reminder while I can still change my pace?",
+  "introZh": "我把最初的想法叫作「听见健康」。平常戴的耳机能不能听出我吃得太快，趁我还来得及调整，轻轻提醒我一下？",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Sep – Dec 2025",
+      "valueZh": "2025 年 9 月至 12 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Experiments and design",
+      "valueZh": "实验与设计"
+    },
+    {
+      "label": "Support",
+      "labelZh": "指导教师",
+      "value": "Prof. Yuntao Wang",
+      "valueZh": "Yuntao Wang 教授"
+    },
+    {
+      "label": "Publication",
+      "labelZh": "论文",
+      "value": "Earinter · IMWUT 2026",
+      "valueZh": "Earinter · IMWUT 2026"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Why eating pace?",
+      "titleZh": "为什么关注进食速度",
+      "blocks": [
+        {
+          "text": "Two hospital stays, in October 2024 and May 2025, made me pay closer attention to how I eat. I became interested in a familiar problem. During a rushed meal, what might help someone notice their pace while there is still time to slow down?",
+          "textZh": "2024 年 10 月和 2025 年 5 月的两次住院经历，让我开始留意自己吃饭的习惯。我想解决一个很常见的问题。匆忙吃饭时，怎样才能让人及时留意到自己的进食速度，趁这一餐还没结束就慢下来？"
+        },
+        {
+          "text": "Wearables can track a meal continuously, yet many systems focus on sensing or wait until afterward to report the result. We wanted feedback to arrive between bites. We used a bone-conduction sensor inside everyday earbuds to count chews, estimate when a person swallowed and play a short spoken prompt when their pace picked up.",
+          "textZh": "可穿戴设备能连续记录一顿饭的过程，但许多系统侧重于感知，或等到餐后才给出反馈。我们希望提示能赶在下一口之前到达。我们用普通耳机里的骨传导传感器统计咀嚼次数、估计吞咽时刻，并在进食加快时播放一句简短的语音提醒。",
+          "images": [
+            {
+              "src": "works/eatinter-system.webp",
+              "width": 1720,
+              "height": 1016,
+              "alt": "How earbud signals turn into a prompt during a meal.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hardware",
+      "titleZh": "硬件",
+      "blocks": [
+        {
+          "heading": "A second use for a voice sensor",
+          "headingZh": "语音传感器的另一种用途",
+          "text": "We chose the Honor Earbuds 3 Pro so people could use the system at a shared table without attracting attention. The earbuds already contain a voice pickup unit (VPU). During calls, this sensor picks up vibrations transmitted through the jaw to help separate the speaker’s voice from surrounding noise.",
+          "textZh": "为了让人们和别人一起吃饭时也能自然地使用这套系统，我们选用了市售的荣耀 Earbuds 3 Pro。耳机内置语音拾取单元（VPU）。通话时，这个传感器会拾取经颌骨传递的振动，帮助区分说话声和周围的噪声。",
+          "images": [
+            {
+              "src": "works/eatinter-sensors.webp",
+              "width": 1906,
+              "height": 1056,
+              "alt": "The positions of a bone vibration sensor and microphones inside an earbud.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Capturing jaw movement",
+          "headingZh": "捕捉下颌运动",
+          "text": "In early tests, we found that the VPU was especially sensitive to the high-frequency vibrations of chewing. Physical contact helped isolate that signal from sounds elsewhere in the room. We streamed the signal over Bluetooth to an Android phone for real-time processing at a sampling rate of 16 kHz.",
+          "textZh": "初步测试中，我们发现 VPU 对咀嚼产生的高频振动尤其敏感。传感器与身体直接接触，有助于隔离房间里的其他声音。我们通过蓝牙把信号实时传到 Android 手机，以 16 kHz 的采样率进行处理。",
+          "images": [
+            {
+              "src": "works/eatinter-earbuds.webp",
+              "width": 1070,
+              "height": 714,
+              "alt": "A pair of white earbuds and their charging case.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-case.webp",
+              "width": 1070,
+              "height": 714,
+              "alt": "The opened charging case with the electronics exposed.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-board.webp",
+              "width": 1070,
+              "height": 714,
+              "alt": "The main board and connectors in the charging case.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-components.webp",
+              "width": 1070,
+              "height": 714,
+              "alt": "The disassembled hardware laid out on a table.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "From a signal to a prompt",
+      "titleZh": "从振动信号到语音提示",
+      "blocks": [
+        {
+          "text": "I designed and tested the interventions, drawing on behavioral theory. A teammate worked with me on the recognition algorithm. The key quantity for the design was the number of chews between two swallows, or chews per swallow (CPS).",
+          "textZh": "我主要负责把行为理论转化成具体的干预方式，再通过实验验证效果。识别算法由我和同伴共同完成。连接这两部分的关键指标，是两次吞咽之间的咀嚼次数（CPS）。"
+        },
+        {
+          "heading": "Dataset",
+          "headingZh": "数据集",
+          "text": "We recorded 18 participants in a quiet lab and a noisy canteen. Earbuds captured the signal, and video provided a reference for manual annotation. About an hour of recordings per participant yielded over 64,000 audio clips labeled as chewing or non-chewing.",
+          "textZh": "我们在安静的实验室和嘈杂的食堂里采集了 18 名参与者的数据。耳机负责记录信号，视频为人工标注提供参照。每人约一小时的记录最终切分成超过 64,000 段音频，分别标记为咀嚼和非咀嚼。",
+          "images": [
+            {
+              "src": "works/eatinter-spectrogram.webp",
+              "width": 1920,
+              "height": 437,
+              "alt": "Eating sounds segmented into individual time windows on a spectrogram.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Chewing and swallowing detection",
+          "headingZh": "识别咀嚼和吞咽",
+          "text": "We screened audio by energy and passed spectrograms of candidate events to a lightweight model based on EfficientNet-B0. Swallowing was harder to hear directly. We inferred a swallow when a pause in the chewing rhythm exceeded 1.1 seconds.",
+          "textZh": "系统先根据信号能量筛选候选片段，再把频谱图送入基于 EfficientNet-B0 的轻量模型，判断是否发生咀嚼。吞咽声很难直接识别，我们改用咀嚼节奏来推断。连续两次咀嚼间隔超过 1.1 秒时，系统就记为一次吞咽。",
+          "images": [
+            {
+              "src": "works/eatinter-classification.webp",
+              "width": 1264,
+              "height": 848,
+              "alt": "From audio classification and chewing peaks to the decision to play a prompt.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Offline evaluation",
+          "headingZh": "离线评估",
+          "text": "In offline tests, the mean relative error for chew counts ranged from 5% to 15%. For CPS, the metric that controlled our prompts, the mean relative error was about 15%.",
+          "textZh": "离线测试中，咀嚼计数的平均相对误差为 5% 至 15%。用于决定是否提醒的 CPS 指标，平均相对误差约为 15%。"
+        }
+      ]
+    },
+    {
+      "title": "What should the earbuds say?",
+      "titleZh": "耳机该说什么",
+      "blocks": [
+        {
+          "heading": "Four forms of feedback",
+          "headingZh": "四种反馈形式",
+          "text": "A reminder needs to be noticeable without making a person anxious or self-conscious at the table. Drawing on dual-process theory and goal framing theory, I designed four alternatives. One offered a gentle instruction, one emphasized possible losses, one emphasized potential benefits and one played a simple two-note chime.",
+          "textZh": "提示既要让人注意到，也要尽量避免让人在饭桌上紧张或尴尬。我参考双加工理论和目标框架理论，设计了四种声音提示，分别是温和的行动建议、强调损失的语音、强调收益的语音，以及不带语言的两声提示音。",
+          "images": [
+            {
+              "src": "works/eatinter-cues.webp",
+              "width": 1280,
+              "height": 350,
+              "alt": "Examples of spoken cues and their design rationale.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "I ran a Wizard of Oz study with six participants. Each person ate a standard meal wearing the earbuds. An experimenter observed remotely and manually played the four prompts in random order when the participant began to eat quickly.",
+          "textZh": "我邀请六名参与者进行了一次「绿野仙踪」实验。每个人都戴着耳机吃一份标准餐。实验员在远处观察，看到参与者吃得太快时，按随机顺序手动播放这四类提示。"
+        },
+        {
+          "heading": "Pilot study",
+          "headingZh": "预实验",
+          "text": "Afterward, participants rated each prompt on a five-point scale. Did they notice it? Did it cause anxiety? Would they want to hear it every day? The loss-framed message drew attention but also produced the most anxiety. We chose a mixture of gentle instruction (A) and positive reinforcement (C), selecting between them at random.",
+          "textZh": "餐后，参与者用五分量表评价每种提示。能注意到它吗？它让你感到焦虑吗？愿意每天都听到吗？强调损失的提示最引人注意，同时也最容易让人焦虑。最终，系统在温和引导（A）和正向鼓励（C）之间随机选择。",
+          "images": [
+            {
+              "src": "works/eatinter-preferences.webp",
+              "width": 1280,
+              "height": 800,
+              "alt": "Ratings of annoyance, anxiety and willingness to use each prompt type.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When should a reminder play?",
+      "titleZh": "什么时候提醒",
+      "blocks": [
+        {
+          "text": "We used 25 chews per swallow as the threshold in this prototype. A count below 25 registered as a fast swallow. A soft bite of food or a pause to speak could produce an isolated low count, so reacting every time quickly became intrusive.",
+          "textZh": "我们把每次吞咽前咀嚼 25 次设为这版原型的判断阈值，低于这个值就记为一次快速进食。食物偏软或停下来讲话，都可能偶尔让计数偏低。如果每次都提醒，很快就会打扰用餐。"
+        },
+        {
+          "heading": "Two consecutive events",
+          "headingZh": "连续两次才触发",
+          "text": "The earbuds only play a prompt when two consecutive swallows fall below the threshold. This gives an isolated event a chance to pass without interrupting a meal.",
+          "textZh": "只有连续两次吞咽前的咀嚼次数都低于阈值，耳机才会播放提示。这样一次偶然的低计数就不会打断用餐。"
+        },
+        {
+          "heading": "A 30-second pause",
+          "headingZh": "留出 30 秒间隔",
+          "text": "After each prompt, the system waits 30 seconds before it can play another one. This gives the listener time to respond and settle into a different rhythm.",
+          "textZh": "每次提示后，系统都会留出 30 秒的安静时间，让人有机会先消化刚才听到的建议，再调整自己的进食节奏。"
+        }
+      ]
+    },
+    {
+      "title": "Two weeks of meals",
+      "titleZh": "两周用餐研究",
+      "blocks": [
+        {
+          "heading": "Participants and setup",
+          "headingZh": "参与者与实验设置",
+          "text": "We recruited 16 people from campus, eight women and eight men aged 21 to 29. Their mean age was 25.18 years, with a standard deviation of 2.56. They chose a standard meal with a mix of textures such as rice, vegetables and meat. During observation, a camera recorded the jaw and throat from the side so we could check the sensor estimates.",
+          "textZh": "我们在校园里招募了 16 名参与者，男女各八人，年龄为 21 至 29 岁，平均 25.18 岁，标准差 2.56 岁。参与者自行选择一份标准餐，包括米饭、蔬菜和肉类等不同质地的食物。观察时，我们从侧面拍摄下颌运动和吞咽动作，用来核对传感器的估计结果。",
+          "images": [
+            {
+              "src": "works/eatinter-meal.webp",
+              "width": 1248,
+              "height": 792,
+              "alt": "Study setup with a camera recording jaw movements at the table.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Study design",
+          "headingZh": "实验设计",
+          "text": "Each participant served as their own comparison over 13 days. We started with a day of baseline recording. Over the next two six-day periods, we compared meals with and without in-meal feedback. We also looked for changes that lasted after prompts stopped, using questionnaires and a final interview alongside the meal records.",
+          "textZh": "这项研究持续 13 天，每名参与者都与自己的记录做比较。第一天只记录基线数据。接下来的两个阶段各为六天，我们比较了有无餐中提醒时的用餐表现。除了每餐记录，我们还结合问卷和结束访谈，了解提示停止后哪些变化还能保留。",
+          "images": [
+            {
+              "src": "works/eatinter-study.webp",
+              "width": 1720,
+              "height": 775,
+              "alt": "Timeline and conditions of the eating pace study.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Results",
+      "titleZh": "实验结果",
+      "blocks": [
+        {
+          "heading": "Eating pace",
+          "headingZh": "进食节奏",
+          "text": "When the earbuds provided feedback, participants ate more slowly. They chewed more times between swallows and spent longer on their meals. Some of the change persisted in the short term after the audio prompts stopped.",
+          "textZh": "有餐中反馈时，参与者的进食速度放慢了。两次吞咽之间的咀嚼次数增加，每餐用时也更长。停止语音提醒后，这些改变在短期内仍能观察到。"
+        },
+        {
+          "heading": "Eating experience",
+          "headingZh": "用餐体验",
+          "text": "We also asked how the meal felt. Participants rated their own eating behavior, appetite, fullness and comfort. This helped us compare the change in pace with their experience at the table.",
+          "textZh": "我们也询问参与者这顿饭吃得怎么样，请他们分别评价自己的进食行为、食欲、饱腹感和舒适度。这样就能把实际节奏的变化和用餐时的主观感受放在一起看。",
+          "images": [
+            {
+              "src": "works/eatinter-experience.webp",
+              "width": 1920,
+              "height": 766,
+              "alt": "Self-reported eating experience during the three phases of the study.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Usability",
+          "headingZh": "系统可用性",
+          "text": "The System Usability Scale score averaged 70.0 ± 9.6, with a median of 70.0 and an interquartile range of 16.7. That put the mean slightly above the reference score of 68.",
+          "textZh": "系统可用性量表（SUS）平均得分为 70.0 ± 9.6，中位数为 70.0，四分位距为 16.7。平均得分略高于 68 分的参考值。",
+          "images": [
+            {
+              "src": "works/eatinter-sus.webp",
+              "width": 1920,
+              "height": 518,
+              "alt": "Overall usability score compared with standard benchmarks.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Participants rated the system especially well on ease of use and ease of learning, items 3 and 7. Few found the app unnecessarily complex, the concern measured by item 2. The familiar earbuds and the small number of steps in the Android app helped people get started.",
+          "textZh": "参与者对「容易使用」和「容易学会」两项评价较高，分别对应量表第 3 项和第 7 项。在第 2 项中，很少有人觉得应用过于复杂。熟悉的耳机和精简的 Android 操作流程让系统更容易上手。",
+          "images": [
+            {
+              "src": "works/eatinter-usability.webp",
+              "width": 1720,
+              "height": 1036,
+              "alt": "Distribution of participant responses to the system usability questionnaire.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Four individual meals",
+          "headingZh": "四位参与者的用餐轨迹",
+          "text": "Looking at four individual meals gave us a closer view of timing. The stars mark the moments when the earbuds intervened. Those moments often followed a run of low chew counts. On many occasions the next few bites had more chews, though the size and duration of the response varied from person to person.",
+          "textZh": "单独看四位参与者的一餐，可以更清楚地理解提示时机。星号代表耳机发出提示的时刻，通常出现在连续几口咀嚼次数偏少之后。许多时候，接下来几口的咀嚼次数会回升，但每个人调整的幅度和持续时间并不相同。",
+          "images": [
+            {
+              "src": "works/eatinter-p11.webp",
+              "width": 910,
+              "height": 266,
+              "alt": "Chews per swallow over the course of a meal for P11.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-p3.webp",
+              "width": 910,
+              "height": 266,
+              "alt": "Chews per swallow over the course of a meal for P3.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-p1.webp",
+              "width": 910,
+              "height": 266,
+              "alt": "Chews per swallow over the course of a meal for P1.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/eatinter-p4.webp",
+              "width": 910,
+              "height": 266,
+              "alt": "Chews per swallow over the course of a meal for P4.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Conclusion",
+      "titleZh": "结论",
+      "blocks": [
+        {
+          "text": "Building Eatinter taught me that the timing of a cue matters as much as the words. A sensor already inside an earbud gave us a way to recognize a change in pace. Waiting for a second fast swallow and leaving room after the prompt let people adjust during the meal.",
+          "textZh": "做 Eatinter 让我体会到，提示何时出现和说什么同样重要。耳机里原本就有的传感器让我们能识别进食节奏的变化。等到连续两次快速吞咽才出声，说完之后再留出调整的时间，用户就有机会在这顿饭里改变自己的节奏。"
+        },
+        {
+          "heading": "Publication",
+          "headingZh": "研究发表",
+          "text": "The manuscript was under review when I first documented Eatinter. The work was later published in IMWUT 2026 as “Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds.”",
+          "textZh": "最初整理 Eatinter 的项目记录时，论文仍在审稿。研究后来发表于 IMWUT 2026，正式论文题名为《Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds》。"
+        }
+      ]
+    }
+  ]
+}

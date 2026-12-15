@@ -1,0 +1,102 @@
+{
+  "subtitle": "An ascent of Everest in the first person",
+  "subtitleZh": "第一视角的珠峰攀登之旅",
+  "intro": "I love extreme sports. For this interactive website, I adapted Chinese mountaineer Chen Min’s account of climbing Everest into a series of 3D scenes, following the route from camp to summit.",
+  "introZh": "我喜欢极限运动。这次，我把中国登山运动员 Chen Min 攀登珠峰的亲身经历做成了一个三维交互网站，让观众沿着他的路线，从营地走向峰顶。",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Nov 2024 – Jan 2025",
+      "valueZh": "2024 年 11 月至 2025 年 1 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Development and design",
+      "valueZh": "开发与设计"
+    },
+    {
+      "label": "Project",
+      "labelZh": "项目性质",
+      "value": "Individual work",
+      "valueZh": "个人作品"
+    },
+    {
+      "label": "Advisor",
+      "labelZh": "指导教师",
+      "value": "Prof. Qiong Wu",
+      "valueZh": "吴琼教授"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Base camp",
+      "titleZh": "大本营",
+      "blocks": [
+        {
+          "text": "The opening scene shows the mountain in silhouette. At base camp, the camera moves down to the climber’s point of view. Tents and the mountains around them give a sense of the scale of the climb.",
+          "textZh": "开场只有山峰的轮廓。抵达大本营后，视角落到登山者眼睛的高度。帐篷与周围山体的对比，让人感受到接下来这段路的尺度。",
+          "images": [
+            {
+              "src": "works/beyond-qomolangma-opening.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "Opening titles over a dark blue mountain outline.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/beyond-qomolangma-base-camp.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "The base camp in the 3D ascent of Everest.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Climbing by altitude",
+      "titleZh": "沿海拔攀登",
+      "blocks": [
+        {
+          "text": "Altitude sets the pace of the story. Each camp marks a change in elevation and opens a new interactive scene. As the route climbs, the view narrows from a broad expanse of snow to the ridge ahead.",
+          "textZh": "海拔是这段故事的线索。每到一个新的营地，就进入一个新的交互场景。随着高度上升，眼前的开阔雪地逐渐收窄成脚下的山脊。",
+          "images": [
+            {
+              "src": "works/beyond-qomolangma-camp.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "A high-altitude camp between blue and white peaks.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/beyond-qomolangma-ridge.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "A first-person view along the snowy mountain ridge.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "I’m grateful to Professor Qiong Wu for her guidance and feedback throughout the project.",
+          "textZh": "感谢吴琼教授在整个项目中给予的指导和反馈。"
+        }
+      ]
+    }
+  ]
+}

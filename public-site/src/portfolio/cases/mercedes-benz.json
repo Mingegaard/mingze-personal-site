@@ -1,0 +1,72 @@
+{
+  "subtitle": "Charging plans and community publishing",
+  "subtitleZh": "充电计划与社区发布体验",
+  "intro": "I worked with the algorithm, engineering and UX teams at Mercedes-Benz China to launch V1G smart charging. We redesigned the steps drivers took to choose a charging template.",
+  "introZh": "在梅赛德斯-奔驰中国，我与算法、工程和用户体验团队协作，推动 V1G 智能充电功能上线，优化了车主选择充电模板的流程。",
+  "facts": [],
+  "sections": [
+    {
+      "title": "Smart charging",
+      "titleZh": "智能充电",
+      "blocks": [
+        {
+          "text": "Among drivers who previously charged manually, 60% adopted smart charging. Conversion at the template selection step increased by 20%.",
+          "textZh": "在此前使用手动充电的车主中，60% 开始使用智能充电。模板选择环节的转化率提升了 20%。"
+        }
+      ]
+    },
+    {
+      "title": "Declaring AI-generated content",
+      "titleZh": "标注 AI 生成内容",
+      "blocks": [
+        {
+          "text": "For the community feed, I mapped how a person declares AI-generated content while composing a post. The label also needs to be visible when someone opens the post or a product detail.",
+          "textZh": "在社区发布流程里，我梳理了用户如何在编辑帖子时声明 AI 生成内容，以及其他人在帖子和商品详情里会看到怎样的标识。",
+          "images": [
+            {
+              "src": "works/mercedes-benz-prototype.webp",
+              "width": 1720,
+              "height": 853,
+              "alt": "China One App prototype for identifying AI-generated content.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mapping the screens",
+      "titleZh": "页面与交互路径",
+      "blocks": [
+        {
+          "text": "The flow connects the feed, a post and the screens a reader can reach from it. Grouping the screens by path makes it easier to review each transition.",
+          "textZh": "从信息流到帖子，再到帖子里可以进入的不同页面，我按操作路径排列界面，逐步检查页面之间的衔接。",
+          "images": [
+            {
+              "src": "works/mercedes-benz-flow.webp",
+              "width": 1015,
+              "height": 1280,
+              "alt": "An interaction flow across China One App screens.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/mercedes-benz-navigation.webp",
+              "width": 1720,
+              "height": 1416,
+              "alt": "Mobile interface screens grouped by navigation path.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

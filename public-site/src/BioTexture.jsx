@@ -165,8 +165,8 @@ export function attachSurface(canvas) {
 
   function rippleTarget(event) {
     const target = event.target;
-    return target instanceof Element && target.closest('#site-content') && !target.closest('.portfolio') &&
-      !target.closest('a, button, input, select, textarea, label, form, dialog, [role="button"], [role="slider"], [contenteditable]:not([contenteditable="false"]), .personal-badge, .personal-chat-compose-area');
+    return target instanceof Element && target.closest('#site-content') &&
+      !target.closest('a, button, input, select, textarea, label, form, dialog, video, [role="button"], [role="slider"], [contenteditable]:not([contenteditable="false"]), .personal-badge, .personal-chat-compose-area');
   }
 
   function beginPress(event) {
@@ -189,7 +189,6 @@ export function attachSurface(canvas) {
   function movePointer(event) {
     if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9) press = null;
     if (shell.inert || event.pointerType !== 'mouse' || reducedMotion.matches || hideTexture || !grid) return;
-    if (event.target instanceof Element && event.target.closest('.portfolio')) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
     const now = performance.now();

@@ -26,3 +26,11 @@ export function External({href, children, icon}) {
     {!icon && <PortfolioIcon name="outbound" size={16}/>}
   </a>;
 }
+
+export function Cover({work, lazy = false}) {
+  const base = asset('works/' + work.id);
+  return <img className="work-photo" src={asset(work.cover)} width={work.width} height={work.height}
+    srcSet={base + '-480.webp 480w, ' + base + '-800.webp 800w, ' + asset(work.cover) + ' ' + work.width + 'w'}
+    sizes="(max-width: 759px) calc(100vw - 108px), (max-width: 1055px) min(720px, 90vw), 460px"
+    loading={lazy ? 'lazy' : 'eager'} alt={work.coverAlt}/>;
+}

@@ -1,0 +1,503 @@
+{
+  "subtitle": "On-Palm Finger Tracking Using a Wrist-Worn Camera",
+  "subtitleZh": "用腕上摄像头追踪掌心的指尖",
+  "intro": "What if your palm could work like a pen tablet? I wanted each spot on my hand to correspond to a fixed point on a screen, so I could tap, drag or write without looking down.",
+  "introZh": "手掌能不能像数位板一样用？我想让手上的每个位置都对应屏幕上的一个固定点。这样，不用低头看手，也能点击、拖动和写字。",
+  "facts": [
+    {
+      "label": "Timeframe",
+      "labelZh": "项目时间",
+      "value": "Mar – Sep 2025",
+      "valueZh": "2025 年 3 月至 9 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的工作",
+      "value": "Development, experiments and design",
+      "valueZh": "开发、实验与设计"
+    },
+    {
+      "label": "Authorship",
+      "labelZh": "论文署名",
+      "value": "First author",
+      "valueZh": "第一作者"
+    },
+    {
+      "label": "Manuscript",
+      "labelZh": "稿件状态",
+      "value": "Submitted to IMWUT 2026",
+      "valueZh": "已投稿至 IMWUT 2026"
+    },
+    {
+      "label": "Advisor",
+      "labelZh": "指导教师",
+      "value": "Prof. Jianjiang Feng",
+      "valueZh": "冯建江教授"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Background",
+      "titleZh": "研究背景",
+      "blocks": [
+        {
+          "text": "A mouse needs a surface. A graphics tablet takes up space and adds equipment to carry. Gaze input works hands-free but gives you no physical sense of a click. With mid-air hand tracking, holding your arm up gets tiring and small targets are hard to hit.",
+          "textZh": "鼠标需要一个平面，数位板占地方，出门还得多带一件设备。视线输入虽然能解放双手，但点下去时没有触感。用空中手势选目标，抬手久了容易累，小目标也很难点准。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-mouse.webp",
+              "width": 1024,
+              "height": 1024,
+              "alt": "A hand operating a mouse.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/palmtrack-tablet.webp",
+              "width": 1024,
+              "height": 1024,
+              "alt": "Drawing on a tablet with a stylus.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/palmtrack-headset.webp",
+              "width": 1024,
+              "height": 1024,
+              "alt": "A front view of a virtual reality headset.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/palmtrack-palms.webp",
+              "width": 1024,
+              "height": 1024,
+              "alt": "Two upturned palms.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Your palm travels with you, and both hands feel the moment a fingertip makes contact. Could we use that feedback to point accurately even when our eyes are elsewhere?",
+          "textZh": "手掌随时可用，指尖碰到掌心的一刻，两只手都能感觉到。靠这份触觉反馈，视线移开时还能点准吗？"
+        }
+      ]
+    },
+    {
+      "title": "How PalmTrack works",
+      "titleZh": "PalmTrack 的工作方式",
+      "blocks": [
+        {
+          "text": "A camera on the wrist of the non-dominant hand tracks the index finger of the dominant hand. Flip the camera up and it can see when the fingertip lands, where it moves and when it lifts. The input area extends from the heel of the palm to the fingers, with enough precision to trace handwriting.",
+          "textZh": "在非惯用手的手腕上，装一枚可以翻起的摄像头，用来追踪惯用手的食指。指尖何时落下、划向哪里、何时抬起，摄像头都能看到。从掌根到手指都可以输入，精度也足以记录手写笔迹。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-storyboard.webp",
+              "width": 1920,
+              "height": 800,
+              "alt": "Everyday uses for a wrist camera illustrated with five on-palm actions.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wristband prototype",
+          "headingZh": "腕带原型",
+          "text": "I mounted an infrared camera and infrared LEDs on the underside of the wristband. The hinged camera folds away when the hand is free and flips up to face the palm for input.",
+          "textZh": "我把红外摄像头和红外补光灯装在手腕内侧。平时可以把摄像头收起，需要输入时再翻起来对准手掌。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-prototype.webp",
+              "width": 1720,
+              "height": 1029,
+              "alt": "The wristband prototype with its camera, infrared LEDs and hinged support.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Three ways to touch",
+          "headingZh": "三种触摸姿态",
+          "text": "We studied three orientations for the touching finger. It could turn left (Left Yaw, LY), point straight down (Vertical Touch, VT) or turn right (Right Yaw, RY). In all three, participants could freely adjust the angle between the finger and the palm as they reached across the hand.",
+          "textZh": "我们研究了食指的三种朝向，分别是向左偏转（LY）、垂直接触（VT）和向右偏转（RY）。无论朝向哪边，参与者都可以自由调整指尖与掌面的俯仰角，触及掌心和手指的不同区域。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-techniques.webp",
+              "width": 1920,
+              "height": 365,
+              "alt": "Hand positions for on-palm taps, drags and strokes.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Applications",
+      "titleZh": "应用场景",
+      "blocks": [
+        {
+          "text": "I tried mapping a keypad onto the fingers, writing characters on the palm and navigating a virtual interface. The same surface could also work for drawing, VR controls and accessible input when looking down at a device is difficult.",
+          "textZh": "我试着在手指上排布按键，在掌心写字，也用手掌控制虚拟界面。它还可以用来画图、操控 VR 应用，或为不方便低头看设备的人提供一种输入方式。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-typing.webp",
+              "width": 1920,
+              "height": 1080,
+              "alt": "Digits mapped to positions along the fingers of an open hand.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/palmtrack-handwriting.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "Tracing a character with a fingertip on the opposite palm.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/palmtrack-interface.webp",
+              "width": 1720,
+              "height": 968,
+              "alt": "Using the palm as a touchpad to control a virtual interface.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building the dataset",
+      "titleZh": "数据集采集与标注",
+      "blocks": [
+        {
+          "text": "To make PalmTrack work without calibrating it for each new user, I collected 52,258 labeled images from 17 participants with different hand shapes. We recorded three hand postures under varied lighting. I also recorded fingers hovering just above the skin, so the model could learn to reject a near touch.",
+          "textZh": "为了让不同的人都能戴上就用，免去逐人校准，我邀请了 17 名手形各异的参与者，在多种光照下采集三种手部姿态，共得到 52,258 张标注图像。我还专门录下了指尖悬停在皮肤上方的样本，让模型学会排除看似接触的误触。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-camera.webp",
+              "width": 966,
+              "height": 1288,
+              "alt": "The overhead camera above a participant during data capture.",
+              "previews": [
+                420
+              ]
+            },
+            {
+              "src": "works/palmtrack-calibration.webp",
+              "width": 1512,
+              "height": 1006,
+              "alt": "The padded hand support and four calibration markers.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/palmtrack-capture.webp",
+              "width": 1720,
+              "height": 1144,
+              "alt": "A hand beneath an overhead camera with tracked fingertip and palm positions.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "From pixels to millimeters",
+          "headingZh": "把像素位置换算成毫米",
+          "text": "I synchronized the wrist camera with a second camera directly above the hand. AprilTag markers established the mapping between the camera image and the physical plane. I combined this homography with MediaPipe hand landmarks to give each example a reference position in millimeters.",
+          "textZh": "我在手的正上方架设另一台相机，与腕上摄像头同步拍摄。通过 AprilTag 标记确定图像和真实平面之间的单应变换，再结合 MediaPipe 检测到的手部关键点，就能给每个样本标出以毫米为单位的真实位置。"
+        }
+      ]
+    },
+    {
+      "title": "From touch to command",
+      "titleZh": "从触摸到指令",
+      "blocks": [
+        {
+          "text": "When the index finger approaches the opposite palm, a multi-task Transformer encoder–decoder processes the wrist camera feed in real time. It estimates the fingertip’s absolute coordinates and whether it is touching the skin. An application can then use the contact state to begin or end a stroke and the coordinates to draw its path.",
+          "textZh": "当食指靠近另一只手的掌心时，多任务 Transformer 编码器和解码器实时处理腕上摄像头的画面，同时估计指尖的绝对坐标，判断它是否接触皮肤。以写字为例，应用根据接触状态判断落笔和收笔，再按坐标画出轨迹。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-inference.webp",
+              "width": 1825,
+              "height": 2000,
+              "alt": "A wrist camera feeds infrared images to a model that locates the contacting fingertip.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/palmtrack-training.webp",
+              "width": 1106,
+              "height": 2000,
+              "alt": "The training process for the fingertip tracking model.",
+              "previews": [
+                420
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Offline evaluation",
+      "titleZh": "离线评估",
+      "blocks": [
+        {
+          "text": "I broke down the results by contact region (palm or fingers) and by finger orientation (LY, VT or RY). This let me check whether a particular way of reaching across the hand made the model less accurate.",
+          "textZh": "我从两个角度拆分结果，一是触摸位置在掌心还是手指上，二是食指处于左偏、垂直还是右偏的姿态。这样可以看出，某个区域或某种触摸方式是否特别容易出错。"
+        },
+        {
+          "heading": "Where did the fingertip land?",
+          "headingZh": "指尖落在哪里？",
+          "text": "I measured horizontal and vertical errors against the reference point, along with the Euclidean distance between the two points. I reported the mean absolute error and standard deviation for each measure. The mean positioning error was 5.9 mm.",
+          "textZh": "我分别计算预测点与真实点在水平和垂直方向上的误差，以及两点间的欧氏距离，并统计各项的平均绝对误差和标准差。整体定位平均误差为 5.9 毫米。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-positions.webp",
+              "width": 1920,
+              "height": 576,
+              "alt": "Position errors on the palm, on the fingers and across all locations.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Was there contact?",
+          "headingZh": "指尖真的碰到了吗？",
+          "text": "I used accuracy and F1 score to evaluate whether the fingertip was touching or hovering. Overall contact detection accuracy reached 98.7%.",
+          "textZh": "针对触摸和悬停的区分，我用准确率和 F1 分数评估模型。接触检测的总体准确率达到 98.7%。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-contacts.webp",
+              "width": 1920,
+              "height": 301,
+              "alt": "Contact detection accuracy and F1 scores for palm, finger and non-contact samples.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Indoor studies",
+      "titleZh": "室内用户研究",
+      "blocks": [
+        {
+          "text": "For three indoor studies, I chose a smartphone touchscreen as the baseline. Like the palm, a phone gives you absolute coordinates, and the two input surfaces are close in size. We compared how people acquired targets, entered numbers and wrote characters without looking down at their hands.",
+          "textZh": "我在三项室内实验中都选用手机触摸屏作为对照。手机和手掌一样可以提供绝对坐标，两者的可用面积也相近。我们比较参与者不低头看手时，在两种表面上选取目标、输入数字和书写字符的表现。"
+        },
+        {
+          "heading": "A.1  Pointing and dragging",
+          "headingZh": "A.1  选取与拖动",
+          "text": "I aligned the two coordinate systems so the targets would have the same physical size. Participants had to hit a yellow target 20–40 mm across, then drag it into a fixed green area 60 mm across. I timed the hit and the drag separately.",
+          "textZh": "我先对齐两种设备的坐标系，确保目标的实际尺寸一致。参与者先点中一个直径为 20 至 40 毫米的黄色目标，再把它拖进一个直径为 60 毫米、位置固定的绿色区域。我分别记录点中目标和完成拖动的时间。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-pointing.webp",
+              "width": 1920,
+              "height": 876,
+              "alt": "A green starting circle and a yellow target in the pointing study.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "After practice, each participant completed five blocks of 11 trials per method, with short breaks between blocks. We used identical target sequences and excluded the first trial of each block. About 600 trials per method remained. The relationship between movement time and difficulty followed Fitts’ law.",
+          "textZh": "练习之后，每名参与者用两种输入方式各完成 5 组实验，每组 11 次，组间短暂休息。两种方式的目标序列相同，每组第一轮不计入结果。最终每种方式约有 600 次有效记录。线性回归显示，动作时间与任务难度的关系符合菲茨定律。"
+        },
+        {
+          "text": "PalmTrack took 1,572 ms on average, with 798 ms to hit and 774 ms to drag. On the phone, the corresponding times were 1,362, 643 and 719 ms. Most of the gap came from the initial hit. The 55 ms difference in drag time was not statistically significant (F₁,₁₁ = 1.30, p = 0.279).",
+          "textZh": "PalmTrack 平均用时 1,572 毫秒，其中选取目标耗时 798 毫秒，拖动耗时 774 毫秒。手机对应的用时分别是 1,362、643 和 719 毫秒。时间差主要出现在选取目标时，拖动阶段相差 55 毫秒，未达到统计显著水平（F₁,₁₁ = 1.30，p = 0.279）。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-timing.webp",
+              "width": 1920,
+              "height": 550,
+              "alt": "Movement times and task difficulty with PalmTrack and a touchscreen.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "A.2  Entering numbers",
+          "headingZh": "A.2  数字盲输",
+          "text": "Participants learned a 0–9 keypad mapped onto 12 finger joints. After recording the touch locations, they entered five random 10-digit strings without looking. A three-nearest-neighbors classifier recognized PalmTrack taps. Accuracy reached 93.71% on the hand and 74.86% on the phone. PalmTrack remained reliable as participants moved between different digits.",
+          "textZh": "我们把 0 到 9 的数字键盘映射到 12 个指关节位置。参与者先熟悉键位并记录触点，再盲输 5 组随机生成的十位数字。PalmTrack 用 3 近邻分类器识别按键，输入准确率为 93.71%，手机为 74.86%。在不同数字之间连续切换时，掌上输入的表现也很稳定。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-digits.webp",
+              "width": 1920,
+              "height": 605,
+              "alt": "A numeric keypad mapped to the fingers of an open hand.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "A.3  Handwriting",
+          "headingZh": "A.3  手写输入",
+          "text": "We tested the ten digits and 26 uppercase letters. Each of 12 participants chose a comfortable palm posture, wrote 20 prompted characters and repeated the same sequence on a phone. That gave us 480 samples to recognize with GPT-4o.",
+          "textZh": "测试涵盖 10 个数字和 26 个大写英文字母。12 名参与者各自选择舒服的手掌姿态，按提示书写 20 个字符，再在手机上写同一串字符。两种方式合计得到 480 个样本，由 GPT-4o 识别。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-alphabet.webp",
+              "width": 1580,
+              "height": 2000,
+              "alt": "Sample handwritten numbers and letters traced on the palm.",
+              "previews": [
+                420,
+                800
+              ]
+            },
+            {
+              "src": "works/palmtrack-confusion.webp",
+              "width": 1920,
+              "height": 1600,
+              "alt": "Character recognition confusion matrix for letters and digits.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "text": "PalmTrack averaged 92.5% accuracy. For 26 of the 36 characters, every sample was recognized correctly. The most common mix-ups were the digit 0 and the letters D and O. The phone averaged 94.58%, with no statistically significant difference between the two methods.",
+          "textZh": "PalmTrack 平均识别准确率为 92.5%。36 个字符中，有 26 个的所有样本都识别正确。常见错误集中在数字 0 和字母 D、O 之间。手机平均准确率为 94.58%，两种输入方式的差异没有达到统计显著水平。"
+        }
+      ]
+    },
+    {
+      "title": "Outdoor studies",
+      "titleZh": "户外用户研究",
+      "blocks": [
+        {
+          "text": "We took PalmTrack outside to see how the infrared camera and the model would handle daylight and very dark surroundings.",
+          "textZh": "我们把 PalmTrack 带到户外，观察红外摄像头和模型在自然光与极暗环境中的表现。"
+        },
+        {
+          "images": [
+            {
+              "src": "works/palmtrack-lighting.webp",
+              "width": 1920,
+              "height": 733,
+              "alt": "Infrared camera views in outdoor light and shade.",
+              "previews": [
+                420,
+                800
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "B.1  Daylight",
+          "headingZh": "B.1  白天",
+          "text": "We collected 14 datasets in parks, on streets and on balconies in sunny and overcast weather. Participants touched anywhere on the palm. We recorded 10,388 contact images and 3,514 non-contact images.",
+          "textZh": "我们在晴天和阴天走访公园、街道和阳台，让参与者自由触摸整个手掌。共采集 14 组数据，其中有 10,388 张接触图像和 3,514 张未接触图像。"
+        },
+        {
+          "text": "Without further training, the original model outperformed the variants in the ablation study, with a positioning error of 9.5 mm and an F1 score of 95.7%. Fine-tuning with one participant held out at a time brought the error down to 5.9 mm and raised F1 to 99.0%.",
+          "textZh": "不做额外训练时，原模型的表现已经优于消融实验中的各个变体，平均定位误差为 9.5 毫米，F1 分数为 95.7%。我们每轮留出一名参与者做测试，用其余人的数据微调模型，误差降至 5.9 毫米，F1 分数升至 99.0%。"
+        },
+        {
+          "heading": "B.2  Nighttime",
+          "headingZh": "B.2  夜间",
+          "text": "Below 5 lux, MediaPipe could no longer provide stable reference positions. We repeated the pointing and dragging task instead. The mean time at night was 1,509.03 ms (SE 25.49 ms), close to the indoor result of 1,572.2 ms.",
+          "textZh": "照度低于 5 勒克斯时，MediaPipe 无法稳定地提供真实位置。我们改为在夜间重复选取和拖动实验。夜间平均用时为 1,509.03 毫秒（标准误 25.49 毫秒），与室内的 1,572.2 毫秒接近。"
+        }
+      ]
+    },
+    {
+      "title": "What we learned",
+      "titleZh": "研究结论",
+      "blocks": [
+        {
+          "text": "A small wrist camera was enough to turn the palm into an absolute input surface without individual calibration. The difference was most apparent when people typed numbers without looking. They could use the joints of their own fingers to find the keys. Dragging and handwriting, meanwhile, came close to touchscreen performance.",
+          "textZh": "只用一枚小型腕上摄像头，手掌就可以成为无需个人校准的绝对定位输入面。两种方式的差异在数字盲输时最明显，参与者可以依靠自己的指关节找到按键。拖动和手写两项任务的表现则与手机触屏接近。"
+        },
+        {
+          "heading": "From research to a product",
+          "headingZh": "从研究到产品",
+          "text": "PalmTrack and WristP² became the two core technologies of the startup I co-founded. At the time of this project, we had raised an angel round and were working on turning the prototypes into a product. We planned to release the research code on GitHub after the publication process. I describe the team and our plans in the WristP² project.",
+          "textZh": "PalmTrack 和 WristP² 后来成为我参与创办的公司的两项核心技术。写下这份项目记录时，团队已完成天使轮融资，正在把研究原型做成产品。我们当时计划在论文发表流程结束后，在 GitHub 上开源研究代码。WristP² 项目里也记录了团队与产品的规划。"
+        },
+        {
+          "heading": "Acknowledgments",
+          "headingZh": "致谢",
+          "text": "I thank Prof. Jianjiang Feng for his guidance, everyone who took part in the studies, and the UIST 2025 and CHI 2026 reviewers for their feedback.",
+          "textZh": "感谢冯建江教授的指导，感谢所有参与实验的志愿者，也感谢 UIST 2025 和 CHI 2026 的审稿人提出的建议。"
+        }
+      ]
+    }
+  ],
+  "demo": "works/palmtrack.mp4"
+}

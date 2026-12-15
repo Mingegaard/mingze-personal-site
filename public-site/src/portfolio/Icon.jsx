@@ -15,6 +15,7 @@ const paths = {
   compact: 'M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z',
   copy: 'M9 9h11v12H9zM6 16H4V3h11v3',
   check: 'm4 12 5 5L20 6',
+  play: 'M7 4l13 8-13 8Z',
   pdf: 'M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 12h6M9 16h4'
 };
 

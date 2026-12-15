@@ -7,7 +7,7 @@
 | 页面 | 交互 |
 | --- | --- |
 | [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Medium。项目和聊天记录保存在当前浏览器。 |
-| [Works](https://gaomingze.com/#works) | 按方向筛选 8 个项目。桌面可在目录和画廊间切换，项目详情包含中英文介绍、原型图和演示链接。 |
+| [Works](https://gaomingze.com/#works) | 按方向筛选 8 个项目。桌面可在目录和画廊间切换，[站内案例](https://gaomingze.com/#works/palmtrack)提供中英文章节、可放大的原型图和视频演示。 |
 | [Publications](https://gaomingze.com/#publications) | 查看论文、作者和发表出处，打开 PDF 或复制引用。[Google Scholar](https://scholar.google.com/citations?user=p05ZFekAAAAJ) 收录情况以个人主页为准。 |
 | [Snaps](https://gaomingze.com/#snaps) | 浏览登山、骑行和旅行照片。打开大图后可滑动或按方向键切换，Esc 关闭。 |
 | [Token activity](https://gaomingze.com/#profile) | 按天、按周或累计查看我公开的 Codex 用量。图表读取仓库里的聚合快照，更新日期取决于最近一次发布。 |
@@ -45,7 +45,7 @@ npm run preview:local
 | [public-site/public/portrait](public-site/public/portrait) | 人物模型、ASCII 头像渲染与静态备用卡面 |
 | [PageCurtain.jsx](public-site/src/PageCurtain.jsx) | 跟随主题配色的字符扩散转场 |
 | [personal-ocean/src](personal-ocean/src) | 聊天记录、项目、推理强度、用量图表和留言板 |
-| [public-site/src/portfolio](public-site/src/portfolio) | 作品、论文和相册页面。作品及照片在 [works](public-site/public/works) 和 [snaps](public-site/public/snaps) 目录，论文条目取自 2026 年 12 月 15 日的 Scholar 主页，手动维护。 |
+| [public-site/src/portfolio](public-site/src/portfolio) | 作品、论文和相册页面。作品详情在 [cases](public-site/src/portfolio/cases) 中维护。作品及照片在 [works](public-site/public/works) 和 [snaps](public-site/public/snaps) 目录，论文条目取自 2026 年 12 月 15 日的 Scholar 主页，手动维护。 |
 | [profile-usage.json](public-site/public/profile-usage.json) | 供 Token activity 展示的公开聚合数据 |
 | [mingze.txt](personal-ocean/prompts/mingze.txt) | 个人 AI 回答问题时使用的资料与行为设定 |
 | [supabase](supabase) | 匿名留言、回复和线上 AI 对话的服务端实现 |

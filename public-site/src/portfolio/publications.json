@@ -1,7 +1,14 @@
 [
   {
     "title": "Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision",
-    "authors": ["Chentao Li", "Zirui Gao", "Mingze Gao", "Yinglian Ren", "Jianjiang Feng", "Jie Zhou"],
+    "authors": [
+      "Chentao Li",
+      "Zirui Gao",
+      "Mingze Gao",
+      "Yinglian Ren",
+      "Jianjiang Feng",
+      "Jie Zhou"
+    ],
     "year": 2026,
     "venue": "ACL Findings",
     "publication": "Findings of the Association for Computational Linguistics: ACL 2026",
@@ -10,11 +17,20 @@
     "pdfUrl": "https://aclanthology.org/2026.findings-acl.838.pdf",
     "projectUrl": "https://guyyyug.github.io/EgoPoint-Bench/",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:u-x6o8ySG0sC",
-    "citations": 7
+    "citations": 7,
+    "work": "egopoint-bench"
   },
   {
     "title": "WristPP: A Wrist-Worn System for Hand Pose and Pressure Estimation",
-    "authors": ["Ziheng Xi", "Zihang Ao", "Yitao Wang", "Mingze Gao", "Wanmei Zhang", "Jianjiang Feng", "Jie Zhou"],
+    "authors": [
+      "Ziheng Xi",
+      "Zihang Ao",
+      "Yitao Wang",
+      "Mingze Gao",
+      "Wanmei Zhang",
+      "Jianjiang Feng",
+      "Jie Zhou"
+    ],
     "year": 2026,
     "venue": "CHI",
     "publication": "Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems",
@@ -23,11 +39,23 @@
     "pdfUrl": "https://arxiv.org/pdf/2603.00606",
     "projectUrl": "https://zhenqis123.github.io/WristPP/",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:u5HHmVD_uO8C",
-    "citations": 4
+    "citations": 4,
+    "work": "wristp2"
   },
   {
     "title": "Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds",
-    "authors": ["Jun Fang", "Ka I. Chan", "Xiyuxing Zhang", "Yuntao Wang", "Mingze Gao", "Leyi Peng", "Jiajin Li", "Zihang Zhan", "Zhixin Zhao", "Yuanchun Shi"],
+    "authors": [
+      "Jun Fang",
+      "Ka I. Chan",
+      "Xiyuxing Zhang",
+      "Yuntao Wang",
+      "Mingze Gao",
+      "Leyi Peng",
+      "Jiajin Li",
+      "Zihang Zhan",
+      "Zhixin Zhao",
+      "Yuanchun Shi"
+    ],
     "year": 2026,
     "venue": "IMWUT",
     "publication": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
@@ -35,11 +63,19 @@
     "doi": "10.1145/3831629",
     "pdfUrl": "https://arxiv.org/pdf/2602.09522",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:9yKSN-GCB0IC",
-    "citations": 1
+    "citations": 1,
+    "work": "eatinter"
   },
   {
     "title": "PalmSpace: Towards a Versatile On-Palm Interaction Space through Unified Touch Modeling",
-    "authors": ["Chentao Li", "Mingze Gao", "Runze Sun", "Zhaoguo Wang", "Jianjiang Feng", "Jie Zhou"],
+    "authors": [
+      "Chentao Li",
+      "Mingze Gao",
+      "Runze Sun",
+      "Zhaoguo Wang",
+      "Jianjiang Feng",
+      "Jie Zhou"
+    ],
     "year": 2026,
     "venue": "arXiv",
     "publication": "arXiv:2610.10370 [cs.HC]",
@@ -51,7 +87,15 @@
   },
   {
     "title": "Towards Wearable Opportunistic Crowdsensing for Open-Vocabulary Activity Data Collection Through User-Scheduled Trigger-Action Routines",
-    "authors": ["Zeyu Wang", "Yingke Ding", "Mingze Gao", "Zhuolun Lawrence Ren", "Alex Mariakakis", "Yuanchun Shi", "Yuntao Wang"],
+    "authors": [
+      "Zeyu Wang",
+      "Yingke Ding",
+      "Mingze Gao",
+      "Zhuolun Lawrence Ren",
+      "Alex Mariakakis",
+      "Yuanchun Shi",
+      "Yuntao Wang"
+    ],
     "year": 2026,
     "venue": "IMWUT",
     "publication": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
@@ -59,6 +103,7 @@
     "doi": "10.1145/3831976",
     "pdfUrl": "https://arxiv.org/pdf/2608.03152",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:d1gkVwhDpl0C",
-    "citations": 0
+    "citations": 0,
+    "work": "pebbl"
   }
 ]
