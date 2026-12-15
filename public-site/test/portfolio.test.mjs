@@ -96,6 +96,21 @@ test('each paper has a single Scholar record, author credit and a paper link', (
   }
 });
 
+test('co-first credits match the listed authors without altering citation names', () => {
+  const expected = new Map([
+    ['10.1145/3772318.3790626', 2],
+    ['10.1145/3831629', 3],
+    ['10.48550/arXiv.2610.10370', 2],
+    ['10.1145/3831976', 2]
+  ]);
+  for (const paper of papers) {
+    assert.deepEqual(paper.coFirstAuthors ?? [], paper.authors.slice(0, expected.get(paper.doi) ?? 0));
+    assert.doesNotMatch(paper.authors.join(', '), /\*/);
+  }
+  assert.deepEqual(papers.filter(p => p.coFirstAuthors?.includes('Mingze Gao')).map(p => p.doi),
+    ['10.48550/arXiv.2610.10370']);
+});
+
 test('photo contact sheet has matching, unique full-size images and previews', async () => {
   assert.equal(new Set(photos.map(photo => photo.src)).size, photos.length);
   for (const {src, thumb, width, height, alt, altZh} of photos) {

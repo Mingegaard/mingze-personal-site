@@ -326,8 +326,12 @@
 .paper h2 { max-width: 59ch; }
 .paper:target, .paper[data-selected] { border-top-color: var(--accent); }
 .paper[data-selected] h2 { color: var(--accent); }
+.paper-author-note { margin: -14px 0 18px; }
+.paper-star { color: var(--accent); font-weight: 600; }
+.paper-authors sup { margin-inline-start: 1px; vertical-align: .2em; font-size: .9em; line-height: 0; }
 .paper-authors { max-width: 85ch; color: var(--quiet); line-height: 1.55; margin: 12px 0 6px; }
-.paper-authors strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.paper-authors :is(strong, span:has(sup)) { white-space: nowrap; }
+.paper-authors strong { color: var(--ink); font-weight: 600; }
 .paper .folio-link { font-size: 14px; }
 .paper button.folio-link { color: var(--quiet); }
 .paper textarea {

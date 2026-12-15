@@ -22,6 +22,7 @@
   },
   {
     "title": "WristPP: A Wrist-Worn System for Hand Pose and Pressure Estimation",
+    "coFirstAuthors": ["Ziheng Xi", "Zihang Ao"],
     "authors": [
       "Ziheng Xi",
       "Zihang Ao",
@@ -44,6 +45,7 @@
   },
   {
     "title": "Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds",
+    "coFirstAuthors": ["Jun Fang", "Ka I. Chan", "Xiyuxing Zhang"],
     "authors": [
       "Jun Fang",
       "Ka I. Chan",
@@ -68,6 +70,7 @@
   },
   {
     "title": "PalmSpace: Towards a Versatile On-Palm Interaction Space through Unified Touch Modeling",
+    "coFirstAuthors": ["Chentao Li", "Mingze Gao"],
     "authors": [
       "Chentao Li",
       "Mingze Gao",
@@ -87,6 +90,7 @@
   },
   {
     "title": "Towards Wearable Opportunistic Crowdsensing for Open-Vocabulary Activity Data Collection Through User-Scheduled Trigger-Action Routines",
+    "coFirstAuthors": ["Zeyu Wang", "Yingke Ding"],
     "authors": [
       "Zeyu Wang",
       "Yingke Ding",

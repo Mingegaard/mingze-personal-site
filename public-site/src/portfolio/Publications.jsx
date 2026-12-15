@@ -5,6 +5,11 @@ import papers from './publications.json';
 
 const scholar = 'https://scholar.google.com/citations?user=p05ZFekAAAAJ';
 const snapshot = '2026-12-15';
+const coFirstLabel = {
+  en: 'Co-first authors', zh: '共同第一作者', ja: '共同筆頭著者', fr: 'Co-premiers auteurs',
+  de: 'Geteilte Erstautorenschaft', es: 'Coautores principales', pt: 'Coautores principais',
+  ru: 'Совместное первое авторство'
+};
 const citedBy = {
   en: 'Cited by', zh: '被引', ja: '被引用数', fr: 'Citations',
   de: 'Zitate', es: 'Citas', pt: 'Citações', ru: 'Цитирования'
@@ -66,6 +71,7 @@ export function Publications({labels, locale, pane}) {
     <Heading title={labels.publications} count={papers.length}>
       <External href={scholar}>Google Scholar</External>
     </Heading>
+    <p className="folio-meta paper-author-note"><span className="paper-star">*</span> {coFirstLabel[locale]}</p>
     <div className="paper-list">
       {papers.map(paper => <article className="paper" key={paper.doi}
         data-selected={selected && paper.work === selected ? '' : undefined}>
@@ -75,9 +81,14 @@ export function Publications({labels, locale, pane}) {
         </div>
         <div>
           <h2 lang="en"><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}</a></h2>
-          <p className="paper-authors">{paper.authors.map((name, i) => <React.Fragment key={name}>
-            {i !== 0 && ', '}{name === 'Mingze Gao' ? <strong>{name}</strong> : name}
-          </React.Fragment>)}</p>
+          <p className="paper-authors">{paper.authors.map((name, i) => {
+            const Author = name === 'Mingze Gao' ? 'strong' : 'span';
+            return <React.Fragment key={name}>
+              {i !== 0 && ', '}
+              <Author>{name}{paper.coFirstAuthors?.includes(name) &&
+                <sup className="paper-star" title={coFirstLabel[locale]}>*</sup>}</Author>
+            </React.Fragment>;
+          })}</p>
           <div className="folio-actions">
             <External href={paper.pdfUrl} icon="pdf">PDF</External>
             {paper.work && <a className="folio-link" href={'#works/' + paper.work}>
