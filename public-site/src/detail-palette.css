@@ -24,10 +24,6 @@
 }
 .guestbook-empty > svg { color: var(--guestbook-muted); }
 .guestbook-loading-dot { background: var(--guestbook-muted); }
-.site-shell .personal-guestbook .guestbook-avatar-bg {
-  fill: color-mix(in srgb, var(--guestbook-ink) 12%, var(--ocean-paper));
-}
-.site-shell .personal-guestbook .guestbook-avatar-tiles { fill: var(--guestbook-muted); }
 .site-shell .personal-guestbook :is(.guestbook-error, .guestbook-inline-error) {
   color: var(--guestbook-ink);
   border-inline-start: 2px solid currentColor;
