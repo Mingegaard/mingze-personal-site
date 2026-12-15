@@ -1,0 +1,209 @@
+[
+  {
+    "src": "snaps/01.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Climber in yellow on a snowy ridge above the clouds",
+    "altZh": "穿黄色登山服的登山者站在云层之上的雪岭",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/68e0f0999767e85c284d9ef9_xueshan3.jpg",
+    "thumb": "snaps/01-small.webp"
+  },
+  {
+    "src": "snaps/02.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "A team of climbers on a sunlit snowfield",
+    "altZh": "登山队站在阳光下的雪原上",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/68e0f09967c0bb840440b7fe_xueshsn1.jpg",
+    "thumb": "snaps/02-small.webp"
+  },
+  {
+    "src": "snaps/03.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Clouds over a chain of snow-covered peaks",
+    "altZh": "绵延雪峰上空的云层",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/68e0f0998a5720d873dc426c_xuesahn5.jpg",
+    "thumb": "snaps/03-small.webp"
+  },
+  {
+    "src": "snaps/04.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Climber holding a 6,178 m summit sign beside prayer flags",
+    "altZh": "登山者在经幡旁举起海拔 6,178 米的登顶牌",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/68e0f09989a5744b2cbd6628_xueshan2.jpg",
+    "thumb": "snaps/04-small.webp"
+  },
+  {
+    "src": "snaps/05.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "A skydiver adjusting his goggles in freefall",
+    "altZh": "跳伞者在空中调整护目镜",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681e3c42a4dc858d5c25f998_2.jpeg",
+    "thumb": "snaps/05-small.webp"
+  },
+  {
+    "src": "snaps/06.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Tandem skydivers in midair against a clear sky",
+    "altZh": "晴空中的双人跳伞",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681e3c429faa971d3776f51d_1.jpeg",
+    "thumb": "snaps/06-small.webp"
+  },
+  {
+    "src": "snaps/07.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Skydiver and instructor together on the landing field",
+    "altZh": "跳伞降落后与教练合影",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec30658d5837322348f_5_.jpg",
+    "thumb": "snaps/07-small.webp"
+  },
+  {
+    "src": "snaps/08.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "A person in red lying on blue ice with arms outstretched",
+    "altZh": "穿红衣的人张开双臂躺在蓝冰上",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec3d2a4d25493c18e6c_6_.jpg",
+    "thumb": "snaps/08-small.webp"
+  },
+  {
+    "src": "snaps/09.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Climber in a red jacket beneath a frozen waterfall",
+    "altZh": "穿红色外套的登山者站在冰瀑下",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681e3c4260b789785f34811c_7.jpeg",
+    "thumb": "snaps/09-small.webp"
+  },
+  {
+    "src": "snaps/10.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Sunlight on the crest of a snowy mountain",
+    "altZh": "阳光照在雪山的山脊上",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/68e0f0999d84e2e8f4e563bd_xueshan4.jpg",
+    "thumb": "snaps/10-small.webp"
+  },
+  {
+    "src": "snaps/11.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "A person with arms outstretched in a field of yellow flowers",
+    "altZh": "在开满黄花的田野中张开双臂的人",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec37665b19a347ccb4c_27%E5%B0%8F.jpg",
+    "thumb": "snaps/11-small.webp"
+  },
+  {
+    "src": "snaps/12.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Cyclist near a lit Ferris wheel at night",
+    "altZh": "夜色中骑行者身后的摩天轮亮着灯",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec4881546296bb82b4e_12_.jpg",
+    "thumb": "snaps/12-small.webp"
+  },
+  {
+    "src": "snaps/13.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Touring cyclist facing the Potala Palace",
+    "altZh": "骑行者与自行车停在布达拉宫前",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec4ed190564766238ae_14_.jpg",
+    "thumb": "snaps/13-small.webp"
+  },
+  {
+    "src": "snaps/14.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Cyclist in yellow at the 4,444 km roadside marker",
+    "altZh": "身穿黄色骑行服的骑行者在 4,444 公里路牌旁留影",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec866b7653e7d33a80e_21%E5%B0%8F.jpg",
+    "thumb": "snaps/14-small.webp"
+  },
+  {
+    "src": "snaps/15.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Passengers beside a train window overlooking open grassland",
+    "altZh": "火车上的乘客与窗外的辽阔草原",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec3af8da2025929cbab_13_.jpg",
+    "thumb": "snaps/15-small.webp"
+  },
+  {
+    "src": "snaps/16.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Cyclist holding a certificate after a 2,160 km ride to Tibet",
+    "altZh": "骑行者完成 2,160 公里的西藏骑行后手持证书留影",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eafa30658d58373232558_15_.jpg",
+    "thumb": "snaps/16-small.webp"
+  },
+  {
+    "src": "snaps/17.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Cyclist taking a selfie above a rocky gorge",
+    "altZh": "骑行者在峡谷上方自拍",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec8af8da2025929cda3_16_.jpg",
+    "thumb": "snaps/17-small.webp"
+  },
+  {
+    "src": "snaps/18.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Switchbacks descending into a rocky mountain valley",
+    "altZh": "蜿蜒盘旋而下的山谷公路",
+    "original": "https://cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec8af8da2025929cda8_18%E5%B0%8F.jpg",
+    "thumb": "snaps/18-small.webp"
+  },
+  {
+    "src": "snaps/19.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Hiker on a forest trail in the mist",
+    "altZh": "徒步者站在雾中的山林小径上",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681e3c43ef33fc1cb12dd7d5_28.jpeg",
+    "thumb": "snaps/19-small.webp"
+  },
+  {
+    "src": "snaps/20.webp",
+    "width": 720,
+    "height": 1280,
+    "alt": "Cyclists beside a stone marker in the fog",
+    "altZh": "骑行者在雾中的石碑旁合影",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec4881546296bb82b58_23_.jpg",
+    "thumb": "snaps/20-small.webp"
+  },
+  {
+    "src": "snaps/21.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "A mountain meadow below a line of snowy peaks",
+    "altZh": "连绵雪峰下的高山草甸",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec3e35cbb1c374d69da_30_.jpg",
+    "thumb": "snaps/21-small.webp"
+  },
+  {
+    "src": "snaps/22.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "Two turquoise lakes in a high mountain valley",
+    "altZh": "高山峡谷间的两片碧绿湖泊",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec48d7737f92d0f94a3_29_.jpg",
+    "thumb": "snaps/22-small.webp"
+  },
+  {
+    "src": "snaps/23.webp",
+    "width": 1280,
+    "height": 720,
+    "alt": "A mountain lake ringed by craggy peaks",
+    "altZh": "群山环绕的高山湖泊",
+    "original": "https://mingegaard.github.io/web/cdn.prod.website-files.com/6805a5ac2316d13791f78cb3/681eaec43792d0c4c8243523_32_.jpg",
+    "thumb": "snaps/23-small.webp"
+  }
+]

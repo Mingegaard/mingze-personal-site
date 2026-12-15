@@ -1,0 +1,444 @@
+[
+  {
+    "id": "palmtrack",
+    "title": "PalmTrack",
+    "category": "SoftEng",
+    "tags": [
+      "SoftEng",
+      "Hardware"
+    ],
+    "year": 2025,
+    "timeframe": "Mar – Sep 2025",
+    "role": "Developer, Experimenter, Designer",
+    "summary": "A wrist camera turns your palm into a touchpad for tapping, dragging and writing.",
+    "summaryZh": "一枚腕上摄像头，让手掌成为可以点击、拖动和书写的触控板。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/palmtrack.html",
+    "cover": "works/palmtrack.webp",
+    "width": 1280,
+    "height": 720,
+    "coverAlt": "A fingertip touches a palm above the PalmTrack wrist camera.",
+    "video": "https://youtube.com/watch?v=f1m1_i0iomc",
+    "details": [
+      {
+        "title": "Tracking a fingertip",
+        "titleZh": "追踪指尖",
+        "text": "An infrared camera on one wrist watches the opposite index finger move across the palm. A single model estimates where the finger is and whether it is touching the skin, without a calibration step.",
+        "textZh": "手腕上的红外摄像头跟踪另一只手的食指。一个模型同时判断指尖的位置和它是否接触了皮肤，使用前无需校准。"
+      },
+      {
+        "title": "Typing without looking",
+        "titleZh": "不用低头的输入方式",
+        "text": "We collected 52,258 labeled images from 17 participants. PalmTrack detected contact with 98.7% accuracy and located the fingertip with a mean error of 5.9 mm. We tested dragging, digit entry and handwriting against a phone touchscreen.",
+        "textZh": "我们采集了 17 名参与者的 52,258 张标注图像。指尖接触检测准确率达到 98.7%，平均定位误差为 5.9 毫米。我们还用拖动、数字输入和手写任务，与手机触屏进行了对比。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/palmtrack-prototype.webp",
+        "width": 1720,
+        "height": 1029,
+        "alt": "The wristband prototype with its camera, infrared LEDs and hinged support."
+      },
+      {
+        "src": "works/palmtrack-capture.webp",
+        "width": 1720,
+        "height": 1144,
+        "alt": "A hand beneath an overhead camera with tracked fingertip and palm positions."
+      },
+      {
+        "src": "works/palmtrack-handwriting.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "Tracing a character with a fingertip on the opposite palm."
+      },
+      {
+        "src": "works/palmtrack-interface.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "Using the palm as a touchpad to control a virtual interface."
+      }
+    ]
+  },
+  {
+    "id": "wristp2",
+    "title": "WristP²",
+    "category": "Hardware",
+    "tags": [
+      "Hardware",
+      "SoftEng"
+    ],
+    "year": 2025,
+    "timeframe": "Jul – Sep 2025",
+    "role": "Experimenter, Designer",
+    "summary": "A single wrist camera tracks 3D hand movements and estimates how hard each finger presses.",
+    "summaryZh": "通过一枚腕上摄像头，实时还原手部三维姿态，估计各个手指的按压力度。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/wristp2.html",
+    "cover": "works/wristp2.webp",
+    "width": 1376,
+    "height": 768,
+    "coverAlt": "A hand reaches toward a polygonal model of another hand.",
+    "video": "https://youtube.com/watch?v=YpAovtPCKt0",
+    "details": [
+      {
+        "title": "Shape and pressure",
+        "titleZh": "姿态与压力",
+        "text": "A wide-angle fisheye camera captures the hand from the wrist. WristP² reconstructs the hand in 3D and estimates pressure at individual points on its surface, even as the fingers change position.",
+        "textZh": "鱼眼摄像头从手腕视角拍摄手部。WristP² 实时重建三维手形，并在手指运动时持续估计手部表面各点的压力。"
+      },
+      {
+        "title": "From gestures to touch",
+        "titleZh": "从空中手势到平面触控",
+        "text": "We tested gestures in the air and on flat surfaces. The system achieved a mean joint position error of 2.9 mm across the evaluation. Prototypes included a virtual touchpad and controls for robotic hands.",
+        "textZh": "我们测试了空中手势和平面触控两类动作，手部关节位置的平均误差为 2.9 毫米。应用原型包括虚拟触控板和机械手控制。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/wristp2-prototype.webp",
+        "width": 810,
+        "height": 483,
+        "alt": "WristP² hardware with the wide-angle camera and Raspberry Pi on a wristband."
+      },
+      {
+        "src": "works/wristp2-views.webp",
+        "width": 1720,
+        "height": 844,
+        "alt": "Fisheye camera views of hand gestures under different lighting conditions."
+      },
+      {
+        "src": "works/wristp2-pipeline.webp",
+        "width": 1720,
+        "height": 815,
+        "alt": "How the hand model estimates pose and pressure from a wrist camera image."
+      },
+      {
+        "src": "works/wristp2-gestures.webp",
+        "width": 1720,
+        "height": 909,
+        "alt": "Hand models showing touch and movement across a flat surface."
+      }
+    ]
+  },
+  {
+    "id": "pebbl",
+    "title": "Pebbl",
+    "category": "AI",
+    "tags": [
+      "AI",
+      "SoftEng",
+      "UX"
+    ],
+    "year": 2025,
+    "timeframe": "Jun – Sep 2025",
+    "role": "Developer, Experimenter, Designer",
+    "summary": "A smartwatch helps people build small habits while collecting labeled data about everyday movements.",
+    "summaryZh": "用智能手表帮人养成小习惯，同时为日常动作数据生成标注。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/pebbl.html",
+    "cover": "works/pebbl.webp",
+    "width": 1500,
+    "height": 844,
+    "coverAlt": "A cyclist wears the Pebbl watch app while holding the handlebars.",
+    "video": "https://youtu.be/dXaR2eVTjq4",
+    "details": [
+      {
+        "title": "One action prompts another",
+        "titleZh": "用一个动作提醒下一个动作",
+        "text": "People choose an everyday action and a habit they want to practice afterward. An AI assistant helps define the pair. When the watch detects the first action, it prompts the second and records the movement.",
+        "textZh": "用户选一个日常动作，再设定紧接着要做的小习惯。AI 助手帮助配置这对动作。手表识别到第一个动作时，会提醒用户完成下一个动作并记录运动数据。"
+      },
+      {
+        "title": "Labels from daily routines",
+        "titleZh": "在日常生活中标注数据",
+        "text": "The routine supplies a description for each activity, so participants can record movements in their own words. In a study with 21 people, we compared Pebbl with conventional habit trackers and manual annotation tools.",
+        "textZh": "每个习惯的描述都能成为动作标签，让参与者用自己的语言记录活动。我们邀请 21 人参与实验，将 Pebbl 与常规习惯打卡应用和手动标注工具进行对比。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/pebbl-routine.webp",
+        "width": 1720,
+        "height": 713,
+        "alt": "Creating a habit on the phone and following its prompts on a watch."
+      },
+      {
+        "src": "works/pebbl-watch.webp",
+        "width": 1720,
+        "height": 1406,
+        "alt": "The watch screens for recording and confirming a habit."
+      },
+      {
+        "src": "works/pebbl-study.webp",
+        "width": 1720,
+        "height": 647,
+        "alt": "Illustrations of the stages of the Pebbl study."
+      },
+      {
+        "src": "works/pebbl-ratings.webp",
+        "width": 1720,
+        "height": 787,
+        "alt": "Participant ratings of different methods of annotating activity data."
+      }
+    ]
+  },
+  {
+    "id": "eatinter",
+    "title": "Eatinter",
+    "category": "SoftEng",
+    "tags": [
+      "SoftEng"
+    ],
+    "year": 2025,
+    "timeframe": "Sep – Dec 2025",
+    "role": "Experimenter, Designer",
+    "summary": "Earbuds detect chewing and swallowing, then give a gentle audio cue when eating speeds up.",
+    "summaryZh": "耳机识别咀嚼和吞咽的节奏，在进食加快时播放轻柔的声音提醒。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/eatinter.html",
+    "cover": "works/eatinter.webp",
+    "width": 1376,
+    "height": 768,
+    "coverAlt": "A person adjusts an earbud while eating a sandwich.",
+    "video": null,
+    "details": [
+      {
+        "title": "Listening to a meal",
+        "titleZh": "听见进食节奏",
+        "text": "Eatinter uses bone-conduction sensors already inside everyday earbuds to detect chewing and swallowing. I designed and tested the spoken prompts, including when to play them and how to space them apart.",
+        "textZh": "Eatinter 利用普通耳机内置的骨传导传感器识别咀嚼与吞咽。我负责设计和验证语音干预方式，包括提示时机和提示间隔。"
+      },
+      {
+        "title": "A two-week study",
+        "titleZh": "两周实地研究",
+        "text": "We compared eating patterns with and without feedback across 16 participants. In the study, participants ate more slowly and chewed more times per swallow, even after the prompts stopped.",
+        "textZh": "我们对比了 16 名参与者在有提示和无提示时的进食行为。在这项研究中，参与者的进食速度放慢，每次吞咽前的咀嚼次数增加。停止提示后，这些变化仍能观察到。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/eatinter-system.webp",
+        "width": 1720,
+        "height": 1016,
+        "alt": "How earbud signals turn into a prompt during a meal."
+      },
+      {
+        "src": "works/eatinter-study.webp",
+        "width": 1720,
+        "height": 775,
+        "alt": "Timeline and conditions of the eating pace study."
+      },
+      {
+        "src": "works/eatinter-usability.webp",
+        "width": 1720,
+        "height": 1036,
+        "alt": "Distribution of participant responses to the system usability questionnaire."
+      }
+    ]
+  },
+  {
+    "id": "egopoint-bench",
+    "title": "EgoPoint-Bench",
+    "category": "AI",
+    "tags": [
+      "AI"
+    ],
+    "year": 2026,
+    "timeframe": "Oct 2025 – Jan 2026",
+    "role": "Experimenter, Designer",
+    "summary": "A benchmark tests whether AI can tell which object someone points to in a first-person view.",
+    "summaryZh": "通过第一视角画面，评测 AI 能否分辨手指指向的物体。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/egopoint-bench.html",
+    "cover": "works/egopoint-bench.webp",
+    "width": 1376,
+    "height": 768,
+    "coverAlt": "A person in a headset points at an object in front of them.",
+    "video": "https://aclanthology.org/2026.findings-acl.838.mp4",
+    "details": [
+      {
+        "title": "Understanding a pointing gesture",
+        "titleZh": "理解手指指向",
+        "text": "When someone points and says “that one,” a model needs to connect a gesture to an object in the scene. EgoPoint-Bench studies how multimodal language models handle that task from the viewpoint of the person pointing.",
+        "textZh": "当人指着某处说“那一个”时，模型需要把手势和场景中的物体对应起来。EgoPoint-Bench 从做出手势的人的视角，研究多模态大语言模型如何理解这种指代关系。"
+      },
+      {
+        "title": "Testing ambiguity",
+        "titleZh": "测试指代歧义",
+        "text": "The benchmark pairs 11,729 questions and answers with simulated or real scenes. We test whether a model can follow a gesture even when a more conspicuous object sits close to the pointing hand.",
+        "textZh": "基准数据集包含 11,729 个问答样本，涵盖模拟和真实场景。我们测试当手边出现更显眼的物体时，模型能否沿着手势找到真正指向的目标。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/egopoint-bench-examples.webp",
+        "width": 1720,
+        "height": 1310,
+        "alt": "Two first-person pointing scenes and the objects chosen by different models."
+      },
+      {
+        "src": "works/egopoint-bench-benchmark.webp",
+        "width": 1720,
+        "height": 1023,
+        "alt": "The simulated and real-world scenes used to build EgoPoint-Bench."
+      }
+    ]
+  },
+  {
+    "id": "beyond-qomolangma",
+    "title": "Beyond Qomolangma",
+    "category": "UX",
+    "tags": [
+      "UX",
+      "Web"
+    ],
+    "year": 2025,
+    "timeframe": "Nov 2024 – Jan 2025",
+    "role": "Developer, Designer",
+    "summary": "A first-person, interactive 3D account of a climber’s ascent of Mount Everest.",
+    "summaryZh": "以登山者的真实经历为线索，第一视角呈现攀登珠峰的 3D 交互网站。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/beyond-qomolangma.html",
+    "cover": "works/beyond-qomolangma.webp",
+    "width": 1500,
+    "height": 844,
+    "coverAlt": "Beyond Qomolangma in yellow and gray lettering over a mountain.",
+    "video": "https://youtube.com/watch?v=mf8EDx06kLE",
+    "details": [
+      {
+        "title": "Climbing by altitude",
+        "titleZh": "沿海拔攀登",
+        "text": "I adapted mountaineer Chen Min’s account of climbing Everest into a first-person website. Altitude guides the story. Each camp opens an interactive scene that shows a different stage of the ascent.",
+        "textZh": "我根据登山者 Chen Min 攀登珠峰的经历制作了第一视角网站。海拔串起整段故事，每个营地都对应一个交互场景，展现登顶途中的不同阶段。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/beyond-qomolangma-opening.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "Opening titles over a dark blue mountain outline."
+      },
+      {
+        "src": "works/beyond-qomolangma-base-camp.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "The base camp in the 3D ascent of Everest."
+      },
+      {
+        "src": "works/beyond-qomolangma-camp.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "A high-altitude camp between blue and white peaks."
+      },
+      {
+        "src": "works/beyond-qomolangma-ridge.webp",
+        "width": 1720,
+        "height": 968,
+        "alt": "A first-person view along the snowy mountain ridge."
+      }
+    ]
+  },
+  {
+    "id": "alibaba",
+    "title": "Alibaba: Xing Yun AI",
+    "category": "UX",
+    "tags": [
+      "UX",
+      "AI"
+    ],
+    "year": null,
+    "timeframe": null,
+    "role": null,
+    "summary": "An AI screenwriting tool lets writers discuss a script and get suggestions as they edit.",
+    "summaryZh": "一款 AI 编剧工具，让创作者围绕剧本对话，边改稿边获得建议。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/alibaba.html",
+    "cover": "works/alibaba.webp",
+    "width": 1500,
+    "height": 844,
+    "coverAlt": "The Xing Yun AI writing interface on a laptop.",
+    "video": null,
+    "details": [
+      {
+        "title": "Writing with an assistant",
+        "titleZh": "与写作助手协作",
+        "text": "At Alibaba, I led the design of a screenwriting assistant from user interviews through launch and iteration. Writers could ask questions about the current script and review suggestions alongside the draft.",
+        "textZh": "在阿里巴巴，我负责 AI 编剧助手从用户研究到上线迭代的设计。创作者可以针对当前剧本提问，并在草稿旁查看建议。"
+      },
+      {
+        "title": "Choosing when to help",
+        "titleZh": "选择介入时机",
+        "text": "I refined the rules for when the assistant should step in. The changes improved the accuracy of agent triggers by 40%.",
+        "textZh": "我调整了助手介入写作流程的时机和交互方式，让智能体的触发准确率提升了 40%。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/alibaba-editor.webp",
+        "width": 1720,
+        "height": 956,
+        "alt": "Script editor and assistant conversation displayed side by side."
+      },
+      {
+        "src": "works/alibaba-assistant.webp",
+        "width": 1720,
+        "height": 1716,
+        "alt": "A conversation with the Xing Yun AI screenwriting assistant."
+      },
+      {
+        "src": "works/alibaba-flow.webp",
+        "width": 1720,
+        "height": 983,
+        "alt": "Wireframes for successive steps in the writing workflow."
+      }
+    ]
+  },
+  {
+    "id": "mercedes-benz",
+    "title": "Mercedes-Benz: China One App",
+    "category": "UX",
+    "tags": [
+      "UX"
+    ],
+    "year": null,
+    "timeframe": null,
+    "role": null,
+    "summary": "A smart charging feature helps Mercedes-Benz drivers move from manual charging to a charging plan.",
+    "summaryZh": "通过智能充电功能，帮助奔驰车主从手动充电切换到智能充电计划。",
+    "url": "https://mingegaard.github.io/web/www.gaomingze.com/mercedes-benz.html",
+    "cover": "works/mercedes-benz.webp",
+    "width": 1280,
+    "height": 720,
+    "coverAlt": "A hand holds a phone showing the Mercedes-Benz app.",
+    "video": null,
+    "details": [
+      {
+        "title": "Smart charging",
+        "titleZh": "智能充电",
+        "text": "I worked with the algorithm, engineering and UX teams at Mercedes-Benz China to launch V1G smart charging. We redesigned the steps drivers took to choose a charging template.",
+        "textZh": "在梅赛德斯-奔驰中国，我与算法、工程和用户体验团队协作，推动 V1G 智能充电功能上线，优化了车主选择充电模板的流程。"
+      },
+      {
+        "title": "Adoption",
+        "titleZh": "使用情况",
+        "text": "Among drivers who previously charged manually, 60% adopted smart charging. Conversion at the template selection step increased by 20%.",
+        "textZh": "在此前使用手动充电的车主中，60% 开始使用智能充电。模板选择环节的转化率提升了 20%。"
+      }
+    ],
+    "media": [
+      {
+        "src": "works/mercedes-benz-prototype.webp",
+        "width": 1720,
+        "height": 853,
+        "alt": "China One App prototype for identifying AI-generated content."
+      },
+      {
+        "src": "works/mercedes-benz-navigation.webp",
+        "width": 1720,
+        "height": 1416,
+        "alt": "Mobile interface screens grouped by navigation path."
+      },
+      {
+        "src": "works/mercedes-benz-flow.webp",
+        "width": 1015,
+        "height": 1280,
+        "alt": "An interaction flow across China One App screens."
+      }
+    ]
+  }
+]

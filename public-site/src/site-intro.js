@@ -49,6 +49,7 @@ function reveal() {
     for (const el of secondary) el.animate([{opacity: 0}, {opacity: 1}], {duration: 400});
   }
   root.inert = false;
+  document.documentElement.dataset.ready = 'true';
   fill?.cancel();
 }
 

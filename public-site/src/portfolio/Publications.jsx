@@ -1,0 +1,76 @@
+import React, { useEffect, useState } from 'react';
+import { External, Heading } from './Elements.jsx';
+import { PortfolioIcon } from './Icon.jsx';
+import papers from './publications.json';
+
+const scholar = 'https://scholar.google.com/citations?user=p05ZFekAAAAJ';
+const snapshot = '2026-12-15';
+const citedBy = {
+  en: 'Cited by', zh: '被引', ja: '被引用数', fr: 'Citations',
+  de: 'Zitate', es: 'Citas', pt: 'Citações', ru: 'Цитирования'
+};
+const snapshotLabel = {
+  en: 'Citations as of', zh: '引用统计截至', ja: '引用数の集計日', fr: 'Citations au',
+  de: 'Zitate vom', es: 'Citas al', pt: 'Citações em', ru: 'Данные на'
+};
+
+function Citation({paper, labels}) {
+  const [state, setState] = useState('idle');
+  const text = paper.authors.join(', ') + ' (' + paper.year + '). ' + paper.title +
+    '. ' + paper.publication + '. https://doi.org/' + paper.doi;
+  useEffect(() => {
+    if (state !== 'copied') return;
+    const timer = setTimeout(() => setState('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [state]);
+  async function copy() {
+    if (state === 'manual') return setState('idle');
+    // Some browsers leave clipboard permission requests pending indefinitely.
+    const fallback = setTimeout(() => setState('manual'), 1250);
+    try {
+      await navigator.clipboard.writeText(text);
+      setState('copied');
+    } catch {
+      setState('manual');
+    } finally {
+      clearTimeout(fallback);
+    }
+  }
+  return <>
+    <button type="button" className="folio-link paper-cite" onClick={copy}
+      aria-label={state === 'copied' ? labels.copied : labels.cite} title={labels.cite}>
+      <PortfolioIcon size={16} name={{idle: 'copy', copied: 'check', manual: 'close'}[state]}/>
+      <span aria-live="polite">{state === 'copied' ? labels.copied : labels.cite}</span>
+    </button>
+    {state === 'manual' && <textarea aria-label={labels.cite} readOnly value={text}
+      autoFocus onFocus={event => event.target.select()}/>}
+  </>;
+}
+
+export function Publications({labels, locale}) {
+  return <>
+    <Heading title={labels.publications} count={papers.length}>
+      <External href={scholar}>Google Scholar</External>
+    </Heading>
+    <div className="paper-list">
+      {papers.map(paper => <article className="paper" key={paper.doi}>
+        <div className="paper-venue" title={paper.publication}>{paper.venue} <span>{paper.year}</span>
+          {paper.citations > 0 && <a className="paper-count" href={paper.scholarUrl} target="_blank"
+            rel="noopener noreferrer" title={'Google Scholar · ' + snapshot}>{citedBy[locale]} {paper.citations}</a>}
+        </div>
+        <div>
+          <h2 lang="en"><a href={paper.url} target="_blank" rel="noopener noreferrer">{paper.title}</a></h2>
+          <p className="paper-authors">{paper.authors.map((name, i) => <React.Fragment key={name}>
+            {i !== 0 && ', '}{name === 'Mingze Gao' ? <strong>{name}</strong> : name}
+          </React.Fragment>)}</p>
+          <div className="folio-actions">
+            <External href={paper.pdfUrl} icon="pdf">PDF</External>
+            {paper.projectUrl && <External href={paper.projectUrl}>{labels.viewProject}</External>}
+            <Citation paper={paper} labels={labels}/>
+          </div>
+        </div>
+      </article>)}
+    </div>
+    <p className="folio-meta paper-source">Google Scholar · {snapshotLabel[locale]} <time dateTime={snapshot}>{snapshot}</time></p>
+  </>;
+}

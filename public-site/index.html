@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="en" data-personal-ocean>
+<html lang="en" data-personal-ocean data-type="service" data-radius="soft" data-buttons="arrow">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-    <meta name="description" content="Explore Mingze Gao’s research, product work and ideas." />
+    <meta name="description" content="Mingze Gao’s work in human-computer interaction, wearable devices and AI, alongside his research papers and photographs." />
+    <meta name="page-type" content="service" />
+    <meta name="site-kind" content="other" />
+    <link rel="icon" href="./mingze-mark.png" type="image/png" />
+    <link rel="canonical" href="https://gaomingze.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gaomingze.com/" />
+    <meta property="og:title" content="Mingze Gao" />
+    <meta property="og:description" content="Interaction design, wearable devices, publications and photographs by Mingze Gao." />
+    <meta property="og:image" content="https://gaomingze.com/works/palmtrack.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
     <title>M.GAO — Mingze Gao</title>
     <style>
@@ -27,7 +37,7 @@
       } catch {}
     </script>
     <script>
-      if (location.hash !== '#guestbook' && location.hash !== '#profile') {
+      if (!/^#(guestbook|profile|works|publications?|snaps)(\/|$)/.test(location.hash)) {
         const model = document.createElement('link');
         model.rel = 'preload';
         model.as = 'fetch';

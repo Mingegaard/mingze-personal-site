@@ -1,0 +1,64 @@
+[
+  {
+    "title": "Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision",
+    "authors": ["Chentao Li", "Zirui Gao", "Mingze Gao", "Yinglian Ren", "Jianjiang Feng", "Jie Zhou"],
+    "year": 2026,
+    "venue": "ACL Findings",
+    "publication": "Findings of the Association for Computational Linguistics: ACL 2026",
+    "url": "https://aclanthology.org/2026.findings-acl.838/",
+    "doi": "10.18653/v1/2026.findings-acl.838",
+    "pdfUrl": "https://aclanthology.org/2026.findings-acl.838.pdf",
+    "projectUrl": "https://guyyyug.github.io/EgoPoint-Bench/",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:u-x6o8ySG0sC",
+    "citations": 7
+  },
+  {
+    "title": "WristPP: A Wrist-Worn System for Hand Pose and Pressure Estimation",
+    "authors": ["Ziheng Xi", "Zihang Ao", "Yitao Wang", "Mingze Gao", "Wanmei Zhang", "Jianjiang Feng", "Jie Zhou"],
+    "year": 2026,
+    "venue": "CHI",
+    "publication": "Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems",
+    "url": "https://doi.org/10.1145/3772318.3790626",
+    "doi": "10.1145/3772318.3790626",
+    "pdfUrl": "https://arxiv.org/pdf/2603.00606",
+    "projectUrl": "https://zhenqis123.github.io/WristPP/",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:u5HHmVD_uO8C",
+    "citations": 4
+  },
+  {
+    "title": "Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds",
+    "authors": ["Jun Fang", "Ka I. Chan", "Xiyuxing Zhang", "Yuntao Wang", "Mingze Gao", "Leyi Peng", "Jiajin Li", "Zihang Zhan", "Zhixin Zhao", "Yuanchun Shi"],
+    "year": 2026,
+    "venue": "IMWUT",
+    "publication": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
+    "url": "https://doi.org/10.1145/3831629",
+    "doi": "10.1145/3831629",
+    "pdfUrl": "https://arxiv.org/pdf/2602.09522",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:9yKSN-GCB0IC",
+    "citations": 1
+  },
+  {
+    "title": "PalmSpace: Towards a Versatile On-Palm Interaction Space through Unified Touch Modeling",
+    "authors": ["Chentao Li", "Mingze Gao", "Runze Sun", "Zhaoguo Wang", "Jianjiang Feng", "Jie Zhou"],
+    "year": 2026,
+    "venue": "arXiv",
+    "publication": "arXiv:2610.10370 [cs.HC]",
+    "url": "https://arxiv.org/abs/2610.10370",
+    "doi": "10.48550/arXiv.2610.10370",
+    "pdfUrl": "https://arxiv.org/pdf/2610.10370",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:2osOgNQ5qMEC",
+    "citations": 0
+  },
+  {
+    "title": "Towards Wearable Opportunistic Crowdsensing for Open-Vocabulary Activity Data Collection Through User-Scheduled Trigger-Action Routines",
+    "authors": ["Zeyu Wang", "Yingke Ding", "Mingze Gao", "Zhuolun Lawrence Ren", "Alex Mariakakis", "Yuanchun Shi", "Yuntao Wang"],
+    "year": 2026,
+    "venue": "IMWUT",
+    "publication": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
+    "url": "https://doi.org/10.1145/3831976",
+    "doi": "10.1145/3831976",
+    "pdfUrl": "https://arxiv.org/pdf/2608.03152",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:d1gkVwhDpl0C",
+    "citations": 0
+  }
+]

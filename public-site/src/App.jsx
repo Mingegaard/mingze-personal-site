@@ -9,11 +9,13 @@ import { profileLocales } from '../../personal-ocean/src/profile-locales.js';
 import { GuestbookPage, GuestbookIcon } from '../../personal-ocean/src/guestbook.jsx';
 import { guestbookLocales } from '../../personal-ocean/src/guestbook-locales.js';
 import { createGuestbookApi } from '../../personal-ocean/src/guestbook-api.js';
-import personalLogo from '../../personal-ocean/src/assets/mingze-logo.png';
-import personalMark from '../../personal-ocean/src/assets/mingze-mark.png';
+import personalLogo from './assets/mingze-logo-2x.png';
+import personalMark from './assets/mingze-mark-2x.png';
 import { languages, shellLocales, translator } from './locales.js';
 import { settingsLocales } from './settings-locales.js';
 import { Settings } from './Settings.jsx';
+import { portfolioLabels, portfolioPages } from './portfolio/labels.js';
+import { PortfolioIcon } from './portfolio/Icon.jsx';
 import '../../personal-ocean/src/ocean.css';
 import '../../personal-ocean/src/chat.css';
 import '../../personal-ocean/src/profile.css';
@@ -21,6 +23,18 @@ import '../../personal-ocean/src/guestbook.css';
 import './site.css';
 import './badge-stage.css';
 import './detail-palette.css';
+
+// A deployment can retire an old tab's lazy chunk. Always release the
+// curtain so the visitor can reload the current URL or switch tabs.
+function PortfolioRetry({entrance, labels}) {
+  useLayoutEffect(() => {
+    entrance?.ready();
+    document.getElementById('site-intro')?.setAttribute('data-ready', '');
+  }, [entrance]);
+  return <button type="button" className="site-retry" onClick={() => location.reload()}>{labels.retry}</button>;
+}
+const loadPortfolio = () => import('./portfolio/Portfolio.jsx').catch(() => ({default: PortfolioRetry}));
+const Portfolio = React.lazy(loadPortfolio);
 
 const preferences = {
   locale: 'personal-ocean.site.locale', theme: 'personal-ocean.site.theme', sidebar: 'personal-ocean.site.sidebar',
@@ -35,8 +49,9 @@ function savePreference(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 function currentPage() {
-  const value = window.location.hash.slice(1);
-  return value === 'profile' || value === 'guestbook' ? value : 'chat';
+  const value = window.location.hash.slice(1).split('/')[0];
+  if (value === 'publication') return 'publications';
+  return value === 'profile' || value === 'guestbook' || portfolioPages.includes(value) ? value : 'chat';
 }
 function Icon({ kind, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -88,7 +103,7 @@ export function App() {
   const [badgeOpen, setBadgeOpen] = useState(true);
   const [badgeDropRevision, setBadgeDropRevision] = useState(0);
   useLayoutEffect(() => {
-    if (shownPage !== 'chat' || !badgeOpen) {
+    if (!portfolioPages.includes(shownPage) && (shownPage !== 'chat' || !badgeOpen)) {
       entrance?.ready();
       document.getElementById('site-intro')?.setAttribute('data-ready', '');
     }
@@ -99,8 +114,12 @@ export function App() {
   const store = useHarnessChat(api);
   const t = useMemo(() => translator(dictionaries, locale), [locale]);
   const guestbookT = useMemo(() => translator(guestbookLocales, locale), [locale]);
+  const labels = portfolioLabels[locale];
+  useEffect(() => {
+    document.title = labels[shownPage] ? labels[shownPage] + ' — Mingze Gao' : 'M.GAO — Mingze Gao';
+  }, [labels, shownPage]);
   const navigate = useCallback(next => {
-    if (currentPage() !== next) window.location.hash = next;
+    if (currentPage() !== next || window.location.hash.startsWith('#' + next + '/')) window.location.hash = next;
     if (next === 'chat') setBadgeOpen(true);
     setPage(next);
     setDrawerOpen(false);
@@ -178,8 +197,8 @@ export function App() {
             aria-controls="site-sidebar"
             title={t(wide ? 'collapseSidebar' : 'expandSidebar')}
           >
-            <img src={personalLogo} alt="" aria-hidden="true" className="site-wordmark"/>
-            <img src={personalMark} alt="" aria-hidden="true" className="site-mark"/>
+            <img src={personalLogo} width="224" height="41" alt="" aria-hidden="true" className="site-wordmark"/>
+            <img src={personalMark} width="48" height="41" alt="" aria-hidden="true" className="site-mark"/>
           </button>
           <button type="button" className="site-icon-button site-collapse" aria-label={t('collapseSidebar')} title={t('collapseSidebar')} aria-hidden={!wide} tabIndex={wide ? 0 : -1} onClick={collapseSidebar}><Icon kind="sidebar" size={18}/></button>
         </header>
@@ -188,6 +207,14 @@ export function App() {
             <button type="button" className="site-nav-button" aria-current={page === 'chat' ? 'page' : undefined} title={t('chatPage')} aria-label={t('chatPage')} onClick={enterChatFromNav}><BadgeIcon kind="chat"/><span>{t('chatPage')}</span></button>
             <button className="site-icon-button" type="button" disabled={!wide} aria-hidden={!wide} aria-label={t('newChat')} title={t('newChat')} onClick={startChat}><BadgeIcon kind="plus"/></button>
           </div>
+          {portfolioPages.map(key => <a key={key} className="site-nav-button" href={'#' + key}
+            aria-current={page === key ? 'page' : undefined} title={wide ? undefined : labels[key]} aria-label={labels[key]}
+            onPointerEnter={loadPortfolio} onFocus={loadPortfolio}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+              event.preventDefault();
+              navigate(key);
+            }}><PortfolioIcon name={key}/><span>{labels[key]}</span></a>)}
           <button type="button" className="site-nav-button" aria-current={page === 'profile' ? 'page' : undefined} onClick={() => navigate('profile')} title={wide ? undefined : t('profile')} aria-label={t('profile')}><ProfileIcon/><span>{t('profile')}</span></button>
           <button type="button" className="site-nav-button" aria-current={page === 'guestbook' ? 'page' : undefined} onPointerEnter={() => {void api.prefetchList();}} onFocus={() => {void api.prefetchList();}} onPointerDown={() => {void api.prefetchList();}} onClick={() => navigate('guestbook')} title={wide ? undefined : t('guestbook')} aria-label={t('guestbook')}><GuestbookIcon/><span>{t('guestbook')}</span></button>
         </nav>
@@ -202,6 +229,9 @@ export function App() {
           badgeOpen={badgeOpen} setBadgeOpen={setBadgeOpen} dropRevision={badgeDropRevision} entrance={entrance}/>}
         {shownPage === 'profile' && <ProfilePage key={usageRevision} t={t} getLocale={() => locale}/>}
         {shownPage === 'guestbook' && <GuestbookPage t={guestbookT} api={api}/>}
+        {portfolioPages.includes(shownPage) && <React.Suspense fallback={null}>
+          <Portfolio key={shownPage} page={shownPage} entrance={entrance} locale={locale} labels={labels} closeLabel={t('close')}/>
+        </React.Suspense>}
         <PageCurtain destination={page} shown={shownPage} onSwitch={setView} drawerOpen={drawerOpen}/>
       </main>
     </div>
