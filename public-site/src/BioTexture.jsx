@@ -2,13 +2,12 @@ import {alignCharacterGrid, createCharacterGrid, useCharacterGrid} from '../publ
 import {watchBadgeProjection} from './badge/projection.js';
 import {createGlyphShadow} from './badge/glyph-shadow.js';
 import {createGlyphRipples} from './glyph-ripples.js';
+import {readingFade, backgroundGray} from './glyph-reading.js';
 
 import {fragments} from './bio-copy.js';
 
 const textureFont = '500 11px "Geist Mono"';
 const grayStyles = Array.from({length: 256}, (_, gray) => `rgb(${gray}, ${gray}, ${gray})`);
-const trailRadius = 60;
-const trailLifetime = 820;
 
 function inkBounds(x, y, metrics, dpr) {
   // Include the antialiased edge in the backing store.
@@ -54,7 +53,7 @@ function drawTexture(ink, width, height, dpr, baseGray) {
         const bounds = inkBounds(x, y, metrics, dpr);
         letters.push({
           ...bounds, x, y, centerY, glyph, slotLeft, slotRight, slotTop, slotBottom, lastPaint: 0,
-          index: line * cols + slot, shadow: 0, gray: baseGray,
+          index: line * cols + slot, shadow: 0, fade: 0, gray: baseGray,
           left: Math.max(slotLeft, bounds.left),
           right: Math.min(slotRight, bounds.right),
         });
@@ -80,17 +79,12 @@ export function attachSurface(canvas) {
   let owner = null;
   let previousPlacement = null;
   let pending = 0;
-  const trail = new Map();
-  let lastPointer = null;
-  let trailFrame = 0;
+  const readingArea = new Set();
+  let cursor = null, hoverFrame = 0;
   let texture = null, projection = null, shadowFrame = 0, paintedShadowStage = null;
   const shadowCoverage = createGlyphShadow();
   const ripples = createGlyphRipples(ink, backgroundInk, grayStyles, () => painted);
   let press = null;
-
-  function trailStrength(mark, now) {
-    return mark.peak * Math.max(0, 1 - (now - mark.time) / trailLifetime) ** 2;
-  }
 
   function tintExistingInk(draw) {
     backgroundInk.save();
@@ -102,10 +96,8 @@ export function attachSurface(canvas) {
     backgroundInk.restore();
   }
 
-  function tintLetter(letter, trailAmount) {
-    const lightTheme = baseGray > 128;
-    const shadowGray = baseGray + ((lightTheme ? 96 : 0) - baseGray) * letter.shadow / 255;
-    const gray = Math.round(shadowGray + ((lightTheme ? 85 : 144) - shadowGray) * trailAmount);
+  function tintLetter(letter) {
+    const gray = backgroundGray(baseGray, letter.shadow, letter.fade);
     if (gray === letter.gray) return;
     letter.gray = gray;
     const {left, top, right, bottom} = letter;
@@ -117,19 +109,36 @@ export function attachSurface(canvas) {
     }
   }
 
-  function renderTrail(now) {
-    trailFrame = 0;
+  function renderHover() {
+    hoverFrame = 0;
+    const radius = Math.min(150, width * .22, height * .18);
+    // Visit only the previous and current discs, never the path between them.
+    if (cursor) {
+      const {x, y} = cursor;
+      const reach = radius * 1.5;
+      const firstRow = Math.max(0, Math.floor((y - reach) / grid.cellHeight));
+      const lastRow = Math.min(pageRows - 1, Math.floor((y + reach) / grid.cellHeight));
+      const firstCol = Math.max(0, Math.floor((x - reach) / grid.cellWidth));
+      const lastCol = Math.min(pageCols - 1, Math.floor((x + reach) / grid.cellWidth));
+      for (let row = firstRow; row <= lastRow; row++) {
+        for (let col = firstCol; col <= lastCol; col++) {
+          const letters = slotCells[row * pageCols + col];
+          if (letters) for (const letter of letters) readingArea.add(letter);
+        }
+      }
+    }
     tintExistingInk(() => {
-      for (const [letter, mark] of trail) {
-        const strength = trailStrength(mark, now);
-        if (!strength) trail.delete(letter);
-        tintLetter(letter, strength);
+      for (const letter of readingArea) {
+        const fade = cursor ? readingFade(letter.x - cursor.x, letter.centerY - cursor.y, radius) : 0;
+        if (!fade) readingArea.delete(letter);
+        if (letter.fade === fade) continue;
+        letter.fade = fade;
+        tintLetter(letter);
       }
     });
-    if (trail.size) trailFrame = requestAnimationFrame(renderTrail);
   }
 
-  function renderShadow(now) {
+  function renderShadow() {
     if (!texture || hideTexture) return;
     const mask = shadowCoverage(projection, canvas.getBoundingClientRect(), texture.cols, texture.rows);
     tintExistingInk(() => {
@@ -137,29 +146,29 @@ export function attachSurface(canvas) {
         const amount = mask?.[letter.index] ?? 0;
         if (letter.shadow === amount) continue;
         letter.shadow = amount;
-        const mark = trail.get(letter);
-        tintLetter(letter, mark ? trailStrength(mark, now) : 0);
+        tintLetter(letter);
       }
     });
     paintedShadowStage = projection?.stage ?? null;
   }
 
   function scheduleShadow() {
-    if (!document.getElementById('site-intro') && !shadowFrame) shadowFrame = requestAnimationFrame(now => {
+    if (!document.getElementById('site-intro') && !shadowFrame) shadowFrame = requestAnimationFrame(() => {
       shadowFrame = 0;
-      renderShadow(now);
+      renderShadow();
     });
   }
 
-  function clearTrail() {
-    cancelAnimationFrame(trailFrame);
-    renderTrail(Infinity);
-    lastPointer = null;
+  function clearHover() {
+    if (!cursor) return;
+    cursor = null;
+    cancelAnimationFrame(hoverFrame);
+    renderHover();
   }
 
   function resetInteractions() {
     press = null;
-    clearTrail();
+    clearHover();
     ripples.clear();
   }
 
@@ -170,6 +179,7 @@ export function attachSurface(canvas) {
   }
 
   function beginPress(event) {
+    if (event.pointerType !== 'mouse') clearHover();
     press = null;
     if (!texture || shell.inert || hideTexture || reducedMotion.matches ||
         !event.isPrimary || event.button !== 0 || !rippleTarget(event)) return;
@@ -188,37 +198,14 @@ export function attachSurface(canvas) {
 
   function movePointer(event) {
     if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 9) press = null;
-    if (shell.inert || event.pointerType !== 'mouse' || reducedMotion.matches || hideTexture || !grid) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left, y = event.clientY - rect.top;
-    const now = performance.now();
-    const from = lastPointer && now - lastPointer.time < 180 ? lastPointer : {x, y, time: now};
-    lastPointer = {x, y, time: now};
-    const dx = x - from.x, dy = y - from.y;
-    const lengthSq = dx * dx + dy * dy;
-    const firstRow = Math.max(0, Math.floor((Math.min(from.y, y) - trailRadius) / grid.cellHeight));
-    const lastRow = Math.min(pageRows - 1, Math.floor((Math.max(from.y, y) + trailRadius) / grid.cellHeight));
-    const firstCol = Math.max(0, Math.floor((Math.min(from.x, x) - trailRadius) / grid.cellWidth));
-    const lastCol = Math.min(pageCols - 1, Math.floor((Math.max(from.x, x) + trailRadius) / grid.cellWidth));
-    for (let row = firstRow; row <= lastRow; row++) {
-      for (let col = firstCol; col <= lastCol; col++) {
-        const letters = slotCells[row * pageCols + col];
-        if (!letters) continue;
-        for (const letter of letters) {
-          const px = letter.x - from.x, py = letter.centerY - from.y;
-          const t = lengthSq ? Math.max(0, Math.min(1, (px * dx + py * dy) / lengthSq)) : 1;
-          const distanceSq = (px - dx * t) ** 2 + (py - dy * t) ** 2;
-          if (distanceSq >= trailRadius ** 2) continue;
-          const peak = (1 - distanceSq / trailRadius ** 2) ** 2;
-          const time = from.time + (now - from.time) * t;
-          const old = trail.get(letter);
-          if (!old || peak > trailStrength(old, time)) {
-            trail.set(letter, {peak, time});
-          }
-        }
-      }
+    if (shell.inert || !texture || event.pointerType !== 'mouse' ||
+        !(event.target instanceof Element && event.target.closest('#site-content'))) {
+      clearHover();
+      return;
     }
-    if (trail.size && !trailFrame) trailFrame = requestAnimationFrame(renderTrail);
+    // The background is fixed at the viewport origin, including during scroll.
+    cursor = {x: event.clientX, y: event.clientY};
+    if (!hoverFrame) hoverFrame = requestAnimationFrame(renderHover);
   }
 
   function notify() {
@@ -477,10 +464,10 @@ export function attachSurface(canvas) {
   const pointerOptions = {...options, passive: true, capture: true};
   window.addEventListener('pointerdown', beginPress, pointerOptions);
   window.addEventListener('pointerup', endPress, pointerOptions);
-  window.addEventListener('pointercancel', () => { press = null; }, pointerOptions);
+  window.addEventListener('pointercancel', () => { press = null; clearHover(); }, pointerOptions);
   window.addEventListener('pointermove', movePointer, pointerOptions);
   window.addEventListener('pointerout', event => {
-    if (!event.relatedTarget) lastPointer = null;
+    if (!event.relatedTarget) clearHover();
   }, options);
   window.addEventListener('blur', resetInteractions, options);
   document.addEventListener('visibilitychange', resetInteractions, options);
@@ -495,7 +482,7 @@ export function attachSurface(canvas) {
       // the same browser paint, even on the first visible frame of the fall.
       cancelAnimationFrame(shadowFrame);
       shadowFrame = 0;
-      renderShadow(performance.now());
+      renderShadow();
     }
   });
   redraw();
