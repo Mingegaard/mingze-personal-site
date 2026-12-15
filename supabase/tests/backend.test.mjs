@@ -99,6 +99,7 @@ test('chat reserves budget before its single upstream call and preserves the ful
   assert.deepEqual(payload.thinking, { type: 'disabled' });
   assert.equal(payload.reasoning_effort, undefined);
   assert.equal(payload.messages[0].role, 'system');
+  assert.match(payload.messages[0].content, /"followUp"/);
   assert.ok(payload.messages[0].content.startsWith(profile.trim()));
   assert.match(payload.messages[0].content, /RED Product Trainee/);
   assert.deepEqual(payload.messages[1], { role: 'user', content: '你现在在哪里工作？' });
@@ -121,6 +122,20 @@ test('chat enforces non-thinking mode and a fixed output budget for all current 
       assert.equal(reserved, new TextEncoder().encode(JSON.stringify(payload.messages)).length + 1024 + 1024);
     }
   }
+});
+
+test('chat returns the suggested question separately from speech text and token usage', async () => {
+  const answer = 'I prototyped a wearable.';
+  const followUp = 'How did you test it?';
+  const handler = createChatHandler({ env, profile: 'profile', rpc: async () => id(1),
+    fetchImpl: async () => Response.json({
+      choices: [{ message: { content: JSON.stringify({ answer, followUp }) } }],
+      usage: { total_tokens: 42 },
+    }),
+  });
+  const response = await handler(req({ messages: [{ role: 'user', content: 'What did you build?' }] }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { content: answer, followUp, usage: { total_tokens: 42 } });
 });
 
 test('chat exposes only nonnegative safe integer usage counters from the provider', async () => {

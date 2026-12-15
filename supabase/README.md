@@ -32,7 +32,11 @@
 
 `POST personal-chat` 接收原聊天 `{messages,model,reasoningEffort}`，同时带 `X-Visitor-Token`。调用 DeepSeek 官方 `https://api.deepseek.com/chat/completions`，仅使用 `deepseek-flash`，UI 显示名由前端决定；最多 24 条、总计 50000 字符，仅 user/assistant 文本，服务端插入个人 Prompt。界面继续保留 off/low/medium/high/max 五档选择及保存的偏好，服务端继续校验其合法性。为控制费用，所有有效档位的实际请求暂时统一为 `thinking: {type:"disabled"}`，不发送 `reasoning_effort`，输出上限固定为 1024 Token；客户端自行传入的上游推理或输出参数也不能覆盖此限制。本地聊天接口采用同一规则。旧客户端的 `deepseek-v4-flash` 请求仍兼容为当前模型。
 
-回复 `{content,usage?}`；`usage` 只包含供应商返回的非负安全整数计数：`prompt_tokens`、`completion_tokens`、`total_tokens`、`prompt_cache_hit_tokens`、`prompt_cache_miss_tokens`。110 秒上游超时返回 `timeout` (504)，网络不可达返回 `upstream-unreachable` (502)，不自动重试付费请求或透传供应商错误详情。
+回复格式为 `{content, followUp?, usage?}`。`content` 用于展示和朗读。模型在同一次请求里生成一句简短的 `followUp`，供访客在输入框中按 Tab 或点按提示键填入。追问只在访客发送后进入下一轮请求。模型返回纯文本或缺少有效追问时，界面仍显示正文，保留访客自己的草稿。
+
+GitHub Pages 工作流只发布静态页面。修改 `functions/personal-chat/handler.ts` 或 `reply.mjs` 后，需要单独部署 Supabase 的 `personal-chat`，保留线上配置与个人资料。部署后在正式站发一条简短问题，核对接口返回的 `followUp` 与空输入框里的提示一致，按 Tab 后内容可编辑且不会自动发送。这一步使用一次正常对话额度。
+
+`usage` 只包含供应商返回的非负安全整数计数：`prompt_tokens`、`completion_tokens`、`total_tokens`、`prompt_cache_hit_tokens`、`prompt_cache_miss_tokens`。110 秒上游超时返回 `timeout` (504)，网络不可达返回 `upstream-unreachable` (502)，不自动重试付费请求或透传供应商错误详情。
 
 全站最多同时 3 个模型请求，单访客 1 个；每访客每分钟 3 次、每天 15 次；来源每小时 30 次。预留账本与并发租约在一个事务内更新，跨多个 Edge Function 实例共享，不能通过并发绕过；租约 3 分钟自动过期。中止请求不保证上游停止计费，因此仍计入当日预算。
 
