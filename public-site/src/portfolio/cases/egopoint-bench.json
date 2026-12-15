@@ -25,8 +25,8 @@
     {
       "label": "Publication",
       "labelZh": "论文",
-      "value": "ACL Findings 2026",
-      "valueZh": "ACL Findings 2026"
+      "value": "ACL 2026",
+      "valueZh": "ACL 2026"
     },
     {
       "label": "Advisor",
@@ -86,8 +86,8 @@
       "blocks": [
         {
           "paper": true,
-          "text": "Chentao Li, Zirui Gao, Mingze Gao, Yinglian Ren, Jianjiang Feng and Jie Zhou. Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision. Findings of ACL 2026.",
-          "textZh": "Chentao Li、Zirui Gao、Mingze Gao、Yinglian Ren、Jianjiang Feng、Jie Zhou 合著。论文发表于 Findings of ACL 2026。"
+          "text": "Chentao Li, Zirui Gao, Mingze Gao, Yinglian Ren, Jianjiang Feng and Jie Zhou. Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision. ACL 2026.",
+          "textZh": "Chentao Li、Zirui Gao、Mingze Gao、Yinglian Ren、Jianjiang Feng、Jie Zhou 合著。论文发表于 ACL 2026。"
         }
       ]
     }
