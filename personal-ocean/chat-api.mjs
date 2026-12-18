@@ -1,7 +1,7 @@
 import { DEFAULT_SELECTION, validSelection } from './chat-options.mjs';
 import { CHAT_COMPLETIONS_URL } from './chat-provider.mjs';
 import { SYSTEM_PROMPT } from './chat-prompt.mjs';
-import { parseWebsiteReply } from '../supabase/functions/personal-chat/reply.mjs';
+import { parseWebsiteReply, websiteMessages } from '../supabase/functions/personal-chat/reply.mjs';
 
 // Plain chat only. The host connection authenticates this route before dispatch.
 export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
@@ -37,7 +37,7 @@ export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
         // Reasoning is temporarily disabled for every saved UI choice to contain costs.
         body: JSON.stringify({ model: selection.model, thinking: { type: 'disabled' },
           max_tokens: 1024, stream: false, response_format: { type: 'json_object' },
-          messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages.map(({role, content}) => ({role, content}))] }),
+          messages: websiteMessages(SYSTEM_PROMPT, messages) }),
       });
       if (!upstream.ok) return Response.json({ error: upstream.status === 402 ? 'balance' : 'upstream' }, { status: 502 });
       const result = await upstream.json();

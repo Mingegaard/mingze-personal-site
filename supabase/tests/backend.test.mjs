@@ -138,6 +138,16 @@ test('chat returns the suggested question separately from speech text and token 
   assert.deepEqual(await response.json(), { content: answer, followUp, usage: { total_tokens: 42 } });
 });
 
+test('history omission markers never appear as suggestions', async () => {
+  const handler = createChatHandler({ env, profile: 'profile', rpc: async () => id(1),
+    fetchImpl: async () => Response.json({ choices: [{ message: {
+      content: JSON.stringify({ answer: 'I prototyped a wearable.', followUp: '[omitted]' }),
+    } }] }),
+  });
+  const response = await handler(req({ messages: [{ role: 'user', content: 'What did you build?' }] }));
+  assert.deepEqual(await response.json(), { content: 'I prototyped a wearable.' });
+});
+
 test('chat exposes only nonnegative safe integer usage counters from the provider', async () => {
   const handler = createChatHandler({ env, profile: 'profile', rpc: async () => id(1),
     fetchImpl: async () => Response.json({ choices: [{ message: { content: '好' } }], usage: {
@@ -279,6 +289,47 @@ async function mockChat(input, { environment = voiceEnv, synthesize, chatFailed 
   const response = await handler(req(input));
   return { status: response.status, body: await response.json(), events, voiceOptions };
 }
+
+test('chat follows the latest question across languages and reads only its answer', async () => {
+  const messages = [{ role: 'user', content: '你好' }, { role: 'assistant', content: '你好！' }];
+  for (const [question, answer, followUp] of [
+    ['What was your role at 小红书?', 'I worked on AI products.', 'What did you build?'],
+    ['做过哪些 AI 项目？', '我做过图像生成评测。', '怎么评测的？'],
+    ['Et après ?', 'J’ai testé un prototype.', 'Avec qui ?'],
+  ]) {
+    messages.push({ role: 'user', content: question });
+    let payload, spoken;
+    const handler = createChatHandler({ env: voiceEnv, profile: PROFILE, rpc: async () => id(1),
+      fetchImpl: async (url, options) => {
+        if (url === voiceEndpoint) {
+          spoken = JSON.parse(options.body).text;
+          return Response.json({ base_resp: { status_code: 0 }, data: { audio: 'fffb9064' } });
+        }
+        payload = JSON.parse(options.body);
+        return Response.json({choices: [{message: {content: JSON.stringify({answer, followUp})}}]});
+      },
+    });
+    const response = await handler(req({messages, speech: true, locale: 'zh'}));
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.match(payload.messages[0].content, /latest user message for both "answer" and "followUp"/);
+    assert.doesNotMatch(payload.messages[0].content, /默认中文|Default to English/i);
+    assert.equal(payload.messages.length, messages.length + 2);
+    assert.equal(payload.messages.at(-2).role, 'system');
+    assert.match(payload.messages.at(-2).content, /fresh, nonempty question/);
+    assert.deepEqual(payload.messages.at(-1), messages.at(-1));
+    for (const [i, message] of messages.slice(0, -1).entries()) {
+      const sent = payload.messages[i + 1];
+      assert.equal(sent.role, message.role);
+      if (sent.role === 'user') assert.deepEqual(sent, message);
+      else assert.deepEqual(JSON.parse(sent.content), {answer: message.content, followUp: '[omitted]'});
+    }
+    assert.equal(result.content, answer);
+    assert.equal(result.followUp, followUp);
+    assert.equal(spoken, answer);
+    messages.push({role: 'assistant', content:result.content});
+  }
+});
 
 test('speech status exposes only availability without a visitor or paid request', async () => {
   for (const environment of [env, voiceEnv]) {

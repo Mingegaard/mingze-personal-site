@@ -1,6 +1,6 @@
 import { ApiError, cors, failure, json, readJson, visitorHash, requestHash } from '../_shared/http.ts';
 import type { Env, Rpc } from '../_shared/http.ts';
-import { parseWebsiteReply, websiteSystemPrompt } from './reply.mjs';
+import { parseWebsiteReply, websiteMessages, websiteSystemPrompt } from './reply.mjs';
 import { speakAnswer } from './speech.ts';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -36,7 +36,7 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
       if (!key || !profile.trim()) throw new ApiError(503, 'unconfigured');
       // Reasoning is temporarily disabled for all valid UI choices to contain costs.
       const maxTokens = 1024;
-      const upstreamMessages = [{ role: 'system', content: system }, ...messages.map(({ role, content }) => ({ role, content }))];
+      const upstreamMessages = websiteMessages(system, messages);
       // Conservative reservation covers UTF-8 input bytes plus output cap; never refunded
       // after an upstream attempt, even on timeout, so retries cannot evade daily limits.
       const budget = new TextEncoder().encode(JSON.stringify(upstreamMessages)).length + maxTokens + 1024;
