@@ -103,7 +103,7 @@
   color: var(--accent);
   width: fit-content;
 }
-.folio-link svg, .work-row svg, .work-card-title svg { transition: transform .15s; }
+.folio-link svg, .work-card-title svg { transition: transform .15s; }
 .folio-frame {
   position: relative;
   display: block;
@@ -120,7 +120,7 @@
   transition: transform .42s cubic-bezier(.2,.7,.25,1);
 }
 
-/* A fixed preview keeps the full project directory in view as the selection changes. */
+/* Works gallery */
 .work-filters { display: flex; flex-wrap: wrap; gap: 0 12px; margin: -10px 0 18px; }
 .work-filters button {
   position: relative;
@@ -138,44 +138,8 @@
   height: 2px;
   background: currentColor;
 }
-.work-split, .work-lead {
-  display: grid;
-  align-items: start;
-  grid-template-columns: calc((100% + 24px) * 5 / 12 - 24px) minmax(0,1fr);
-  gap: 24px;
-}
-.work-rows { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
-.work-row {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 2ch minmax(0, 1fr) auto;
-  gap: 10px;
-  min-height: 58px;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -.035em;
-}
-.work-row svg, .work-card-title svg { color: var(--quiet); }
-.work-row span, .work-card-title h2 { text-wrap: balance; }
-.work-row[data-active=true], .work-row[data-active=true] :is(.folio-meta,svg) { color: var(--accent); }
-.work-row[data-active=true] svg { transform: translateX(3px); }
-.work-preview { position: sticky; top: 32px; }
-.work-preview .folio-frame { aspect-ratio: 16/9; }
-.work-preview .folio-frame span { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
-.work-preview .folio-frame span[data-shown=true] { opacity: 1; }
-.work-photo { filter: brightness(.97); }
-.work-excerpt { padding-top: 24px; }
-.work-excerpt p {
-  margin: 12px 0 8px;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: -.02em;
-  max-width: 46ch;
-  text-wrap: pretty;
-}
+.work-card-title svg { color: var(--quiet); }
+.work-card-title h2 { text-wrap: balance; }
 /* The showcase gets the full pane. Keep the reading width for case studies. */
 .folio-wrap:has(> .work-grid) {
   width: min(1360px, 100% - 2 * clamp(16px, 5cqi, 72px));
@@ -202,7 +166,7 @@
   transition: opacity .24s ease;
 }
 [data-ds-dark-theme] .work-art canvas { filter: invert(1) hue-rotate(180deg); }
-.work-art img { filter: none; opacity: 0; }
+.work-art img { opacity: 0; }
 .work-art[data-mode=photo] img,
 .work-art[data-centered] img,
 .work-card:focus-visible img { opacity: 1; }
@@ -263,7 +227,7 @@
 @media (hover: none) {
   .work-note { margin-top: 8px; color: var(--quiet); }
 }
-/* Long-form work lives inside the same scrolling pane as the index. */
+/* Work details */
 .work-trail, .case-end, .player-bar {
   display: flex;
   align-items: center;
@@ -273,7 +237,8 @@
 .work-trail { margin: -10px 0 24px; }
 .work-trail .folio-meta { text-align: right; }
 .work-trail .work-back, .case-end .work-back { color: var(--quiet); }
-.work-lead { align-items: center; grid-template-columns: repeat(2,minmax(0, 1fr)); }
+.work-lead { display: grid; align-items: center; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 24px; }
+.work-lead .work-photo { filter: brightness(.97); }
 .work-lead h1 { text-wrap: balance; margin-bottom: 10px; }
 .work-lead .folio-frame { width: 100%; aspect-ratio: 16/9; }
 .work-subtitle { font-weight: 500; font-size: 16px; line-height: 1.45; text-wrap: pretty; }

@@ -10,7 +10,6 @@ const paths = {
   previous: 'm15 5-7 7 7 7',
   next: 'm9 5 7 7-7 7',
   close: 'M6 6l12 12M6 18 18 6',
-  index: 'M4 5h16M4 12h16M4 19h16',
   gallery: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   compact: 'M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z',
   copy: 'M9 9h11v12H9zM6 16H4V3h11v3',

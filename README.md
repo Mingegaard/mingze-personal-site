@@ -7,7 +7,7 @@
 | 页面 | 交互 |
 | --- | --- |
 | [Chat](https://gaomingze.com/#chat) | 和我的 AI 分身对话。输入框上方的像素强度条可以切换五档推理强度，默认选中 Medium。项目和聊天记录保存在当前浏览器。 |
-| [Works](https://gaomingze.com/#works) | 按方向筛选 8 个项目。桌面可在目录和画廊间切换，[站内案例](https://gaomingze.com/#works/palmtrack)提供中英文章节、可放大的原型图和视频演示。 |
+| [Works](https://gaomingze.com/#works) | ASCII 画廊按方向筛选 8 个项目，鼠标悬停或手机滚动可预览原图。[站内案例](https://gaomingze.com/#works/palmtrack)提供中英文章节、可放大的原型图和视频演示。 |
 | [Publications](https://gaomingze.com/#publications) | 查看论文、作者和发表出处，打开 PDF 或复制引用。[Google Scholar](https://scholar.google.com/citations?user=p05ZFekAAAAJ) 收录情况以个人主页为准。 |
 | [Snaps](https://gaomingze.com/#snaps) | 浏览登山、骑行和旅行照片。打开大图后可滑动或按方向键切换，Esc 关闭。 |
 | [Token activity](https://gaomingze.com/#profile) | 按天、按周或累计查看我公开的 Codex 用量。图表读取仓库里的聚合快照，更新日期取决于最近一次发布。 |
