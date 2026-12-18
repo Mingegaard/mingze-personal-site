@@ -40,7 +40,7 @@ test('each work has its own route, bilingual summary and local gallery', async (
 
 test('every chapter has bilingual content, its own images and playable media files', async () => {
   const files = new Set();
-  const counts = [];
+  const counts = {};
   const checkMovie = async path => {
     assert.match(path, /^works\/[a-z0-9-]+\.mp4$/);
     assert.ok((await stat(new URL('../public/' + path, import.meta.url))).size > 1024);
@@ -75,9 +75,18 @@ test('every chapter has bilingual content, its own images and playable media fil
         }
       }
     }
-    counts.push([story.sections.length, files.size - start]);
+    counts[id] = [story.sections.length, files.size - start];
   }
-  assert.deepEqual(counts, [[9,23], [10,21], [9,18], [8,19], [3,2], [2,4], [3,5], [3,3]]);
+  assert.deepEqual(counts, {
+    'egopoint-bench': [3, 2],
+    wristp2: [10, 21],
+    palmtrack: [9, 23],
+    pebbl: [9, 18],
+    eatinter: [8, 19],
+    'beyond-qomolangma': [2, 4],
+    alibaba: [3, 5],
+    'mercedes-benz': [3, 3],
+  });
 });
 
 test('paper links resolve to a project on this site', () => {

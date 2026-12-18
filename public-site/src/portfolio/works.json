@@ -1,19 +1,18 @@
 [
   {
-    "id": "palmtrack",
-    "title": "PalmTrack",
+    "id": "egopoint-bench",
+    "title": "EgoPoint-Bench",
     "tags": [
-      "SoftEng",
-      "Hardware"
+      "AI"
     ],
-    "year": 2025,
-    "summary": "A wrist camera turns your palm into a touchpad for tapping, dragging and writing.",
-    "summaryZh": "一枚腕上摄像头，让手掌成为可以点击、拖动和书写的触控板。",
-    "cover": "works/palmtrack.webp",
-    "width": 1280,
-    "height": 720,
-    "coverAlt": "A fingertip touches a palm above the PalmTrack wrist camera.",
-    "video": "https://youtube.com/watch?v=f1m1_i0iomc"
+    "year": 2026,
+    "summary": "A benchmark tests whether AI can tell which object someone points to in a first-person view.",
+    "summaryZh": "通过第一视角画面，评测 AI 能否分辨手指指向的物体。",
+    "cover": "works/egopoint-bench.webp",
+    "width": 1376,
+    "height": 768,
+    "coverAlt": "A person in a headset points at an object in front of them.",
+    "video": "https://aclanthology.org/2026.findings-acl.838.mp4"
   },
   {
     "id": "wristp2",
@@ -30,6 +29,22 @@
     "height": 768,
     "coverAlt": "A hand reaches toward a polygonal model of another hand.",
     "video": "https://youtube.com/watch?v=YpAovtPCKt0"
+  },
+  {
+    "id": "palmtrack",
+    "title": "PalmTrack",
+    "tags": [
+      "SoftEng",
+      "Hardware"
+    ],
+    "year": 2025,
+    "summary": "A wrist camera turns your palm into a touchpad for tapping, dragging and writing.",
+    "summaryZh": "一枚腕上摄像头，让手掌成为可以点击、拖动和书写的触控板。",
+    "cover": "works/palmtrack.webp",
+    "width": 1280,
+    "height": 720,
+    "coverAlt": "A fingertip touches a palm above the PalmTrack wrist camera.",
+    "video": "https://youtube.com/watch?v=f1m1_i0iomc"
   },
   {
     "id": "pebbl",
@@ -62,21 +77,6 @@
     "height": 768,
     "coverAlt": "A person adjusts an earbud while eating a sandwich.",
     "video": null
-  },
-  {
-    "id": "egopoint-bench",
-    "title": "EgoPoint-Bench",
-    "tags": [
-      "AI"
-    ],
-    "year": 2026,
-    "summary": "A benchmark tests whether AI can tell which object someone points to in a first-person view.",
-    "summaryZh": "通过第一视角画面，评测 AI 能否分辨手指指向的物体。",
-    "cover": "works/egopoint-bench.webp",
-    "width": 1376,
-    "height": 768,
-    "coverAlt": "A person in a headset points at an object in front of them.",
-    "video": "https://aclanthology.org/2026.findings-acl.838.mp4"
   },
   {
     "id": "beyond-qomolangma",
