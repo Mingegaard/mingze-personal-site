@@ -403,31 +403,45 @@
 .snap-sheet .folio-frame { min-width: 0; width: 100%; border-radius: 10px; cursor: zoom-in; background: var(--frame); }
 .snap-sheet .folio-frame img { height: auto; }
 .snap-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.snap-spread[data-spread=graduation] > [data-portrait] img { position: absolute; inset: 0; height: 100%; }
 
 @container (min-width: 540px) {
-  .snap-spread[data-spread=graduation] { grid-template-columns: 1.13fr 1fr; }
-  .snap-spread[data-spread=robots] { grid-template-columns: 8fr 8fr 9fr; }
+  /* Share four tracks across the opening pair and the four photos below.
+     The last track fits both the 2:3 portrait and the 3:2 stage photo. */
+  .snap-sheet[data-view=gallery] { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.14fr; }
+  .snap-sheet[data-view=gallery] .snap-spread { grid-column: 1 / -1; }
+  .snap-spread:is([data-spread=graduation], [data-spread=robots]) { display: contents; }
+  .snap-sheet[data-view=gallery] [data-spread=graduation] > :first-child { grid-column: span 3; }
+  .snap-spread[data-spread=portraits] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .snap-spread[data-spread=cycling] { grid-template-columns: 1fr 1fr 1.536fr; }
+  .snap-spread[data-spread=road] { grid-template-columns: 1.536fr 1fr 1fr; }
+  .snap-spread:is([data-spread=cycling], [data-spread=road]) {
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+  }
+  .snap-sheet[data-view=gallery] :is([data-spread=cycling], [data-spread=road]) > [data-portrait] {
+    grid-row: span 2;
+  }
   .snap-spread[data-spread=diving] { grid-template-columns: 1fr 1.55fr; }
   .snap-spread[data-spread=ridge] { grid-template-columns: 2.08fr 1fr; }
-  .snap-spread:is([data-spread=sky], [data-spread=portraits], [data-spread=valley]) {
+  .snap-spread:is([data-spread=sky], [data-spread=valley]) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .snap-sheet[data-view=gallery] .snap-spread[data-spread=graduation] > :nth-child(2),
   .snap-sheet[data-view=gallery] .snap-spread[data-spread=diving] > :last-child { grid-area: 1 / 2 / 3 / 3; }
   .snap-sheet[data-view=gallery] .snap-spread[data-spread=ridge] > :first-child { grid-area: 1 / 1 / 3 / 2; }
-  .snap-sheet[data-view=gallery] .snap-spread[data-spread=valley] > [data-portrait] { grid-row: span 3; }
-  .snap-spread[data-spread=graduation] > :nth-child(2) img,
+  .snap-spread[data-spread=robots] > :last-child img,
   .snap-spread[data-spread=diving] > :last-child img,
   .snap-spread[data-spread=ridge] > :first-child img,
-  .snap-spread[data-spread=valley] > [data-portrait] img {
+  .snap-spread:is([data-spread=cycling], [data-spread=road]) > [data-portrait] img {
     position: absolute;
     inset: 0;
     height: 100%;
   }
 }
 @container (width < 540px) {
-  .snap-sheet[data-view=gallery] .snap-spread[data-spread=graduation] { grid-template-columns: 1fr; }
+  .snap-spread[data-spread=graduation] { grid-template-columns: 1.1fr 1fr; }
+  .snap-sheet[data-view=gallery] [data-spread=graduation] > [data-portrait] { grid-area: 1 / 2 / 3 / 3; }
   .snap-sheet[data-view=gallery] .snap-spread:is([data-spread=robots], [data-spread=diving], [data-spread=valley]) > :last-child,
   .snap-sheet[data-view=gallery] .snap-spread:is([data-spread=ridge], [data-spread=sky]) > :first-child { grid-column: 1 / -1; }
   .snap-sheet .folio-frame { border-radius: 6px; }

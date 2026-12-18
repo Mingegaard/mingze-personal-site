@@ -175,6 +175,7 @@
     "thumb": "snaps/12-small.webp"
   },
   {
+    "spread": "cycling",
     "src": "snaps/13.webp",
     "width": 720,
     "height": 1280,
@@ -191,7 +192,6 @@
     "thumb": "snaps/14-small.webp"
   },
   {
-    "spread": "road",
     "src": "snaps/15.webp",
     "width": 1280,
     "height": 720,
@@ -208,6 +208,7 @@
     "thumb": "snaps/16-small.webp"
   },
   {
+    "spread": "road",
     "src": "snaps/17.webp",
     "width": 1280,
     "height": 720,
@@ -224,7 +225,6 @@
     "thumb": "snaps/18-small.webp"
   },
   {
-    "spread": "valley",
     "src": "snaps/19.webp",
     "width": 720,
     "height": 1280,
@@ -241,6 +241,7 @@
     "thumb": "snaps/20-small.webp"
   },
   {
+    "spread": "valley",
     "src": "snaps/21.webp",
     "width": 1280,
     "height": 720,
