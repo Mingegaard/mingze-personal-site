@@ -97,6 +97,7 @@ export function App() {
     return saved.length<=200&&CSS.supports('font-family',saved)?saved:'';
   });
   const [page, setPage] = useState(currentPage);
+  const chatActive = page === 'chat';
   const [{page: shownPage, entrance}, setView] = useState(() => ({page, entrance: null}));
   const [settings, setSettings] = useState(false);
   const [badgeOpen, setBadgeOpen] = useState(true);
@@ -126,7 +127,7 @@ export function App() {
   }, []);
   const openChat = useCallback(() => navigate('chat'), [navigate]);
   function enterChatFromNav() {
-    if (page === 'chat' && badgeOpen) setBadgeDropRevision(revision => revision + 1);
+    if (chatActive && badgeOpen) setBadgeDropRevision(revision => revision + 1);
     openChat();
   }
   const startChat = () => { store.newChat(); navigate('chat'); };
@@ -203,9 +204,9 @@ export function App() {
           <button type="button" className="site-icon-button site-collapse" aria-label={t('collapseSidebar')} title={t('collapseSidebar')} aria-hidden={!wide} tabIndex={wide ? 0 : -1} onClick={collapseSidebar}><Icon kind="sidebar" size={18}/></button>
         </header>
         <nav className="site-navigation" aria-label={t('navigation')}>
-          <div className="chat-nav-row">
-            <button type="button" className="site-nav-button" aria-current={page === 'chat' ? 'page' : undefined} title={t('chatPage')} aria-label={t('chatPage')} onClick={enterChatFromNav}><BadgeIcon kind="chat"/><span>{t('chatPage')}</span></button>
-            <button className="site-icon-button" type="button" disabled={!wide} aria-hidden={!wide} aria-label={t('newChat')} title={t('newChat')} onClick={startChat}><BadgeIcon kind="plus"/></button>
+          <div className={chatActive ? 'chat-nav-row' : undefined}>
+            <button type="button" className="site-nav-button" aria-current={chatActive ? 'page' : undefined} title={t('chatPage')} aria-label={t('chatPage')} onClick={enterChatFromNav}><BadgeIcon kind="chat"/><span>{t('chatPage')}</span></button>
+            {chatActive && <button className="site-icon-button" type="button" disabled={!wide} aria-hidden={!wide} aria-label={t('newChat')} title={t('newChat')} onClick={startChat}><BadgeIcon kind="plus"/></button>}
           </div>
           {portfolioPages.map(key => <a key={key} className="site-nav-button" href={'#' + key}
             aria-current={page === key ? 'page' : undefined} title={wide ? undefined : labels[key]} aria-label={labels[key]}
@@ -218,7 +219,11 @@ export function App() {
           <button type="button" className="site-nav-button" aria-current={page === 'profile' ? 'page' : undefined} onClick={() => navigate('profile')} title={wide ? undefined : t('profile')} aria-label={t('profile')}><ProfileIcon/><span>{t('profile')}</span></button>
           <button type="button" className="site-nav-button" aria-current={page === 'guestbook' ? 'page' : undefined} onPointerEnter={() => {void api.prefetchList();}} onFocus={() => {void api.prefetchList();}} onPointerDown={() => {void api.prefetchList();}} onClick={() => navigate('guestbook')} title={wide ? undefined : t('guestbook')} aria-label={t('guestbook')}><GuestbookIcon/><span>{t('guestbook')}</span></button>
         </nav>
-        <div className="site-history" aria-hidden={!wide} inert={wide ? undefined : ''}><ChatHistory store={store} t={t} wide open={openChat}/></div>
+        {chatActive && (
+          <div className="site-history" aria-hidden={!wide} inert={wide ? undefined : ''}>
+            <ChatHistory store={store} t={t} wide open={openChat}/>
+          </div>
+        )}
         <button type="button" ref={settingsOpener} className="site-nav-button site-settings-trigger" onClick={() => setSettings(true)} title={wide ? undefined : t('settings')} aria-label={t('settings')}><Icon kind="settings"/><span>{t('settings')}</span></button>
       </aside>
       <div className="site-pane-frame" aria-hidden="true"/>

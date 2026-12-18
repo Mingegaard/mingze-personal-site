@@ -152,6 +152,7 @@ button,input,textarea,select{font-family:inherit}button{touch-action:manipulatio
 }
 .site-history > .personal-chat-history { flex: 1; min-width: 232px; }
 .site-settings-trigger { margin-top: 6px; flex: none; color: var(--dsw-alias-label-secondary); }
+.site-navigation + .site-settings-trigger { margin-top: auto; }
 .site-shell[data-wide=false] .site-nav-button span { width: 0; }
 .site-shell[data-wide=false] .site-brand { width: 24px; }
 .site-shell[data-wide=false] .site-wordmark { opacity: 0; }
