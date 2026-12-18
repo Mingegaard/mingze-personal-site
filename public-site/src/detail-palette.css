@@ -1,4 +1,12 @@
+.profile-view-switch { flex-wrap: wrap; row-gap: 2px; }
 .profile-view-switch button[aria-pressed=true] { font-weight: 600; }
+.profile-stats > div { overflow-wrap: anywhere; }
+.profile-stats strong { text-wrap: balance; }
+@container (max-width: 270px) {
+  .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .profile-stats > div:first-child { grid-column: 1 / -1; }
+  .profile-stats > div:nth-child(even) { border-left: 0; }
+}
 
 .personal-guestbook {
   --guestbook-ink: var(--dsw-alias-label-primary);

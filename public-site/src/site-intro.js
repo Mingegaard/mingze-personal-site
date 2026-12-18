@@ -1,4 +1,5 @@
 import {attachSurface} from './BioTexture.jsx';
+import './type.css';
 import './bio-texture.css';
 
 const intro = document.getElementById('site-intro');

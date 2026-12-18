@@ -95,7 +95,7 @@
   border-radius: 4px;
   background: var(--dsw-alias-interactive-bg-hover);
   color: var(--dsw-alias-label-secondary);
-  font: 500 10px/1 ui-monospace, monospace;
+  font: 500 11px/1 var(--site-text);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
@@ -217,13 +217,14 @@
 }
 @container (max-width: 455px) {
   .chat-composer-shell .personal-effort-menu[data-inline] {
-    grid-template-columns: minmax(0, 1fr) minmax(88px, 43%);
+    /* Keep room for the full effort label and its help button. */
+    grid-template-columns: minmax(0, 1fr) clamp(88px, 100% - 158px, 43%);
     gap: 8px;
     padding: 7px 19px 7px 11px;
   }
   .personal-effort-menu[data-inline] .personal-effort-heading { flex-direction: column; align-items: flex-start; font-size: 12px; gap: 0; }
 }
-@container (max-width: 250px) {
+@container (max-width: 274px) {
   .chat-composer-shell .personal-effort-menu[data-inline] {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
