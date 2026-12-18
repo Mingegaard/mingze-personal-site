@@ -2,29 +2,28 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { prepareSpeechClip, followSpeech, followText } from './speech-mouth.js';
 
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
-const textOnly = import.meta.env.MODE === 'github-pages' ||
-  !(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
+const textOnly = !(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
+const cloud = import.meta.env.MODE === 'github-pages';
 const localPreview = import.meta.env.MODE === 'local-preview';
 const idle = {status: 'idle', error: null};
 const serverErrors = new Set(['voice-unconfigured', 'voice-auth', 'voice-balance', 'voice-limit',
   'voice-unavailable', 'voice-upstream', 'busy', 'timeout']);
 
-// The full preview always mounts the speech API. Pages is static. Only
-// deployments with an unknown backend need to probe it, once per app.
-export function useSpeechAvailability() {
+// Pages receives audio with the chat response. The local server uses its own API.
+export function useSpeechAvailability(api) {
   const [available, setAvailable] = useState(!textOnly && localPreview);
   useEffect(() => {
     if (textOnly || localPreview) return;
     const controller = new AbortController();
-    fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })
+    const probe = cloud ? api.speechStatus(controller.signal) :
+      fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })
       .then(response => response.ok && response.headers.get('content-type')?.includes('application/json')
-        ? response.json() : null)
-      .then(status => {
-        if (!controller.signal.aborted) setAvailable(status?.configured === true);
-      })
-      .catch(() => {});
+        ? response.json() : null);
+    probe.then(status => {
+      if (!controller.signal.aborted) setAvailable(status?.configured === true);
+    }).catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [api]);
   return available;
 }
 
@@ -51,7 +50,7 @@ function speechChunks(text) {
   return parts.filter(Boolean);
 }
 
-async function loadClip(text, context, signal) {
+async function requestLocalAudio(text, signal) {
   const response = await fetch('/api/personal-speech', {
     method: 'POST', signal, credentials: 'same-origin',
     headers: {'Content-Type': 'application/json', Accept: 'audio/mpeg'},
@@ -64,7 +63,18 @@ async function loadClip(text, context, signal) {
     throw new Error(code);
   }
   if (!response.headers.get('content-type')?.startsWith('audio/')) throw new Error('voice-unconfigured');
-  const bytes = await response.arrayBuffer();
+  return response.arrayBuffer();
+}
+
+function decodeHex(hex) {
+  if (Uint8Array.fromHex) return Uint8Array.fromHex(hex).buffer;
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(2 * i, 2 * i + 2), 16);
+  return bytes.buffer;
+}
+
+async function loadClip(text, context, signal, audioHex) {
+  const bytes = cloud ? decodeHex(audioHex) : await requestLocalAudio(text, signal);
   const [poses, buffer] = await Promise.all([
     prepareSpeechClip(bytes.slice(0), signal), context.decodeAudioData(bytes),
   ]);
@@ -137,7 +147,7 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
       }
       signal.throwIfAborted();
       if (context.state !== 'running') throw new Error('playback-blocked');
-      const load = index => loadClip(job.parts[index], context, signal).then(clip => ({clip}), error => ({error}));
+      const load = index => loadClip(job.parts[index], context, signal, job.audioHex).then(clip => ({clip}), error => ({error}));
       while (job.index < job.parts.length) {
         signal.throwIfAborted();
         if (!job.clip) {
@@ -173,18 +183,19 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
       report({status: 'error', error: code});
     }
   }
-  function presentReply(text, reveal) {
-    const parts = speechChunks(text);
+  function presentReply(text, reveal, speech) {
+    const parts = cloud ? [text] : speechChunks(text);
     if (document.hidden || !parts.length) { reveal(); return; }
-    current = {parts, index: 0, reveal, controller: new AbortController()};
-    if (voiceAvailable) {
+    current = {parts, index: 0, reveal, controller: new AbortController(), audioHex: speech?.audioHex};
+    if (voiceAvailable && (!cloud || speech?.audioHex)) {
       void read(current);
     } else {
       followText(parts.join(' '), current.controller.signal);
       reveal();
+      if (cloud && soundOn && speech?.error) report({status: 'error', error: 'voice-unavailable', retryable: false});
     }
   }
-  const detachPresenter = store.presentNewRepliesWith(presentReply);
+  const detachPresenter = store.presentNewRepliesWith(presentReply, () => cloud && voiceAvailable && soundOn);
   if (previous.busy) prime();
   const unsubscribe = store.subscribe(() => {
     const before = previous;

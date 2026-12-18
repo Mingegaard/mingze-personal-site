@@ -1,6 +1,7 @@
 import { ApiError, cors, failure, json, readJson, visitorHash, requestHash } from '../_shared/http.ts';
 import type { Env, Rpc } from '../_shared/http.ts';
 import { parseWebsiteReply, websiteSystemPrompt } from './reply.mjs';
+import { speakAnswer } from './speech.ts';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-flash';
@@ -19,6 +20,9 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
     try {
       headers = cors(request, env);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+      if (request.method === 'GET' && new URL(request.url).searchParams.get('action') === 'speech-status') {
+        return json({ configured: Boolean(env('MINIMAX_API_KEY')?.trim() && env('MINIMAX_VOICE_ID')?.trim()) }, headers);
+      }
       if (request.method !== 'POST') throw new ApiError(405, 'method');
       const input = await readJson(request, 80000);
       const requestedModel = input?.model ?? MODEL, requestedEffort = input?.reasoningEffort ?? 'medium';
@@ -57,7 +61,9 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
       const usage = Object.fromEntries(usageFields
         .filter(field => Number.isSafeInteger(result?.usage?.[field]) && result.usage[field] >= 0)
         .map(field => [field, result.usage[field]]));
-      return json({ ...reply, ...(Object.keys(usage).length ? { usage } : {}) }, headers);
+      const speech = input.speech === true && !request.signal.aborted
+        ? await speakAnswer(reply.content, env, fetchImpl, request.signal) : undefined;
+      return json({ ...reply, speech, ...(Object.keys(usage).length ? { usage } : {}) }, headers);
     } catch (error) {
       if (!(error instanceof ApiError) && upstreamSignal) {
         if (request.signal.aborted) error = new ApiError(499, 'cancelled');

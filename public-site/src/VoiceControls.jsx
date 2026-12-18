@@ -27,7 +27,7 @@ export function VoiceControls({ t, speech, soundOn, onToggleSound }) {
     </button>
     {statusLabel && <div className="site-voice-feedback">
       <span className="site-voice-status" role="status">{t(statusLabel)}</span>
-      {speech.error && <button className="site-voice-link" type="button" onClick={speech.retry}>{t('voiceRetry')}</button>}
+      {speech.error && speech.retryable !== false && <button className="site-voice-link" type="button" onClick={speech.retry}>{t('voiceRetry')}</button>}
     </div>}
   </>;
 }

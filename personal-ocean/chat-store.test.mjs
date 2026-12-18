@@ -34,6 +34,33 @@ test('new replies wait for their own playback while saved history remains readab
   store.dispose();
 });
 
+test('a speaker requests audio only when enabled and never saves it to history', async t => {
+  const storage = storageFor(t);
+  const requests = [], playback = [];
+  let enabled = true;
+  const store = createChatStore({requestChat: async request => {
+    requests.push(request);
+    return {content:'Answer', ...(request.speech ? {speech:{audioHex:'fffb9064'}} : {})};
+  }});
+  t.after(() => store.dispose());
+  const detach = store.presentNewRepliesWith((text, reveal, speech) => {
+    playback.push(speech);
+    reveal();
+  }, () => enabled);
+  store.draft('Hello');
+  await store.send();
+  enabled = false;
+  store.draft('Muted');
+  await store.send();
+  detach();
+  enabled = true;
+  store.draft('No presenter');
+  await store.send();
+  assert.deepEqual(requests.map(request => request.speech), [true, undefined, undefined]);
+  assert.deepEqual(playback, [{audioHex:'fffb9064'}, undefined]);
+  assert.doesNotMatch(JSON.stringify([...storage.values(),store.getSnapshot(),requests]), /audioHex|fffb9064/);
+});
+
 test('a follow-up stays with its reply across reload and only enters history when sent by the user', async t => {
   storageFor(t);
   const content = 'I built a wearable prototype.';

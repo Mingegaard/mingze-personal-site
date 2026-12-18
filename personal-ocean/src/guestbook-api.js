@@ -153,6 +153,7 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       invalidate(parentId);
       return result;
     },
+    speechStatus:signal=>call('personal-chat',{query:{action:'speech-status'},signal}),
     requestChat:({signal,...body})=>write('personal-chat',body,signal),
   };
 }

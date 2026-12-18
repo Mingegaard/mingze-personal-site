@@ -52,7 +52,7 @@ npm run preview:local
 
 ## 发布与维护
 
-GitHub Pages 托管静态网站，线上对话和留言分别由 Supabase 的 `personal-chat` 和 `guestbook` 函数处理。正式站根据回答文字生成无声口型，可通过输入框左下方的笑脸按钮开关。本地完整预览支持克隆语音，口型跟随音轨同步。[前端与语音说明](public-site/README.md)
+GitHub Pages 托管静态网站，线上对话和留言分别由 Supabase 的 `personal-chat` 和 `guestbook` 函数处理。配置好服务端语音后，输入框左下角的喇叭控制声音，设置里的自动朗读开关控制是否跟读新回复。口型跟随音轨同步。语音未配置时，人物根据文字做无声口型。[前端与语音说明](public-site/README.md)
 
 1. 在仓库 **Settings → Pages** 中选择 **GitHub Actions** 作为发布来源。
 2. 在 **Settings → Secrets and variables → Actions → Variables** 中设置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`。这两个值会进入浏览器构建。

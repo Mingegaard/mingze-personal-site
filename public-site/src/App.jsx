@@ -72,7 +72,6 @@ export function App() {
     savedPreference(preferences.sound, savedPreference('personal-ocean.site.read-replies', 'on')) !== 'off'
   );
   const [autoReadReplies, setAutoReadReplies] = useState(() => savedPreference(preferences.autoRead, 'on') !== 'off');
-  const voiceAvailable = useSpeechAvailability();
   const [desktopWide, setDesktopWide] = useState(() => savedPreference(preferences.sidebar, 'wide') === 'wide');
   const [smallScreen, setSmallScreen] = useState(() => matchMedia('(max-width: 759px)').matches);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -111,6 +110,7 @@ export function App() {
   const settingsOpener = useRef(null);
   const [usageRevision, setUsageRevision] = useState(0);
   const api = useMemo(() => createGuestbookApi({ url: import.meta.env.VITE_SUPABASE_URL, publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }), []);
+  const voiceAvailable = useSpeechAvailability(api);
   const store = useHarnessChat(api);
   const t = useMemo(() => translator(dictionaries, locale), [locale]);
   const guestbookT = useMemo(() => translator(guestbookLocales, locale), [locale]);

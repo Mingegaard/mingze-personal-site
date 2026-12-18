@@ -58,7 +58,7 @@ export function followSpeech(poses, elapsed) {
   };
 }
 
-// Static hosting has no audio track. Use syllable-sized movements with
+// For muted or unavailable audio, use syllable-sized movements with
 // distinct closures and pauses, without substituting a browser TTS voice.
 export function followText(text, signal) {
   const cues = [];

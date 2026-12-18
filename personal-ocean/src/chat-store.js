@@ -48,10 +48,11 @@ export function createChatStore({requestChat} = {}) {
   const store = {
     getSnapshot: () => state,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
-    presentNewRepliesWith(present) {
-      replyPresenter = present;
+    presentNewRepliesWith(present, wantsSpeech) {
+      const presenter = {present, wantsSpeech};
+      replyPresenter = presenter;
       return () => {
-        if (replyPresenter !== present) return;
+        if (replyPresenter !== presenter) return;
         replyPresenter = null;
         if (state.pendingReply) publish({pendingReply:null}, false);
       };
@@ -164,7 +165,8 @@ export function createChatStore({requestChat} = {}) {
         }
         let result;
         if (requestChat) {
-          result = await requestChat({messages,...chat.selection,signal:pending.signal});
+          const speech = replyPresenter?.wantsSpeech?.() ? {speech:true} : {};
+          result = await requestChat({messages,...chat.selection,...speech,signal:pending.signal});
         } else {
           const response = await fetch('/api/personal-chat', {method:'POST',credentials:'same-origin',
             headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,...chat.selection}),signal:pending.signal});
@@ -176,7 +178,7 @@ export function createChatStore({requestChat} = {}) {
         const reply = {role:'assistant',content:result.content};
         const followUp = typeof result.followUp === 'string' ? result.followUp.trim() : '';
         if (followUp) reply.followUp = followUp;
-        const present = replyPresenter;
+        const present = replyPresenter?.present;
         // Persist the completed answer immediately. Only its first appearance
         // in the current view waits for the presenter.
         publish({
@@ -185,7 +187,8 @@ export function createChatStore({requestChat} = {}) {
         });
         if (present && state.pendingReply === reply) {
           const reveal = () => { if (state.pendingReply === reply) publish({pendingReply:null}, false); };
-          try { present(reply.content, reveal); } catch { reveal(); }
+          // Audio belongs only to this playback, never to local storage or model history.
+          try { present(reply.content, reveal, result.speech); } catch { reveal(); }
         }
       } catch (error) {
         if (controller !== pending) return;

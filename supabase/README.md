@@ -7,6 +7,7 @@
 - `ALLOWED_ORIGINS`：逗号分隔的完整 Origin，例如 `https://gaomingze.com,https://www.gaomingze.com,http://127.0.0.1:3080`；不要包含 URL 路径。
 - `REQUEST_HASH_SALT`：至少 32 字符的随机服务端秘密，用于请求来源摘要。
 - `PERSONAL_DEEPSEEK_API_KEY`：DeepSeek 官方 API 密钥，只设置为函数秘密。
+- 可选的 `MINIMAX_API_KEY` 和 `MINIMAX_VOICE_ID` 只在 Supabase Edge Function Secrets 中配置。不要将它们写入仓库、构建变量或浏览器。
 - `AI_DAILY_REQUEST_LIMIT`：全站每天最多请求数，默认 50，支持 1–500。
 - `AI_DAILY_TOKEN_LIMIT`：每天保守 Token 预算，默认 500000，支持 1–2000000。每次按输入 UTF-8 字节数和输出上限预留，失败也保留预留额度，故不是账单的实际 Token 用量。
 
@@ -34,7 +35,9 @@
 
 回复格式为 `{content, followUp?, usage?}`。`content` 用于展示和朗读。模型在同一次请求里生成一句简短的 `followUp`，供访客在输入框中按 Tab 或点按提示键填入。追问只在访客发送后进入下一轮请求。模型返回纯文本或缺少有效追问时，界面仍显示正文，保留访客自己的草稿。
 
-GitHub Pages 工作流只发布静态页面。修改 `functions/personal-chat/handler.ts` 或 `reply.mjs` 后，需要单独部署 Supabase 的 `personal-chat`，保留线上配置与个人资料。部署后在正式站发一条简短问题，核对接口返回的 `followUp` 与空输入框里的提示一致，按 Tab 后内容可编辑且不会自动发送。这一步使用一次正常对话额度。
+`GET personal-chat?action=speech-status` 只返回语音配置是否齐全，不调用模型或合成服务。开启声音和自动朗读后，网页在聊天请求中附带 `speech: true`。服务端在同一次限额预留内，仅将模型回答正文交给 MiniMax，以 1.3 倍速合成，返回 `speech.audioHex`。每次合成会消耗语音额度。语音失败时保留正文和追问，并返回 `speech.error`。前端不会把音频写入聊天历史。
+
+GitHub Pages 工作流只发布静态页面。修改 `functions/personal-chat/` 下的代码后，需要单独部署 Supabase 的 `personal-chat`，保留线上配置与个人资料。部署后在正式站发一条简短问题，核对接口返回的 `followUp` 与空输入框里的提示一致，按 Tab 后内容可编辑且不会自动发送。这一步使用一次正常对话额度。
 
 `usage` 只包含供应商返回的非负安全整数计数：`prompt_tokens`、`completion_tokens`、`total_tokens`、`prompt_cache_hit_tokens`、`prompt_cache_miss_tokens`。110 秒上游超时返回 `timeout` (504)，网络不可达返回 `upstream-unreachable` (502)，不自动重试付费请求或透传供应商错误详情。
 

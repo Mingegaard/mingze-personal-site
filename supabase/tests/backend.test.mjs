@@ -253,3 +253,83 @@ test('blocked identities and idempotency conflicts have distinct statuses rather
     assert.deepEqual(await response.json(), { error: code });
   }
 });
+
+const voiceEnv = name => ({ MINIMAX_API_KEY: 'mock-key', MINIMAX_VOICE_ID: 'mock-voice' })[name] ?? env(name);
+const voiceRequest = { messages: [{ role: 'user', content: 'What did you make?' }], speech: true };
+const answer = { content: 'A **small** [demo](https://example.org).', followUp: 'How did it work?', usage: { total_tokens: 42 } };
+const voiceEndpoint = 'https://api.minimax.cn/v1/t2a_v2';
+
+async function mockChat(input, { environment = voiceEnv, synthesize, chatFailed = false } = {}) {
+  const events = [];
+  let voiceOptions;
+  const handler = createChatHandler({ env: environment, profile: 'test profile',
+    rpc: async name => { events.push(name); return id(1); },
+    fetchImpl: async (url, options) => {
+      if (url === 'https://api.deepseek.com/chat/completions') {
+        events.push('chat');
+        if (chatFailed) return new Response(null, { status: 502 });
+        const content = JSON.stringify({ answer: answer.content, followUp: answer.followUp });
+        return Response.json({ choices: [{ message: { content } }], usage: answer.usage });
+      }
+      events.push(url);
+      voiceOptions = options;
+      return synthesize ? synthesize() : Response.json({ base_resp: { status_code: 0 }, data: { audio: 'fffb9064' } });
+    },
+  });
+  const response = await handler(req(input));
+  return { status: response.status, body: await response.json(), events, voiceOptions };
+}
+
+test('speech status exposes only availability without a visitor or paid request', async () => {
+  for (const environment of [env, voiceEnv]) {
+    const handler = createChatHandler({ env: environment, profile: 'test profile',
+      rpc: assert.fail, fetchImpl: assert.fail });
+    const query = '?action=speech-status';
+    const response = await handler(req(null, { query, headers: { 'X-Visitor-Token': '' } }));
+    assert.deepEqual(await response.json(), { configured: environment === voiceEnv });
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal((await handler(req(null, { query, headers: { Origin: 'https://another.example' } }))).status, 403);
+  }
+});
+
+test('speech uses only the formatted answer and server voice settings within the chat reservation', async () => {
+  const { status, body, events, voiceOptions } = await mockChat({
+    ...voiceRequest, text: 'Untrusted input', voice_setting: { voice_id: 'other', speed: 2 }, api_key: 'other',
+  });
+  assert.equal(status, 200);
+  assert.deepEqual(events, ['site_reserve_ai_request', 'chat', voiceEndpoint, 'site_finish_ai_request']);
+  assert.deepEqual(body, { ...answer, speech: { audioHex: 'fffb9064' } });
+  assert.equal(new Headers(voiceOptions.headers).get('Authorization'), 'Bearer mock-key');
+  const payload = JSON.parse(voiceOptions.body);
+  assert.equal(payload.text, 'A small demo.');
+  assert.equal(payload.model, 'speech-2.8-hd');
+  assert.equal(payload.voice_setting.voice_id, 'mock-voice');
+  assert.equal(payload.voice_setting.speed, 1.3);
+});
+
+test('speech requires an explicit boolean opt-in and a successful chat answer', async () => {
+  for (const speech of [undefined, false, 'true', { text: 'Untrusted input' }]) {
+    const { body, events } = await mockChat({ ...voiceRequest, speech });
+    assert.deepEqual(body, answer);
+    assert.deepEqual(events, ['site_reserve_ai_request', 'chat', 'site_finish_ai_request']);
+  }
+  assert.deepEqual((await mockChat({ speech: true, text: 'Untrusted input' })).events, []);
+  const failed = await mockChat(voiceRequest, { chatFailed: true });
+  assert.equal(failed.status, 502);
+  assert.deepEqual(failed.events, ['site_reserve_ai_request', 'chat', 'site_finish_ai_request']);
+});
+
+test('missing settings, timeouts and speech errors preserve the text reply without leaking details or retrying', async () => {
+  for (const options of [
+    { environment: env },
+    { synthesize: () => { throw new DOMException('private provider detail', 'TimeoutError'); } },
+    { synthesize: () => Response.json({ base_resp: { status_code: 1004, status_msg: 'private provider detail' } }) },
+    { synthesize: () => Response.json({ base_resp: { status_code: 0 }, data: { audio: 'not hex' } }) },
+  ]) {
+    const { status, body, events } = await mockChat(voiceRequest, options);
+    assert.equal(status, 200);
+    assert.deepEqual(events, ['site_reserve_ai_request', 'chat', ...(options.synthesize ? [voiceEndpoint] : []), 'site_finish_ai_request']);
+    assert.match(body.speech.error, /^voice-(unconfigured|upstream|timeout|auth)$/);
+    assert.deepEqual(body, { ...answer, speech: { error: body.speech.error } });
+  }
+});
