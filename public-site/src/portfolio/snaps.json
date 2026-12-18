@@ -1,22 +1,6 @@
 [
   {
-    "spread": "graduation",
-    "src": "snaps/degree-ceremony.webp",
-    "width": 1179,
-    "height": 655,
-    "alt": "A professor turns a graduate’s tassel at Tsinghua University’s 2026 degree ceremony",
-    "altZh": "清华大学 2026 年学位授予仪式上，老师为毕业生拨穗",
-    "thumb": "snaps/degree-ceremony-small.webp"
-  },
-  {
-    "src": "snaps/tsinghua-gate.webp",
-    "width": 1280,
-    "height": 1920,
-    "alt": "A graduate in an academic gown seated by the Tsinghua Garden gate under leafy branches",
-    "altZh": "树荫下，身穿学位服的毕业生坐在清华园二校门前的石栏上",
-    "thumb": "snaps/tsinghua-gate-small.webp"
-  },
-  {
+    "spread": "robots",
     "src": "snaps/festival-selfie.webp",
     "width": 1706,
     "height": 1279,
@@ -25,7 +9,6 @@
     "thumb": "snaps/festival-selfie-small.webp"
   },
   {
-    "spread": "robots",
     "src": "snaps/robot-audience.webp",
     "width": 1706,
     "height": 1279,
