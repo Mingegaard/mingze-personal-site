@@ -120,6 +120,14 @@ test('co-first credits match the listed authors without altering citation names'
     ['10.48550/arXiv.2610.10370']);
 });
 
+test('advisor marks match full names and stay out of citation text', () => {
+  const advisors = new Set(['Yuntao Wang', 'Yuanchun Shi', 'Jianjiang Feng', 'Jie Zhou']);
+  for (const paper of papers) {
+    assert.deepEqual(paper.advisors ?? [], paper.authors.filter(name => advisors.has(name)), paper.doi);
+    assert.doesNotMatch(paper.authors.join(', '), /†/);
+  }
+});
+
 test('photo contact sheet has matching, unique full-size images and previews', async () => {
   assert.equal(new Set(photos.map(photo => photo.src)).size, photos.length);
   for (const {src, thumb, width, height, alt, altZh} of photos) {

@@ -10,6 +10,12 @@ const coFirstLabel = {
   de: 'Geteilte Erstautorenschaft', es: 'Coautores principales', pt: 'Coautores principais',
   ru: 'Совместное первое авторство'
 };
+const advisorLabel = {
+  en: 'Advisor / corresponding author', zh: '导师 / 通讯作者', ja: '指導教員 / 責任著者',
+  fr: 'Encadrant / auteur correspondant', de: 'Betreuung / Korrespondenzautor',
+  es: 'Tutor / autor de correspondencia', pt: 'Orientador / autor correspondente',
+  ru: 'Научный руководитель / автор для переписки'
+};
 const citedBy = {
   en: 'Cited by', zh: '被引', ja: '被引用数', fr: 'Citations',
   de: 'Zitate', es: 'Citas', pt: 'Citações', ru: 'Цитирования'
@@ -71,7 +77,10 @@ export function Publications({labels, locale, pane}) {
     <Heading title={labels.publications} count={papers.length}>
       <External href={scholar}>Google Scholar</External>
     </Heading>
-    <p className="folio-meta paper-author-note"><span className="paper-star">*</span> {coFirstLabel[locale]}</p>
+    <p className="folio-meta paper-author-note">
+      <span><b className="paper-star">*</b> {coFirstLabel[locale]}</span>
+      <span><b className="paper-dagger">†</b> {advisorLabel[locale]}</span>
+    </p>
     <div className="paper-list">
       {papers.map(paper => <article className="paper" key={paper.doi}
         data-selected={selected && paper.work === selected ? '' : undefined}>
@@ -85,8 +94,10 @@ export function Publications({labels, locale, pane}) {
             const Author = name === 'Mingze Gao' ? 'strong' : 'span';
             return <React.Fragment key={name}>
               {i !== 0 && ', '}
-              <Author>{name}{paper.coFirstAuthors?.includes(name) &&
-                <sup className="paper-star" title={coFirstLabel[locale]}>*</sup>}</Author>
+              <Author>{name}
+                {paper.coFirstAuthors?.includes(name) && <sup className="paper-star" title={coFirstLabel[locale]}>*</sup>}
+                {paper.advisors?.includes(name) && <sup className="paper-dagger" title={advisorLabel[locale]}>†</sup>}
+              </Author>
             </React.Fragment>;
           })}</p>
           <div className="folio-actions">

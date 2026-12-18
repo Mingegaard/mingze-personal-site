@@ -1,6 +1,7 @@
 [
   {
     "title": "Do MLLMs Understand Pointing? Benchmarking and Enhancing Referential Reasoning in Egocentric Vision",
+    "advisors": ["Jianjiang Feng", "Jie Zhou"],
     "authors": [
       "Chentao Li",
       "Zirui Gao",
@@ -23,6 +24,7 @@
   {
     "title": "WristPP: A Wrist-Worn System for Hand Pose and Pressure Estimation",
     "coFirstAuthors": ["Ziheng Xi", "Zihang Ao"],
+    "advisors": ["Jianjiang Feng", "Jie Zhou"],
     "authors": [
       "Ziheng Xi",
       "Zihang Ao",
@@ -46,6 +48,7 @@
   {
     "title": "Earinter: A Closed-Loop System for Eating Pace Regulation with Just-in-Time Intervention Using Commodity Earbuds",
     "coFirstAuthors": ["Jun Fang", "Ka I. Chan", "Xiyuxing Zhang"],
+    "advisors": ["Yuntao Wang", "Yuanchun Shi"],
     "authors": [
       "Jun Fang",
       "Ka I. Chan",
@@ -71,6 +74,7 @@
   {
     "title": "PalmSpace: Towards a Versatile On-Palm Interaction Space through Unified Touch Modeling",
     "coFirstAuthors": ["Chentao Li", "Mingze Gao"],
+    "advisors": ["Jianjiang Feng", "Jie Zhou"],
     "authors": [
       "Chentao Li",
       "Mingze Gao",
@@ -91,6 +95,7 @@
   {
     "title": "Towards Wearable Opportunistic Crowdsensing for Open-Vocabulary Activity Data Collection Through User-Scheduled Trigger-Action Routines",
     "coFirstAuthors": ["Zeyu Wang", "Yingke Ding"],
+    "advisors": ["Yuanchun Shi", "Yuntao Wang"],
     "authors": [
       "Zeyu Wang",
       "Yingke Ding",
