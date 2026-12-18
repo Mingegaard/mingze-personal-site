@@ -1,5 +1,81 @@
 [
   {
+    "spread": "graduation",
+    "src": "snaps/degree-ceremony.webp",
+    "width": 1179,
+    "height": 655,
+    "alt": "A professor turns a graduate’s tassel at Tsinghua University’s 2026 degree ceremony",
+    "altZh": "清华大学 2026 年学位授予仪式上，老师为毕业生拨穗",
+    "thumb": "snaps/degree-ceremony-small.webp"
+  },
+  {
+    "src": "snaps/tsinghua-gate.webp",
+    "width": 1280,
+    "height": 1920,
+    "alt": "A graduate in an academic gown seated by the Tsinghua Garden gate under leafy branches",
+    "altZh": "树荫下，身穿学位服的毕业生坐在清华园二校门前的石栏上",
+    "thumb": "snaps/tsinghua-gate-small.webp"
+  },
+  {
+    "src": "snaps/festival-selfie.webp",
+    "width": 1706,
+    "height": 1279,
+    "alt": "Two people taking a selfie beside a large orange sphere",
+    "altZh": "两人在橙色球形装置旁自拍",
+    "thumb": "snaps/festival-selfie-small.webp"
+  },
+  {
+    "spread": "robots",
+    "src": "snaps/robot-audience.webp",
+    "width": 1706,
+    "height": 1279,
+    "alt": "A seated robot faces two humanoid robots holding a jump rope for a robot dog",
+    "altZh": "坐在椅子上的机器人望向两台为机器狗摇跳绳的人形机器人",
+    "thumb": "snaps/robot-audience-small.webp"
+  },
+  {
+    "src": "snaps/robot-piano.webp",
+    "width": 1706,
+    "height": 1279,
+    "alt": "Two robotic hands at a keyboard beside a pond with lily pads",
+    "altZh": "睡莲池边，两只机械手放在电子琴键上",
+    "thumb": "snaps/robot-piano-small.webp"
+  },
+  {
+    "src": "snaps/shadow-play.webp",
+    "width": 1920,
+    "height": 1280,
+    "alt": "Robotic hands cast animal shadows in two circles of light",
+    "altZh": "机械手在两束圆形灯光下投出动物剪影",
+    "thumb": "snaps/shadow-play-small.webp"
+  },
+  {
+    "spread": "diving",
+    "src": "snaps/among-the-fish.webp",
+    "width": 1706,
+    "height": 960,
+    "alt": "A snorkeler in an orange vest surrounded by striped fish",
+    "altZh": "身穿橙色救生衣的浮潜者身旁游过几条条纹鱼",
+    "thumb": "snaps/among-the-fish-small.webp"
+  },
+  {
+    "src": "snaps/striped-fish.webp",
+    "width": 1706,
+    "height": 960,
+    "alt": "A school of yellow and black striped fish close to the camera",
+    "altZh": "一群黄黑相间的条纹鱼游近镜头",
+    "thumb": "snaps/striped-fish-small.webp"
+  },
+  {
+    "src": "snaps/reef-dive.webp",
+    "width": 1706,
+    "height": 1279,
+    "alt": "A scuba diver swimming above a coral reef, trailing bubbles",
+    "altZh": "潜水员从珊瑚礁上方游过，身后浮起一串气泡",
+    "thumb": "snaps/reef-dive-small.webp"
+  },
+  {
+    "spread": "ridge",
     "src": "snaps/01.webp",
     "width": 1280,
     "height": 720,
@@ -24,6 +100,7 @@
     "thumb": "snaps/03-small.webp"
   },
   {
+    "spread": "sky",
     "src": "snaps/04.webp",
     "width": 1280,
     "height": 720,
@@ -48,6 +125,7 @@
     "thumb": "snaps/06-small.webp"
   },
   {
+    "spread": "landing",
     "src": "snaps/07.webp",
     "width": 1280,
     "height": 720,
@@ -64,6 +142,7 @@
     "thumb": "snaps/08-small.webp"
   },
   {
+    "spread": "portraits",
     "src": "snaps/09.webp",
     "width": 720,
     "height": 1280,
@@ -112,6 +191,7 @@
     "thumb": "snaps/14-small.webp"
   },
   {
+    "spread": "road",
     "src": "snaps/15.webp",
     "width": 1280,
     "height": 720,
@@ -144,6 +224,7 @@
     "thumb": "snaps/18-small.webp"
   },
   {
+    "spread": "valley",
     "src": "snaps/19.webp",
     "width": 720,
     "height": 1280,

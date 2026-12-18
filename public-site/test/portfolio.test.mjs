@@ -125,6 +125,6 @@ test('photo contact sheet has matching, unique full-size images and previews', a
   for (const {src, thumb, width, height, alt, altZh} of photos) {
     assert.ok(alt && altZh);
     await checkWebP(src, width, height);
-    await checkWebP(thumb, width / 2, height / 2);
+    await checkWebP(thumb, Math.round(width / 2), Math.round(height / 2));
   }
 });
