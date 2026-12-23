@@ -18,7 +18,7 @@
     "pdfUrl": "https://aclanthology.org/2026.findings-acl.838.pdf",
     "projectUrl": "https://guyyyug.github.io/EgoPoint-Bench/",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:u-x6o8ySG0sC",
-    "citations": 7,
+    "citations": 8,
     "work": "egopoint-bench"
   },
   {
@@ -90,6 +90,26 @@
     "doi": "10.48550/arXiv.2610.10370",
     "pdfUrl": "https://arxiv.org/pdf/2610.10370",
     "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:2osOgNQ5qMEC",
+    "citations": 1
+  },
+  {
+    "title": "WristInput: Unifying Thumb-to-Finger Contact, Location, and Pressure for Wrist-Worn Subtle Input",
+    "coFirstAuthors": ["Zihang Ao", "Jiayi Yu"],
+    "advisors": ["Jianjiang Feng", "Jie Zhou"],
+    "authors": [
+      "Zihang Ao",
+      "Jiayi Yu",
+      "Mingze Gao",
+      "Jianjiang Feng",
+      "Jie Zhou"
+    ],
+    "year": 2026,
+    "venue": "IMWUT",
+    "publication": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
+    "url": "https://dl.acm.org/doi/abs/10.1145/3857986",
+    "doi": "10.1145/3857986",
+    "pdfUrl": "https://dl.acm.org/doi/pdf/10.1145/3857986",
+    "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=p05ZFekAAAAJ&citation_for_view=p05ZFekAAAAJ:qjMakFHDy7sC",
     "citations": 0
   },
   {

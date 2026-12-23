@@ -110,6 +110,7 @@ test('co-first credits match the listed authors without altering citation names'
     ['10.1145/3772318.3790626', 2],
     ['10.1145/3831629', 3],
     ['10.48550/arXiv.2610.10370', 2],
+    ['10.1145/3857986', 2],
     ['10.1145/3831976', 2]
   ]);
   for (const paper of papers) {

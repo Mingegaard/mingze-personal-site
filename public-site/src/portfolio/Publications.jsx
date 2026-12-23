@@ -4,7 +4,7 @@ import { PortfolioIcon } from './Icon.jsx';
 import papers from './publications.json';
 
 const scholar = 'https://scholar.google.com/citations?user=p05ZFekAAAAJ';
-const snapshot = '2026-12-15';
+const snapshot = '2026-12-23';
 const coFirstLabel = {
   en: 'Co-first authors', zh: '共同第一作者', ja: '共同筆頭著者', fr: 'Co-premiers auteurs',
   de: 'Geteilte Erstautorenschaft', es: 'Coautores principales', pt: 'Coautores principais',
