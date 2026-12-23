@@ -76,5 +76,3 @@ npm --prefix supabase/tests test
 ## 致谢
 
 可拖动工牌参考了 React Bits 的 Lanyard，使用 Three.js 绘制。项目保留了相关许可。[Lanyard 许可](public-site/public/licenses/react-bits-lanyard.txt) · [Three.js 许可](public-site/public/licenses/three.txt)
-
-早期版本的海洋背景使用了 ASCII Sharks，源码与许可保留在仓库中。[ASCII Sharks](ascii-sharks/LICENSE)

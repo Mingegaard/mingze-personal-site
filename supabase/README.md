@@ -4,7 +4,7 @@
 
 ## 部署配置
 
-- `ALLOWED_ORIGINS`：逗号分隔的完整 Origin，例如 `https://gaomingze.com,https://www.gaomingze.com,http://127.0.0.1:3080`；不要包含 URL 路径。
+- `ALLOWED_ORIGINS`：逗号分隔的完整 Origin，例如 `https://gaomingze.com,https://www.gaomingze.com,http://localhost:4210,http://127.0.0.1:4210`；不要包含 URL 路径。
 - `REQUEST_HASH_SALT`：至少 32 字符的随机服务端秘密，用于请求来源摘要。
 - `PERSONAL_DEEPSEEK_API_KEY`：DeepSeek 官方 API 密钥，只设置为函数秘密。
 - 可选的 `MINIMAX_API_KEY` 和 `MINIMAX_VOICE_ID` 只在 Supabase Edge Function Secrets 中配置。不要将它们写入仓库、构建变量或浏览器。

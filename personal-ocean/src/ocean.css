@@ -16,22 +16,6 @@ html[data-personal-ocean] body[data-ds-dark-theme] {
   --ocean-shadow: 0 14px 56px rgb(0 0 0 / 16%), 0 1px 3px rgb(0 0 0 / 12%);
   --ocean-halo: rgb(17 19 21 / 82%);
 }
-.personal-ocean-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  display: block;
-  pointer-events: none;
-  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
-  opacity: var(--ocean-opacity);
-  /* Warm monochrome inverted onto white produces a blue ocean, with a white paper background. */
-  filter: grayscale(1) sepia(1) saturate(3) hue-rotate(350deg) invert(1);
-}
-body[data-ds-dark-theme] .personal-ocean-canvas {
-  filter: grayscale(1) sepia(1) saturate(3) hue-rotate(175deg);
-}
 html[data-personal-ocean] #root { position: relative; z-index: 1; background: transparent; }
 
 /* Hide the official home breach decoration; zero dimensions also prevent its renderer from playing. */
@@ -148,7 +132,6 @@ html[data-personal-ocean] [data-slot='conversation.composer.bar'] [data-composer
   }
 }
 
-/* Keep the center calm while the sharks swim behind the composition. */
 html[data-personal-ocean] [data-phase='hero'] [data-conversation-scroll]::before {
   content: '';
   position: absolute;
