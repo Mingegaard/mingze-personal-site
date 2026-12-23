@@ -207,7 +207,7 @@ begin
   -- Count all upstream attempts, including finished/failed/expired requests. A new
   -- visitor identity does not reset the same source's rolling 24-hour allowance.
   if (select count(*) from public.site_ai_requests
-      where request_hash = p_request_hash and created_at > now() - interval '24 hours') >= 5 then
+      where request_hash = p_request_hash and created_at > now() - interval '24 hours') >= 10 then
     raise exception 'ip-limit';
   end if;
   select count(*), coalesce(sum(reserved_tokens), 0) into v_count, v_budget from public.site_ai_requests where created_at >= v_day;

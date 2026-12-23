@@ -86,6 +86,8 @@ test('real PostgreSQL schema: replies, idempotency, RLS, block handling and AI b
 });
 
 const migrationUrl = new URL('../migrations/20261116124243_ai_ip_rolling_day_limit.sql', import.meta.url);
+const raiseLimitUrl = new URL('../migrations/20261223133649_raise_ai_ip_rolling_day_limit_to_ten.sql', import.meta.url);
+const ipLimit = 10;
 for (const install of ['fresh schema', 'upgrade migration']) {
   test(`AI rolling source quota (${install})`, async t => {
     const db = new PGlite();
@@ -93,7 +95,7 @@ for (const install of ['fresh schema', 'upgrade migration']) {
     await db.exec('create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema public to anon, authenticated, service_role;');
     await db.exec(readFileSync(new URL(install === 'fresh schema'
       ? '../schema.sql' : '../migrations/20261113074939_personal_site_guestbook.sql', import.meta.url), 'utf8'));
-    const visitors = Array.from({ length: 8 }, (_, i) => ({ id: crypto.randomUUID(), hash: (i + 1).toString(16).repeat(64) }));
+    const visitors = Array.from({ length: ipLimit + 1 }, (_, i) => ({ id: crypto.randomUUID(), hash: (i + 1).toString(16).padStart(64, '0') }));
     for (const visitor of visitors) await db.query(
       'insert into public.site_visitors(id,token_hash,display_name,avatar_seed) values($1::uuid,$2,$3,$1::text)',
       [visitor.id, visitor.hash, 'Test visitor']);
@@ -119,44 +121,58 @@ for (const install of ['fresh schema', 'upgrade migration']) {
        select $1,$2,100,${time},now() - interval '1 minute',${finished ? 'now()' : 'null'} from generate_series(1,$3::integer)`,
       [visitors[0].id, hash, count]);
 
-    await t.test('five attempts are shared by different visitors; another source keeps its own allowance', async () => {
+    if (install === 'upgrade migration') {
+      await t.test('raising the IP limit preserves the five attempts already used', async () => {
+        await reset();
+        await seed(5);
+        await assert.rejects(() => reserve(5), /ip-limit/);
+        await db.exec('reset role');
+        await db.exec(readFileSync(raiseLimitUrl, 'utf8'));
+        await db.exec('set role service_role');
+        for (let i = 5; i < ipLimit; i++) await finish(await reserve(i));
+        await assert.rejects(() => reserve(ipLimit), /ip-limit/);
+        assert.equal((await counts()).reservations, ipLimit);
+      });
+    }
+
+    await t.test('ten attempts are shared by different visitors; another source keeps its own allowance', async () => {
       await reset();
-      for (let i = 0; i < 5; i++) await finish(await reserve(i));
+      for (let i = 0; i < ipLimit; i++) await finish(await reserve(i));
       const before = await counts();
-      await assert.rejects(() => reserve(5), /ip-limit/);
+      await assert.rejects(() => reserve(ipLimit), /ip-limit/);
       assert.deepEqual(await counts(), before, 'rejection must not reserve or spend a rate-limit slot');
-      await finish(await reserve(5, ipB));
-      assert.equal((await counts()).reservations, 6);
+      await finish(await reserve(ipLimit, ipB));
+      assert.equal((await counts()).reservations, ipLimit + 1);
       const groups = (await db.query('select request_hash,count(*)::integer as count from public.site_ai_requests group by request_hash order by request_hash')).rows;
-      assert.deepEqual(groups, [{ request_hash: ipA, count: 5 }, { request_hash: ipB, count: 1 }]);
+      assert.deepEqual(groups, [{ request_hash: ipA, count: ipLimit }, { request_hash: ipB, count: 1 }]);
     });
 
     await t.test('finished failures and expired leases still consume source quota', async () => {
       await reset();
-      await seed(3); // Successful and failed upstream attempts both become finished reservations.
+      await seed(ipLimit - 2); // Successful and failed upstream attempts both become finished reservations.
       await seed(2, ipA, "now() - interval '1 hour'", false); // Worker exit before finish; leases have expired.
       await assert.rejects(() => reserve(1), /ip-limit/);
       for (const row of (await db.query('select id from public.site_ai_requests')).rows) await finish(row.id);
       await assert.rejects(() => reserve(2), /ip-limit/);
-      assert.equal((await counts()).reservations, 5);
+      assert.equal((await counts()).reservations, ipLimit);
     });
 
     await t.test('the exact rolling 24-hour boundary expires, while a record just inside remains counted', async () => {
       await reset();
       await db.exec('begin'); // Freeze PostgreSQL now() to test exact rather than approximate boundaries.
       try {
-        await seed(4);
+        await seed(ipLimit - 1);
         await seed(1, ipA, "now() - interval '24 hours'");
         await seed(1, ipA, "now() - interval '24 hours 1 millisecond'");
         await finish(await reserve(1));
-        assert.equal((await db.query("select count(*)::integer as count from public.site_ai_requests where request_hash=$1 and created_at > now()-interval '24 hours'", [ipA])).rows[0].count, 5);
+        assert.equal((await db.query("select count(*)::integer as count from public.site_ai_requests where request_hash=$1 and created_at > now()-interval '24 hours'", [ipA])).rows[0].count, ipLimit);
         await db.exec('commit');
       } catch (error) { await db.exec('rollback'); throw error; }
       await assert.rejects(() => reserve(2), /ip-limit/);
       await reset();
       await db.exec('begin');
       try {
-        await seed(4);
+        await seed(ipLimit - 1);
         await seed(1, ipA, "now() - interval '24 hours' + interval '1 millisecond'");
         await assert.rejects(() => reserve(1), /ip-limit/);
       } finally { await db.exec('rollback'); }
@@ -164,8 +180,8 @@ for (const install of ['fresh schema', 'upgrade migration']) {
 
     await t.test('crossing UTC midnight does not restore the rolling allowance', async () => {
       await reset();
-      await seed(5, ipA, "(date_trunc('day',now() at time zone 'UTC') at time zone 'UTC') - interval '1 millisecond'");
-      assert.equal((await db.query("select count(*)::integer as count from public.site_ai_requests where created_at < date_trunc('day',now() at time zone 'UTC') at time zone 'UTC'")).rows[0].count, 5);
+      await seed(ipLimit, ipA, "(date_trunc('day',now() at time zone 'UTC') at time zone 'UTC') - interval '1 millisecond'");
+      assert.equal((await db.query("select count(*)::integer as count from public.site_ai_requests where created_at < date_trunc('day',now() at time zone 'UTC') at time zone 'UTC'")).rows[0].count, ipLimit);
       await assert.rejects(() => reserve(1), /ip-limit/);
     });
 
@@ -198,26 +214,25 @@ for (const install of ['fresh schema', 'upgrade migration']) {
         root ??= message;
       }
       assert.equal((await counts()).reservations, 0);
-      for (let i = 0; i < 5; i++) await finish(await reserve(i));
-      await assert.rejects(() => reserve(5), /ip-limit/);
+      for (let i = 0; i < ipLimit; i++) await finish(await reserve(i));
+      await assert.rejects(() => reserve(ipLimit), /ip-limit/);
     });
 
-    await t.test('queued submissions cannot take a sixth slot and the global active-lease cap remains three', async () => {
+    await t.test('queued submissions cannot take an eleventh slot and the global active-lease cap remains three', async () => {
       await reset();
-      await seed(4);
+      await seed(ipLimit - 1);
       // PGlite serializes one connection: this checks queued outcomes, not real cross-connection locking.
       const finalSlot = await Promise.allSettled([reserve(1), reserve(2)]);
       assert.equal(finalSlot.filter(result => result.status === 'fulfilled').length, 1);
       assert.match(finalSlot.find(result => result.status === 'rejected').reason.message, /ip-limit/);
-      assert.equal((await counts()).reservations, 5);
+      assert.equal((await counts()).reservations, ipLimit);
       await reset();
       const leases = await Promise.allSettled([reserve(0), reserve(1), reserve(2), reserve(3)]);
       assert.equal(leases.filter(result => result.status === 'fulfilled').length, 3);
       assert.match(leases.find(result => result.status === 'rejected').reason.message, /busy/);
       for (const result of leases.filter(result => result.status === 'fulfilled')) await finish(result.value);
-      await finish(await reserve(4));
-      await finish(await reserve(5));
-      await assert.rejects(() => reserve(6), /ip-limit/);
+      for (let i = 3; i < ipLimit; i++) await finish(await reserve(i));
+      await assert.rejects(() => reserve(ipLimit), /ip-limit/);
     });
 
     await t.test('reservation RPC and source digests remain inaccessible to both public client roles', async () => {
