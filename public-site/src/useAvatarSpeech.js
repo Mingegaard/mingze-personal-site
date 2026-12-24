@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prepareSpeechClip, followSpeech, followText } from './speech-mouth.js';
+import { createSpeechPlayer } from './streamed-speech.js';
 
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 const textOnly = !(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
-const cloud = import.meta.env.MODE === 'github-pages';
+const cloud = import.meta.env?.MODE === 'github-pages';
 const idle = {status: 'idle', error: null};
 const serverErrors = new Set(['voice-unconfigured', 'voice-auth', 'voice-balance', 'voice-limit',
   'voice-unavailable', 'voice-upstream', 'busy', 'timeout']);
 
-// Pages receives audio with the chat response. The local server uses its own API.
+// Pages and the preview both stream audio inside the answer request.
 export function useSpeechAvailability(api) {
   const [available, setAvailable] = useState(false);
   useEffect(() => {
@@ -132,20 +133,25 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
     const old = current;
     current = null;
     old?.controller.abort();
-    old?.reveal();
+    // A silent mouth animation after a voice failure has no pending reply.
+    old?.reveal?.();
     report(idle);
+  }
+  async function readyContext() {
+    if (!context) throw new Error('playback-blocked');
+    if (context.state !== 'running' && resume) {
+      let timer;
+      try { await Promise.race([resume, new Promise(resolve => { timer = setTimeout(resolve, 1000); })]); }
+      finally { clearTimeout(timer); }
+    }
+    if (context.state !== 'running') throw new Error('playback-blocked');
+    return context;
   }
   async function read(job) {
     const {signal} = job.controller;
     try {
-      if (!context) throw new Error('playback-blocked');
-      if (context.state !== 'running' && resume) {
-        let timer;
-        try { await Promise.race([resume, new Promise(resolve => { timer = setTimeout(resolve, 1000); })]); }
-        finally { clearTimeout(timer); }
-      }
+      await readyContext();
       signal.throwIfAborted();
-      if (context.state !== 'running') throw new Error('playback-blocked');
       const load = index => loadClip(job.parts[index], context, signal, job.audioHex).then(clip => ({clip}), error => ({error}));
       while (job.index < job.parts.length) {
         signal.throwIfAborted();
@@ -184,7 +190,7 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
     const parts = cloud ? [text] : speechChunks(text);
     if (document.hidden || !parts.length) { reveal(); return; }
     current = {parts, index: 0, reveal, controller: new AbortController(), audioHex: speech?.audioHex};
-    if (voiceAvailable && (!cloud || speech?.audioHex)) {
+    if (soundOn && voiceAvailable && speech?.audioHex) {
       void read(current);
     } else {
       followText(parts.join(' '), current.controller.signal);
@@ -192,7 +198,64 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
       if (cloud && soundOn && speech?.error) report({status: 'error', error: 'voice-unavailable', retryable: false});
     }
   }
-  const detachPresenter = store.presentNewRepliesWith(presentReply, () => cloud && voiceAvailable && soundOn);
+  function startSpeech(text, reveal, requestSignal) {
+    const job = {controller:new AbortController(), waiting:true, reveal:release};
+    current = job;
+    const {signal} = job.controller;
+    // A silent or broken audio connection must never hide a valid answer.
+    const timer = setTimeout(fail, 8000);
+    function release() {
+      if (!job.waiting) return;
+      job.waiting = false;
+      clearTimeout(timer);
+      requestSignal.removeEventListener('abort', cancel);
+      reveal();
+    }
+    function cancel() { if (current === job) stop(); }
+    function fail() {
+      if (current !== job) return;
+      const beforePlayback = job.waiting;
+      stop();
+      if (beforePlayback) {
+        current = {controller:new AbortController()};
+        followText(text, current.controller.signal);
+      }
+      report({status:'error', error:'voice-unavailable', retryable:false});
+    }
+    requestSignal.addEventListener('abort', cancel, {once:true});
+    report({status:'loading', error:null});
+    let player;
+    const ready = readyContext().catch(fail);
+    return packet => {
+      if (current !== job) return;
+      if (packet.error || (packet.missing && cloud)) return fail();
+      if (packet.audioHex || packet.missing) {
+        // Older deployments return one MP3 or use a separate local endpoint.
+        job.parts = packet.audioHex ? [text] : speechChunks(text);
+        job.index = 0;
+        job.audioHex = packet.audioHex;
+        void read(job);
+        return;
+      }
+      ready.then(engine => {
+        if (current !== job || signal.aborted) return;
+        player ??= createSpeechPlayer({
+          context:engine, output, signal,
+          onStart() {
+            if (current !== job) return;
+            release();
+            report({status:'playing', error:null});
+          },
+          onEnd:cancel, onError:fail,
+        });
+        if (packet.pcmHex) player.push(packet.pcmHex);
+        else if (packet.done) player.finish();
+        else fail();
+      }).catch(fail);
+    };
+  }
+  const detachPresenter = store.presentNewRepliesWith(presentReply,
+    () => voiceAvailable && soundOn && !document.hidden, startSpeech);
   if (previous.busy) prime();
   const unsubscribe = store.subscribe(() => {
     const before = previous;
@@ -207,6 +270,7 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
   return {
     setSoundOn(value) {
       soundOn = value;
+      if (!value && current?.waiting) stop();
       if (output) output.gain.setValueAtTime(value ? 1 : 0, context.currentTime);
     },
     retry() {

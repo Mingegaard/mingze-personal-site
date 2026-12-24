@@ -5,7 +5,7 @@ import { SYSTEM_PROMPT } from './chat-prompt.mjs';
 import { parseWebsiteReply, websiteMessages } from '../supabase/functions/personal-chat/reply.mjs';
 
 // Plain chat only. The host connection authenticates this route before dispatch.
-export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
+export function createChatHandler({ resolveKey, fetchImpl = fetch, streamSpeech }) {
   let active = 0;
   return async request => {
     if (request.method !== 'POST') return Response.json({ error: 'method' }, { status: 405 });
@@ -46,7 +46,10 @@ export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
       });
       if (!upstream.ok) return Response.json({ error: upstream.status === 402 ? 'balance' : 'upstream' }, { status: 502 });
       if (stream) {
-        const response = streamReply(upstream, {abort, finish});
+        const voiceStream = streamSpeech && input.speech === true && input.speechStream === true
+          ? (text, onChunk) => streamSpeech(text, onChunk, AbortSignal.any([request.signal, abort.signal]))
+          : undefined;
+        const response = streamReply(upstream, {abort, finish, voiceStream});
         streaming = true;
         return response;
       }

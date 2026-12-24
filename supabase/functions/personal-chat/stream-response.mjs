@@ -1,7 +1,7 @@
 import { readModelStream } from './stream.mjs';
 
-// A complete answer commits the turn. Optional audio is an independent final event.
-export function streamReply(upstream, { headers, abort, finish, usage, voice }) {
+// A complete answer commits the turn. Optional speech follows on the same lease.
+export function streamReply(upstream, { headers, abort, finish, usage, voice, voiceStream }) {
   const encoder = new TextEncoder();
   const body = new ReadableStream({
     async start(controller) {
@@ -11,9 +11,15 @@ export function streamReply(upstream, { headers, abort, finish, usage, voice }) 
       try {
         const result = await readModelStream(upstream, delta => send({delta}));
         send({answer: result.reply, ...usage?.(result.usage)});
-        if (voice && !abort.signal.aborted) {
-          const speech = await voice(result.reply.content).catch(() => ({error: 'voice-unavailable'}));
-          send({speech});
+        if ((voiceStream || voice) && !abort.signal.aborted) {
+          try {
+            const speech = voiceStream
+              ? await voiceStream(result.reply.content, pcmHex => send({speech:{pcmHex}}))
+              : await voice(result.reply.content);
+            send({speech});
+          } catch {
+            send({speech:{error:'voice-unavailable'}});
+          }
         }
       } catch (error) {
         send({error: error?.name === 'TimeoutError' ? 'timeout' : 'upstream'});

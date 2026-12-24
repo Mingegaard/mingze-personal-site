@@ -60,8 +60,8 @@ export function createChatStore({requestChat} = {}) {
     getDraft: () => state.draft,
     getStreamText: () => state.streamText,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
-    presentNewRepliesWith(present, wantsSpeech) {
-      const presenter = {present, wantsSpeech};
+    presentNewRepliesWith(present, wantsSpeech, startSpeech) {
+      const presenter = {present, wantsSpeech, startSpeech};
       replyPresenter = presenter;
       return () => {
         if (replyPresenter !== presenter) return;
@@ -170,9 +170,29 @@ export function createChatStore({requestChat} = {}) {
       const pending = new AbortController(); controller = pending;
       const presenter = replyPresenter;
       const current = () => controller === pending && !pending.signal.aborted && state.selected === chat.id;
-      let reply;
+      let reply, receiveSpeech, closed = false, displayed = false;
+      let waiting = false, buffered = '';
       const onDelta = text => {
-        if (current() && !reply) publish({streamText:state.streamText + text}, false);
+        if (!current() || reply) return;
+        buffered += text;
+        if (waiting && presenter === replyPresenter && presenter.wantsSpeech()) return;
+        waiting = false;
+        publish({streamText:buffered}, false);
+      };
+      const display = () => {
+        if (!current() || displayed || !reply) return;
+        displayed = true;
+        publish({
+          chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,reply]} : c),
+          busy:false, pendingReply:!waiting && presenter && presenter === replyPresenter ? reply : null,
+        });
+        if (closed && controller === pending) controller = null;
+      };
+      let speechEnded = false;
+      const onSpeech = packet => {
+        if (!current() || !receiveSpeech || speechEnded) return;
+        if (!packet.pcmHex) speechEnded = true;
+        try { receiveSpeech(packet); } catch { display(); }
       };
       const onAnswer = result => {
         if (!current() || reply) return;
@@ -182,10 +202,13 @@ export function createChatStore({requestChat} = {}) {
         // The visitor's single slot is held until the SSE response (including
         // optional speech) closes. Accept a follow-up now, but queue its POST.
         if (requestChat) finishing = new Promise(resolve => { release = resolve; });
-        publish({
-          chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,reply]} : c),
-          busy:false, pendingReply:presenter && presenter === replyPresenter ? reply : null,
-        });
+        if (waiting && presenter === replyPresenter && presenter.wantsSpeech()) {
+          // Keep the stop control active and the hint hidden until the first
+          // sample plays. Muting, playback failure and timeout also release it.
+          try { receiveSpeech = presenter.startSpeech(reply.content, display, pending.signal); }
+          catch { display(); }
+        }
+        if (!receiveSpeech) display();
       };
       publish({chats:[chat,...state.chats.filter(c => c.id !== chat.id)],selected:chat.id,draft:'',busy:true,error:null});
       try {
@@ -196,15 +219,17 @@ export function createChatStore({requestChat} = {}) {
           messages.unshift({role:message.role,content:message.content}); size += message.content.length;
         }
         let result;
-        const payload = {messages,...chat.selection,stream:true};
-        const callbacks = {signal:pending.signal,onDelta,onAnswer};
+        if (finishing) {
+          await finishing;
+          if (!current()) return;
+        }
+        const speech = presenter && presenter === replyPresenter && presenter.wantsSpeech?.();
+        waiting = Boolean(speech && presenter.startSpeech);
+        const payload = {messages,...chat.selection,stream:true,
+          ...(speech ? {speech:true} : {}), ...(waiting ? {speechStream:true} : {})};
+        const callbacks = {signal:pending.signal,onDelta,onAnswer,onSpeech};
         if (requestChat) {
-          if (finishing) {
-            await finishing;
-            if (!current()) return;
-          }
-          const speech = presenter?.wantsSpeech?.() ? {speech:true} : {};
-          result = await requestChat({...payload,...speech,...callbacks});
+          result = await requestChat({...payload,...callbacks});
         } else {
           const response = await fetch('/api/personal-chat', {method:'POST',credentials:'same-origin',
             headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:pending.signal});
@@ -214,18 +239,27 @@ export function createChatStore({requestChat} = {}) {
         if (typeof result?.content !== 'string') throw new Error(result?.error ?? 'unavailable');
         if (!current()) return;
         onAnswer(result);
+        if (receiveSpeech) {
+          onSpeech(result.speech ?? {missing:true});
+          return;
+        }
         if (presenter && presenter === replyPresenter && state.pendingReply === reply) {
           const started = () => { if (state.pendingReply === reply) publish({pendingReply:null}, false); };
           try { presenter.present(reply.content, started, result.speech); } catch { started(); }
         }
       } catch (error) {
         if (!current()) return;
-        if (reply) { publish({pendingReply:null}, false); return; }
+        if (reply) {
+          onSpeech({error:'voice-unavailable'});
+          if (!receiveSpeech) publish({pendingReply:null}, false);
+          return;
+        }
         publish({chats:state.chats.map(c => c.id === chat.id ? {...c,failedMessageIndex:chat.messages.length - 1} : c),
           busy:false,error:error.name === 'AbortError' ? null : error.message,draft:state.draft || content});
       } finally {
         if (release) { finishing = null; release(); }
-        if (controller === pending) controller = null;
+        closed = true;
+        if (controller === pending && (!receiveSpeech || displayed)) controller = null;
       }
     },
     dispose: () => { controller?.abort(); controller = null; listeners.clear(); },

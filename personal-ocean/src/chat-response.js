@@ -1,6 +1,6 @@
 // The chat endpoint uses one JSON object per SSE event. The answer commits
 // before optional speech. Old deployments can still return a single JSON body.
-export async function readChatResponse(response, {onDelta, onAnswer, signal}) {
+export async function readChatResponse(response, {onDelta, onAnswer, onSpeech, signal}) {
   if (!response.headers?.get('content-type')?.startsWith('text/event-stream')) {
     return response.json();
   }
@@ -25,7 +25,12 @@ export async function readChatResponse(response, {onDelta, onAnswer, signal}) {
           answer = {...event.answer, ...(event.usage ? {usage:event.usage} : {})};
           onAnswer?.(answer);
         }
-        if (answer && event.speech) speech = event.speech;
+        if (answer && event.speech && !speech) {
+          // Deliver PCM immediately, without collecting the track in memory or
+          // waiting for the server to finish releasing the request slot.
+          if (!event.speech.pcmHex) speech = event.speech;
+          onSpeech?.(event.speech);
+        }
       }
     }
     if (!answer) throw new Error('upstream');

@@ -3,6 +3,7 @@ import type { Env, Rpc } from '../_shared/http.ts';
 import { parseWebsiteReply, websiteMessages, websiteSystemPrompt } from './reply.mjs';
 import { streamReply } from './stream-response.mjs';
 import { speakAnswer } from './speech.ts';
+import { streamVoice } from './voice-stream.mjs';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-flash';
@@ -72,9 +73,14 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
       });
       if (!upstream.ok) throw new ApiError(502, upstream.status === 402 ? 'balance' : 'upstream');
       if (stream) {
+        const pcm = input.speech === true && input.speechStream === true;
         const response = streamReply(upstream, {
           headers, abort, finish, usage: publicUsage,
-          voice: input.speech === true ? (text: string) => speakAnswer(text, env, fetchImpl, client) : undefined,
+          voice: input.speech === true && !pcm ? (text: string) => speakAnswer(text, env, fetchImpl, client) : undefined,
+          voiceStream: pcm ? (text: string, onChunk: (hex: string) => void) => streamVoice(text, {
+            key: env('MINIMAX_API_KEY')?.trim(), voice: env('MINIMAX_VOICE_ID')?.trim(),
+            signal: client, fetchImpl, onChunk,
+          }) : undefined,
         });
         streaming = true;
         return response;

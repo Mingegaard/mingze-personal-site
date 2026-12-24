@@ -156,6 +156,6 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       return result;
     },
     speechStatus:signal=>call('personal-chat',{query:{action:'speech-status'},signal}),
-    requestChat:({signal,onDelta,onAnswer,...body})=>write('personal-chat',body,signal,{onDelta,onAnswer}),
+    requestChat:({signal,onDelta,onAnswer,onSpeech,...body})=>write('personal-chat',body,signal,{onDelta,onAnswer,onSpeech}),
   };
 }

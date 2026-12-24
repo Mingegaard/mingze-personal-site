@@ -9,7 +9,7 @@ const frame = content => encoder.encode('data: ' + JSON.stringify({choices:[{del
 const done = encoder.encode('data: [DONE]\n\n');
 
 // Exercise the real store, credential flow, HTTP framing and Edge Function without external calls.
-function setup(t) {
+function setup(t, startSpeech) {
   const steps = [], spoken = [];
   const model = Promise.withResolvers(), audio = Promise.withResolvers();
   const handler = createChatHandler({
@@ -40,7 +40,7 @@ function setup(t) {
   }});
   const store=createChatStore({requestChat:api.requestChat});
   t.after(()=>store.dispose());
-  store.presentNewRepliesWith((content,started,clip)=>{spoken.push([content,clip]);started();},()=>true);
+  store.presentNewRepliesWith((content,started,clip)=>{spoken.push([content,clip]);started();},()=>true,startSpeech);
   store.draft('发表了吗？');
   const sending = store.send();
   function waitFor(predicate) {
@@ -53,7 +53,46 @@ function setup(t) {
   return {steps,spoken,model:model.promise,audio,store,sending,waitFor};
 }
 
-test('deltas precede completion, a single answer and hint commit before delayed speech', {timeout:3000}, async t=>{
+test('streaming speech holds text and hints until playback, then releases both before EOF', {timeout:3000}, async t=>{
+  const first = Promise.withResolvers(), waiting = Promise.withResolvers();
+  const packets = [];
+  let start, voiceController;
+  const {model,audio,store,sending,steps,spoken}=setup(t,(text,reveal)=>{
+    start=reveal;
+    waiting.resolve(text);
+    return packet=>{packets.push(packet);first.resolve();};
+  });
+  const upstream=await model;
+  upstream.enqueue(frame('{"answer":"已发'));
+  upstream.enqueue(frame('表。","followUp":"哪一年？"}'));
+  upstream.enqueue(done);
+  assert.equal(await waiting.promise,'已发表。');
+  const pcm = new ReadableStream({start(c){
+    voiceController=c;
+    c.enqueue(encoder.encode('data: {"data":{"status":1,"audio":"0102"}}\n\n'));
+  }});
+  audio.resolve(new Response(pcm,{headers:{'Content-Type':'text/event-stream'}}));
+  await first.promise;
+  assert.equal(store.getSnapshot().busy,true);
+  assert.equal(store.getStreamText(),'');
+  assert.equal(store.getSnapshot().chats[0].messages.length,1);
+  store.draft('下一句');
+  start();
+  assert.equal(store.getSnapshot().busy,false);
+  assert.equal(store.getDraft(),'下一句');
+  assert.deepEqual(store.getSnapshot().chats[0].messages[1],{role:'assistant',content:'已发表。',followUp:'哪一年？'});
+  assert.deepEqual(steps,['site_reserve_ai_request','model','voice']);
+  voiceController.enqueue(encoder.encode('data: {"data":{"status":2}}\n\n'));
+  await sending;
+  start();
+  assert.equal(store.getSnapshot().chats[0].messages.length,2);
+  assert.deepEqual(packets,[{pcmHex:'0102'},{done:true}]);
+  assert.equal(steps.at(-1),'site_finish_ai_request');
+  assert.deepEqual(spoken,[]);
+  assert.doesNotMatch(JSON.stringify(store.getSnapshot()),/pcmHex|audioHex/);
+});
+
+test('legacy speech commits the answer and hint before the full MP3 arrives', {timeout:3000}, async t=>{
   const {steps,spoken,model,audio,store,sending,waitFor}=setup(t);
   const upstream=await model;
   upstream.enqueue(frame('{"answer":"已发'));

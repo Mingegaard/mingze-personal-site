@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { createChatHandler } from '../../personal-ocean/chat-api.mjs';
 import { resolveDeepSeekKey } from '../../personal-ocean/chat-provider.mjs';
-import { speechStatus, synthesizePortraitReply } from './personal-speech.mjs';
+import { speechStatus, streamPortraitReply, synthesizePortraitReply } from './personal-speech.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = 4210;
 const hosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
-const answer = createChatHandler({ resolveKey: resolveDeepSeekKey });
+const answer = createChatHandler({ resolveKey: resolveDeepSeekKey, streamSpeech: streamPortraitReply });
 
 // Supply the same optional public guestbook settings as the original local website.
 try {

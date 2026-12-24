@@ -33,11 +33,11 @@
 
 `POST personal-chat` 接收原聊天 `{messages,model,reasoningEffort}`，同时带 `X-Visitor-Token`。调用 DeepSeek 官方 `https://api.deepseek.com/chat/completions`，仅使用 `deepseek-flash`，UI 显示名由前端决定；最多 24 条、总计 50000 字符，仅 user/assistant 文本，服务端插入个人 Prompt。界面继续保留 off/low/medium/high/max 五档选择及保存的偏好，服务端继续校验其合法性。为控制费用，所有有效档位的实际请求暂时统一为 `thinking: {type:"disabled"}`，不发送 `reasoning_effort`，输出上限固定为 1024 Token；客户端自行传入的上游推理或输出参数也不能覆盖此限制。本地聊天接口采用同一规则。旧客户端的 `deepseek-v4-flash` 请求仍兼容为当前模型。
 
-请求带有 `stream: true` 时，接口通过 `text/event-stream` 逐段发送 `{delta}` 正文，再发送完整的 `{answer: {content, followUp?}, usage?}`。可选的 `{speech}` 单独在最后返回。生成中断时的 `{error}` 不会把未完成的正文写入历史。
+请求带有 `stream: true` 时，接口通过 `text/event-stream` 逐段发送 `{delta}` 正文，再发送完整的 `{answer: {content, followUp?}, usage?}`。启用朗读时，后续事件携带音频。生成中断时的 `{error}` 不会把未完成的正文写入历史。
 
 未启用流式传输时，回复格式为 `{content, followUp?, usage?}`。`content` 用于展示和朗读。模型在同一次请求里生成一句简短的 `followUp`，供访客在输入框中按 Tab 或点按提示键填入。追问只在访客发送后进入下一轮请求。模型返回纯文本或缺少有效追问时，界面仍显示正文，保留访客自己的草稿。
 
-`GET personal-chat?action=speech-status` 只返回语音配置是否齐全，不调用模型或合成服务。开启声音和自动朗读后，网页在聊天请求中附带 `speech: true`。服务端在同一次限额预留内，仅将模型回答正文交给 MiniMax，以 1.3 倍速合成，返回 `speech.audioHex`。每次合成会消耗语音额度。语音失败时保留正文和追问，并返回 `speech.error`。前端不会把音频写入聊天历史。
+`GET personal-chat?action=speech-status` 只返回语音配置是否齐全，不调用模型或合成服务。开启声音和自动朗读后，网页在流式聊天请求中附带 `speech: true` 和 `speechStream: true`。服务端仅将解析后的正文交给 MiniMax，在同一次限额预留内以 1.3 倍速合成一次。每个 `speech.pcmHex` 分段为 24 kHz 单声道 PCM16LE，`speech.done` 标识结束。浏览器在首段起播时开始显示正文。旧客户端只传 `speech: true` 时仍收取完整的 MP3 `speech.audioHex`。每次合成会消耗语音额度。语音失败时保留正文和追问，并返回 `speech.error`。前端不会把音频写入聊天历史。
 
 GitHub Pages 工作流只发布静态页面。修改 `functions/personal-chat/` 下的代码后，需要单独部署 Supabase 的 `personal-chat`，保留线上配置与个人资料。部署后在正式站发一条简短问题，核对接口返回的 `followUp` 与空输入框里的提示一致，按 Tab 后内容可编辑且不会自动发送。这一步使用一次正常对话额度。
 

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { parseEnv } from 'node:util';
+import { streamVoice } from '../../supabase/functions/personal-chat/voice-stream.mjs';
 
 // This is the voice selected for the local R2 portrait. Keep it server-side.
 const portraitVoice = process.env.MINIMAX_VOICE_ID?.trim();
@@ -72,6 +73,18 @@ async function readInput(request, maxBytes) {
 
 export async function speechStatus() {
   return Response.json({configured: Boolean(portraitVoice && await voiceKey())}, {headers: {'Cache-Control': 'no-store'}});
+}
+
+export async function streamPortraitReply(text, onChunk, signal) {
+  const key = await voiceKey();
+  if (!key || !portraitVoice) return {error: 'voice-unconfigured'};
+  if (inFlight >= 2) return {error: 'busy'};
+  inFlight++;
+  try {
+    return await streamVoice(text, {key, voice: portraitVoice, fetchImpl: fetch, signal, onChunk});
+  } finally {
+    inFlight--;
+  }
 }
 
 export async function synthesizePortraitReply(request) {
