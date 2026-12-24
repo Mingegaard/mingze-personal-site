@@ -3,16 +3,32 @@ import {
   GLTFLoader, Box3, Vector3, Group, createFaceRig, gunzip
 } from './portrait-runtime.js';
 
-async function loadModel(signal) {
-  const response = await fetch(new URL('./model.bin?v=badge2', import.meta.url), {signal, cache: 'force-cache'});
+async function fetchModel(signal, cache) {
+  const response = await fetch(new URL('./model.bin?v=badge2', import.meta.url), {signal, cache});
   if (!response.ok) throw new Error('Portrait model returned ' + response.status);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes.buffer;
-  if (typeof DecompressionStream === 'function') {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).arrayBuffer();
+  let bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream === 'function') {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else bytes = gunzip(bytes);
   }
-  return gunzip(bytes).buffer;
+  // A login page or partial response can also have HTTP status 200.
+  const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 12 || header.getUint32(0) !== 0x676c5446 || header.getUint32(8, true) !== bytes.length) {
+    throw new Error('Invalid portrait model response');
+  }
+  return bytes.buffer;
+}
+
+export async function loadModel(signal) {
+  try {
+    return await fetchModel(signal, 'force-cache');
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    // A transient failure during a release should not freeze the face for the whole visit.
+    return fetchModel(signal, 'reload');
+  }
 }
 
 export function lightPortrait(scene, renderer, {shadowSize = 1024, blur = .06, environmentSize = 256} = {}) {

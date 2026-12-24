@@ -301,7 +301,9 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
     const restLength = cardTop + anchorOverscan - swivelAboveCard - restingStretch;
     configureSimulation(sim, layout, Math.max(0.25, restLength));
     if (firstLayout) {
-      reset(waitingForDrop);
+      // A hidden tab or container may receive drop() before its first layout.
+      // Begin above the viewport even if the entrance is already released.
+      reset(placement === 'chat');
       if (placement !== 'chat') sim.body.velocity.x = -0.8;
     } else {
       const shift = oldAnchor.sub(sim.anchor).negate();
@@ -413,8 +415,9 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
   return {
     flip, nudge,
     drop() {
-      if (placement !== 'chat' || !viewWidth) return;
+      if (placement !== 'chat') return;
       waitingForDrop = false;
+      if (!viewWidth) return;
       reset(true);
       render();
       wake();

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { fabric, faceWidth, faceHeight, loadPoster, loadQr, paintBadgeBack, paintBadgePortrait, paintStrap } from './badge/print.js';
 import { watchPrintProjection } from './badge/print-projection.js';
+// Keep both renderers in the page's module graph. A tab opened on the
+// guestbook can first enter chat long after a new release replaces the assets.
+import { mountBadge } from './badge/scene.js';
+import { mountBadgePortrait } from '../public/portrait/badge-portrait.js';
 import './badge/personal-badge.css';
 
 const labels = {
@@ -126,21 +130,18 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
 
   useEffect(() => {
     if (!active || reduced || unavailable) return;
-    let alive = true;
     let mounted;
-    import('./badge/scene.js').then(({ mountBadge }) => {
-      if (!alive) return;
+    try {
       mounted = mountBadge(stage.current, front.current, reverse.current, {
         placement, back: side.current, onFlip: changeSide, onUnavailable: () => setUnavailable(true)
       });
       if (!mounted) setUnavailable(true);
       engine.current = mounted;
       setRendered(Boolean(mounted));
-    }).catch(() => {
-      if (alive) setUnavailable(true);
-    });
+    } catch {
+      setUnavailable(true);
+    }
     return () => {
-      alive = false;
       mounted?.dispose();
       engine.current = null;
       setRendered(false);
@@ -149,7 +150,6 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
 
   useEffect(() => {
     if (!active) return;
-    let alive = true;
     const art = artwork.current;
     const card = front.current;
     let liveFrames = 0;
@@ -160,9 +160,7 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
       engine.current?.refreshPortrait();
       setPortraitState('fallback');
     }
-    const url = new URL(`${import.meta.env.BASE_URL}portrait/badge-portrait.js`, document.baseURI).href;
-    import(/* @vite-ignore */ url).then(({mountBadgePortrait}) => {
-      if (!alive) return;
+    try {
       avatar.current = mountBadgePortrait(stage.current, {
         dark: art.dark, front: !side.current, reduced: prefersStill.current, onFallback: showPoster,
         onFrame(canvas) {
@@ -178,9 +176,10 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
           }
         }
       });
-    }).catch(() => { if (alive) showPoster(); });
+    } catch {
+      showPoster();
+    }
     return () => {
-      alive = false;
       avatar.current?.dispose();
       avatar.current = null;
       if (art.live) {
