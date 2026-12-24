@@ -20,23 +20,20 @@ function waitFor(promise, signal) {
   });
 }
 
-export function createGuestbookApi({url,publishableKey,serverSession=false,fetchImpl=fetch,storage,cacheStorage,now=Date.now} = {}) {
-  // A managed host owns authentication. Keep its user and page data out of browser storage.
-  const base = serverSession ? new URL('./api', globalThis.location.href).href : (url || '').replace(/\/$/,'');
+export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,cacheStorage,now=Date.now} = {}) {
+  const base = (url || '').replace(/\/$/,'');
   const storageKey = `personal-ocean.visitor.v1:${base}`;
   const cacheStorageKey = `personal-ocean.guestbook.v1:${base}`;
   let visitor = null, registering = null;
   const pendingPosts = new Map();
   const pages = new Map(), reads = new Map();
   let generation = 0;
-  if (serverSession) {
-    storage = cacheStorage = null;
-  } else try {
+  try {
     storage ??= globalThis.localStorage;
     const saved = JSON.parse(storage?.getItem(storageKey) || 'null');
     if (typeof saved?.token === 'string' && saved?.visitor?.id) visitor = saved;
   } catch {}
-  if (!serverSession) try {
+  try {
     cacheStorage ??= globalThis.sessionStorage;
     const saved = JSON.parse(cacheStorage?.getItem(cacheStorageKey) || 'null');
     const age = now() - saved?.at;
@@ -46,17 +43,16 @@ export function createGuestbookApi({url,publishableKey,serverSession=false,fetch
     } else if (saved) cacheStorage?.removeItem(cacheStorageKey);
   } catch { /* An unavailable or full session store must not block public reads. */ }
   const call = async (name,{body,query,signal,token}={}) => {
-    if (!base || (!serverSession && body && !publishableKey)) throw Object.assign(new Error('unconfigured'),{code:'unconfigured'});
-    const endpoint = new URL(serverSession ? `${base}/${name}` : `${base}/functions/v1/${name}`);
+    if (!base || (body && !publishableKey)) throw Object.assign(new Error('unconfigured'),{code:'unconfigured'});
+    const endpoint = new URL(`${base}/functions/v1/${name}`);
     for (const [key,value] of Object.entries(query || {})) if(value != null) endpoint.searchParams.set(key,value);
     const response = await fetchImpl(endpoint.toString(),{
-      method:body ? 'POST' : 'GET',signal,credentials:serverSession?'same-origin':'omit',
-      ...(serverSession ? {cache:'no-store',redirect:'error'} : {}),
-      headers:body?{...(!serverSession?{apikey:publishableKey}:{}),'Content-Type':'application/json',...(token?{'X-Visitor-Token':token}:{})}:{},
+      method:body ? 'POST' : 'GET',signal,credentials:'omit',
+      headers:body?{apikey:publishableKey,'Content-Type':'application/json',...(token?{'X-Visitor-Token':token}:{})}:{},
       ...(body?{body:JSON.stringify(body)}:{}),
     });
     const result = await response.json().catch(()=>null);
-    if (!response.ok || result == null) {
+    if (!response.ok) {
       const code = typeof result?.error === 'string' ? result.error : 'unavailable';
       throw Object.assign(new Error(code),{code,status:response.status,retryAfter:response.headers.get('Retry-After')});
     }
@@ -127,7 +123,6 @@ export function createGuestbookApi({url,publishableKey,serverSession=false,fetch
     return registering;
   };
   const write = async (name,body,signal) => {
-    if (serverSession) return call(name,{body,signal});
     const current = await identity();
     signal?.throwIfAborted();
     try { return await call(name,{body,signal,token:current.token}); }
@@ -144,20 +139,16 @@ export function createGuestbookApi({url,publishableKey,serverSession=false,fetch
     }
   };
   return {
-    ...(serverSession ? {getViewer:({signal}={})=>call('session/me',{signal})} : {}),
     peekList:({cursor}={})=>cached({action:'list',cursor})?.page ?? null,
     peekReplies:({parentId,cursor})=>cached({action:'replies',parentId,cursor})?.page ?? null,
     list:({cursor,signal,force}={})=>readPage({action:'list',cursor},{signal,force}),
     replies:({parentId,cursor,signal,force})=>readPage({action:'replies',parentId,cursor},{signal,force}),
     prefetchList:()=>readPage({action:'list'}).catch(()=>undefined),
-    post:async({content,parentId,replyToId,anonymous=false})=>{
-      if (typeof anonymous !== 'boolean' || (anonymous && !serverSession)) throw new Error('invalid');
-      const key=JSON.stringify({content,parentId,replyToId,anonymous});
+    post:async({content,parentId,replyToId})=>{
+      const key=JSON.stringify({content,parentId,replyToId});
       let requestId=pendingPosts.get(key);
       if(!requestId) {requestId=crypto.randomUUID();pendingPosts.set(key,requestId);}
-      // An old host must reject anonymous writes instead of ignoring an unknown flag.
-      const mode=anonymous?{action:'post-anonymous',anonymous:true}:{action:'post'};
-      const result=await write('guestbook',{...mode,content,parentId,replyToId,requestId});
+      const result=await write('guestbook',{action:'post',content,parentId,replyToId,requestId});
       pendingPosts.delete(key);
       invalidate(parentId);
       return result;

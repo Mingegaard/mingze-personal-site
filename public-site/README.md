@@ -27,5 +27,3 @@ Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` belong in the brows
 `public/profile-usage.json` may contain a deliberately published usage snapshot. Its default value is `null`, so the profile honestly shows unavailable statistics instead of importing local account information or demonstration usage.
 
 Projects and chat history remain in the current browser. Appearance, language, and sidebar state are also stored locally. Guestbook messages and replies are stored in Supabase.
-
-For a separately hosted site with signed-in visitors, see the [managed build and PostgreSQL guestbook](../managed/README.md). It uses its own message store and shows the signed-in name and avatar before submission.

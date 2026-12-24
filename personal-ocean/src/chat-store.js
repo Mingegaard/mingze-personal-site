@@ -1,12 +1,11 @@
 import { DEFAULT_SELECTION, validSelection, normalizeSelection } from '../chat-options.mjs';
-const HISTORY_KEY = 'personal-ocean.chats.v1';
+const KEY = 'personal-ocean.chats.v1';
 const SELECTION_VERSION = 2;
 // Version each preference and conversation, including historic uses of the same model ID.
 // Older formats fall back to the current default.
 const restoreSelection = (value, version) => version === SELECTION_VERSION ? normalizeSelection(value) : {...DEFAULT_SELECTION};
 export const orderedChats = chats => [...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
-export function createChatStore({requestChat,historyScope} = {}) {
-  const KEY = historyScope ? HISTORY_KEY + '.' + historyScope : HISTORY_KEY;
+export function createChatStore({requestChat} = {}) {
   let saved = [], projects = [];
   try {
     const data = JSON.parse(localStorage.getItem(KEY + '.projects'));

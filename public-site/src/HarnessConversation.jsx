@@ -12,10 +12,7 @@ export function useHarnessChat(api) {
   const [store] = useState(() => {
     // The local preview supplies its own chat API even when the guestbook is hosted.
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-    const historyScope = api?.getViewer
-      ? document.querySelector('meta[name="history-scope"]')?.content || crypto.randomUUID()
-      : undefined;
-    return createChatStore({ requestChat: local ? undefined : api?.requestChat, historyScope });
+    return createChatStore({ requestChat: local ? undefined : api?.requestChat });
   });
   useEffect(() => () => store.dispose(), [store]);
   return store;
