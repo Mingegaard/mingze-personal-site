@@ -23,6 +23,10 @@ export function createChatStore({requestChat} = {}) {
   let selection = DEFAULT_SELECTION;
   try { const savedSelection = JSON.parse(localStorage.getItem(KEY + '.selection')); selection = restoreSelection(savedSelection,savedSelection?.selectionVersion); } catch {}
   let state = { chats:saved, projects, expandedProjects:[], projectId:null, projectView:false, selected:null, busy:false, pendingReply:null, streamText:'', error:null, storageError:false, draft:'', selection };
+  // Only the draft field and the current reply need updates for every
+  // keystroke or token. Keep history and navigation snapshots stable.
+  const viewOf = ({draft, streamText, pendingReply, ...view}) => view;
+  let view = viewOf(state);
   const listeners = new Set();
   let controller, finishing;
   let replyPresenter;
@@ -35,6 +39,7 @@ export function createChatStore({requestChat} = {}) {
       try { localStorage.setItem(KEY + '.projects', JSON.stringify({projects:state.projects,chats:state.chats})); state = {...state,storageError:false}; }
       catch { state = {...state,storageError:true}; }
     }
+    if (Object.keys(view).some(key => view[key] !== state[key])) view = viewOf(state);
     listeners.forEach(fn => fn());
   };
   const commit = patch => {
@@ -51,6 +56,9 @@ export function createChatStore({requestChat} = {}) {
   };
   const store = {
     getSnapshot: () => state,
+    getViewSnapshot: () => view,
+    getDraft: () => state.draft,
+    getStreamText: () => state.streamText,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     presentNewRepliesWith(present, wantsSpeech) {
       const presenter = {present, wantsSpeech};

@@ -3,6 +3,40 @@ import assert from 'node:assert/strict';
 import { createChatStore } from './src/chat-store.js';
 import { CHAT_MODELS, CHAT_EFFORTS, DEFAULT_SELECTION } from './chat-options.mjs';
 
+test('streaming and drafting leave navigation and the rest of the chat stable', async t => {
+  storageFor(t);
+  const response = Promise.withResolvers();
+  let stream;
+  const store = createChatStore({requestChat: callbacks => {
+    stream = callbacks;
+    return response.promise;
+  }});
+  t.after(() => store.dispose());
+  store.draft('Question');
+  const first = store.send();
+  const view = store.getViewSnapshot();
+  assert.equal(view.busy, true);
+  const draft = 'My next question';
+  store.draft(draft);
+  for (const chunk of ['The ', 'first ', 'answer']) {
+    stream.onDelta(chunk);
+    assert.equal(store.getViewSnapshot(), view);
+    assert.equal(store.getDraft(), draft);
+  }
+  assert.equal(store.getStreamText(), 'The first answer');
+  const reply = {content: 'The first answer', followUp: 'How?'};
+  stream.onAnswer(reply);
+  const completed = store.getViewSnapshot();
+  assert.notEqual(completed, view);
+  assert.equal(completed.busy, false);
+  assert.equal(completed.chats[0].messages.at(-1).followUp, 'How?');
+  assert.equal(store.getStreamText(), '');
+  assert.equal(store.getDraft(), draft);
+  response.resolve(reply);
+  await first;
+  assert.equal(store.getViewSnapshot(), completed);
+});
+
 test('new replies persist immediately while playback readiness is tracked separately', async t => {
   storageFor(t);
   const store = createChatStore({requestChat: async () => ({content: 'Hello'})});

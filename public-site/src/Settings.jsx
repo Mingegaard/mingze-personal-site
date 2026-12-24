@@ -12,7 +12,7 @@ export function Settings({t,locale,setLocale,theme,setTheme,fontSize,setFontSize
   const dialog=useRef(null), id=useId();
   const [section,setSection]=useState('general');
   const [fontDraft,setFontDraft]=useState(fontFamily), [fontError,setFontError]=useState(false);
-  const state=useSyncExternalStore(store.subscribe,store.getSnapshot);
+  const state=useSyncExternalStore(store.subscribe,store.getViewSnapshot);
   const model=CHAT_MODELS.find(item=>item.id===state.selection.model)??CHAT_MODELS[0];
   useEffect(()=>{dialog.current.showModal();},[]);
   const applyFont=()=>{
