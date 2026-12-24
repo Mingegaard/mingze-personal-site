@@ -23,7 +23,19 @@ const viewerLabels = {
   pt: { postingAs: 'Publicar como {name}', viewerError: 'Não foi possível carregar o seu perfil.' },
 };
 
+const privacyLabels = {
+  zh: { anonymousOption: '匿名发布', anonymousName: '匿名用户', anonymousHint: '其他人看不到你的薯名和头像。后台仍会记录账号，用于限流和审核。' },
+  en: { anonymousOption: 'Post anonymously', anonymousName: 'Anonymous', anonymousHint: 'Readers won’t see your name or photo. Your account is still recorded for rate limits and moderation.' },
+  ja: { anonymousOption: '匿名で投稿', anonymousName: '匿名ユーザー', anonymousHint: '名前と写真は公開されません。投稿制限とモデレーションのため、アカウントは記録されます。' },
+  es: { anonymousOption: 'Publicar de forma anónima', anonymousName: 'Anónimo', anonymousHint: 'Los demás no verán tu nombre ni tu foto. Tu cuenta queda registrada para moderar y limitar la frecuencia de publicación.' },
+  fr: { anonymousOption: 'Publier anonymement', anonymousName: 'Anonyme', anonymousHint: 'Votre nom et votre photo seront masqués. Votre compte reste enregistré pour la modération et la limitation du nombre de messages.' },
+  de: { anonymousOption: 'Anonym posten', anonymousName: 'Anonym', anonymousHint: 'Name und Bild bleiben für andere verborgen. Dein Konto wird für die Moderation und zur Begrenzung der Beiträge erfasst.' },
+  ru: { anonymousOption: 'Опубликовать анонимно', anonymousName: 'Аноним', anonymousHint: 'Читатели не увидят ваши имя и фото. Сведения об аккаунте сохраняются для модерации и ограничения частоты публикаций.' },
+  pt: { anonymousOption: 'Publicar anonimamente', anonymousName: 'Anónimo', anonymousHint: 'O seu nome e a sua foto ficam ocultos. A conta fica registada para moderação e controlo da frequência de publicação.' },
+};
+
 export const guestbookLocales = Object.fromEntries(Object.entries(rows).map(([locale, values]) => [locale, {
   ...Object.fromEntries(keys.map((key, index) => [key, values[index]])),
   ...viewerLabels[locale],
+  ...privacyLabels[locale],
 }]));

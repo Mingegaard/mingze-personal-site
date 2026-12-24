@@ -150,11 +150,14 @@ export function createGuestbookApi({url,publishableKey,serverSession=false,fetch
     list:({cursor,signal,force}={})=>readPage({action:'list',cursor},{signal,force}),
     replies:({parentId,cursor,signal,force})=>readPage({action:'replies',parentId,cursor},{signal,force}),
     prefetchList:()=>readPage({action:'list'}).catch(()=>undefined),
-    post:async({content,parentId,replyToId})=>{
-      const key=JSON.stringify({content,parentId,replyToId});
+    post:async({content,parentId,replyToId,anonymous=false})=>{
+      if (typeof anonymous !== 'boolean' || (anonymous && !serverSession)) throw new Error('invalid');
+      const key=JSON.stringify({content,parentId,replyToId,anonymous});
       let requestId=pendingPosts.get(key);
       if(!requestId) {requestId=crypto.randomUUID();pendingPosts.set(key,requestId);}
-      const result=await write('guestbook',{action:'post',content,parentId,replyToId,requestId});
+      // An old host must reject anonymous writes instead of ignoring an unknown flag.
+      const mode=anonymous?{action:'post-anonymous',anonymous:true}:{action:'post'};
+      const result=await write('guestbook',{...mode,content,parentId,replyToId,requestId});
       pendingPosts.delete(key);
       invalidate(parentId);
       return result;

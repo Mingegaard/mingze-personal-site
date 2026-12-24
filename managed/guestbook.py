@@ -8,12 +8,15 @@ from fastapi import HTTPException
 
 
 PAGE_SIZE = 20
+ANONYMOUS_PROFILE = UUID(int=0)
 
-# Joining the user table keeps old messages up to date after a profile change.
+# Only display profiles are joined, including when a reply references another reply.
 COMMENT = """
-    SELECT m.id, m.content, author.display_name AS "displayName",
-           author.avatar_url AS "avatarUrl", m.created_at AS "createdAt",
+    SELECT m.id, m.content, m.anonymous_owner_id IS NOT NULL AS "anonymous",
+           author.display_name AS "displayName", author.avatar_url AS "avatarUrl",
+           m.created_at AS "createdAt",
            m.parent_id AS "parentId", target.id AS "replyToId",
+           target.anonymous_owner_id IS NOT NULL AS "replyToAnonymous",
            recipient.display_name AS "replyToDisplayName",
            (SELECT count(*) FROM site_messages r
               WHERE r.parent_id = m.id AND r.visible) AS "replyCount"
@@ -99,7 +102,11 @@ async def read_page(conn, query):
 
 
 async def post_message(conn, user_id, body):
-    if not isinstance(body, dict) or body.get("action") != "post":
+    if not isinstance(body, dict) or body.get("action") not in ("post", "post-anonymous"):
+        raise HTTPException(400, "invalid")
+    # Older servers reject this action, so they cannot silently publish a named post.
+    anonymous = body.get("anonymous", False)
+    if not isinstance(anonymous, bool) or (body["action"] == "post-anonymous" and not anonymous):
         raise HTTPException(400, "invalid")
     content = body.get("content")
     if not isinstance(content, str):
@@ -126,11 +133,14 @@ async def post_message(conn, user_id, body):
         # Serialize the shared quota check and insert across application workers.
         await conn.execute("SELECT pg_advisory_xact_lock(hashtext('site_messages.post'))")
         previous = await conn.fetchrow("""
-            SELECT id, content, parent_id, reply_to_id FROM site_messages
-             WHERE user_id = $1 AND request_id = $2
+            SELECT id, content, parent_id, reply_to_id, anonymous_owner_id IS NOT NULL AS anonymous
+              FROM site_messages
+             WHERE coalesce(anonymous_owner_id, user_id) = $1
+               AND coalesce(anonymous_request_id, request_id) = $2
         """, user_id, request_id)
         if previous:
-            if (previous["content"], previous["parent_id"], previous["reply_to_id"]) != (content, parent, target):
+            if (previous["content"], previous["parent_id"], previous["reply_to_id"],
+                    previous["anonymous"]) != (content, parent, target, anonymous):
                 raise HTTPException(409, "conflict")
             return _comment(await conn.fetchrow(COMMENT + " AND m.id = $1", previous["id"]))
 
@@ -150,18 +160,21 @@ async def post_message(conn, user_id, body):
         # so different colleagues sharing a network have independent allowances.
         limited = await conn.fetchval("""
             SELECT count(*) >= 1000
-                OR count(*) FILTER (WHERE user_id = $1) >= 30
-                OR count(*) FILTER (WHERE user_id = $1 AND
+                OR count(*) FILTER (WHERE coalesce(anonymous_owner_id, user_id) = $1) >= 30
+                OR count(*) FILTER (WHERE coalesce(anonymous_owner_id, user_id) = $1 AND
                     created_at > statement_timestamp() - interval '10 seconds') >= 1
               FROM site_messages WHERE created_at > statement_timestamp() - interval '24 hours'
         """, user_id)
         if limited:
             raise HTTPException(429, "rate-limit")
         message_id = await conn.fetchval("""
-            INSERT INTO site_messages (id, user_id, request_id, content, parent_id, reply_to_id)
-            VALUES ($1, $2, $3, $4, $5, $6)
-            ON CONFLICT (user_id, request_id) DO NOTHING RETURNING id
-        """, uuid4(), user_id, request_id, content, parent, target)
+            INSERT INTO site_messages (id, user_id, request_id, content, parent_id, reply_to_id,
+                                       anonymous_owner_id, anonymous_request_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            ON CONFLICT DO NOTHING RETURNING id
+        """, uuid4(), ANONYMOUS_PROFILE if anonymous else user_id,
+            uuid4() if anonymous else request_id, content, parent, target,
+            user_id if anonymous else None, request_id if anonymous else None)
         if message_id is None:
             raise HTTPException(409, "conflict")
         return _comment(await conn.fetchrow(COMMENT + " AND m.id = $1", message_id))

@@ -11,7 +11,13 @@
 .guestbook-photo,.guestbook-initial{border-radius:50%;background:color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}
 .guestbook-photo{object-fit:cover}
 .guestbook-initial{display:grid;place-items:center;color:var(--dsw-alias-label-primary);font-size:14px;font-weight:500}
-.guestbook-viewer{display:flex;align-items:center;gap:9px;min-height:28px;margin-bottom:12px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.guestbook-viewer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;min-height:28px;margin-bottom:12px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.guestbook-author-preview{display:flex;align-items:center;gap:9px;min-width:0}
+.guestbook-anonymous-avatar{border-radius:50%;background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);color:var(--dsw-alias-label-secondary)}
+.guestbook-anonymous{display:inline-flex;align-items:center;min-height:30px;gap:6px;cursor:pointer;user-select:none;color:var(--dsw-alias-label-primary)}
+.guestbook-anonymous input{appearance:auto;width:15px;height:15px;accent-color:var(--dsw-alias-label-primary);cursor:pointer;margin:0}
+.guestbook-anonymous input:focus-visible{outline:2px solid var(--dsw-alias-label-primary);outline-offset:3px}
+.guestbook-privacy{margin:-4px 0 12px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
 .guestbook-viewer .guestbook-avatar{width:28px;height:28px;font-size:12px}
 .guestbook-message-identity{display:flex;align-items:center;min-height:19px;gap:8px}.guestbook-name{font-size:12px;font-weight:500;line-height:1.6;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}.guestbook-message-text{margin:5px 0 8px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.guestbook-message-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-caption)}.guestbook-message-meta time{font-variant-numeric:tabular-nums}
 .guestbook-text-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:2px 0;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:1.6;cursor:pointer}.guestbook-text-button:hover:not(:disabled){color:#397fc4}.guestbook-text-button:disabled{opacity:.4;cursor:default}.guestbook-message-meta .guestbook-text-button{font-size:11px}

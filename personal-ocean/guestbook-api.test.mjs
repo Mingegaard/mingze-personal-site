@@ -462,3 +462,35 @@ test('hosted guestbook uses the same-origin session without visitor registration
     assert.equal(c.cache,'no-store');
   }
 });
+
+test('anonymous posts and replies fail closed and do not share retry keys with named posts', async t => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {value:new URL('https://example.org/app/'),configurable:true});
+  t.after(() => {
+    if (old) Object.defineProperty(globalThis, 'location', old);
+    else delete globalThis.location;
+  });
+  const requests = [];
+  const api = createGuestbookApi({serverSession:true,fetchImpl:async (_, request) => {
+    const body = JSON.parse(request.body);
+    requests.push(body);
+    if (requests.length === 1) throw new TypeError('offline');
+    return Response.json({id:'msg',anonymous:!!body.anonymous});
+  }});
+  const draft = {content:'hello',anonymous:true,displayName:'do not send',avatarUrl:'do not send'};
+  await assert.rejects(api.post(draft), /offline/);
+  await api.post({content:'hello'});
+  await api.post(draft);
+  await api.post({...draft,parentId:'root',replyToId:'reply'});
+  const [failed, named, retry, reply] = requests;
+  assert.equal(named.action, 'post');
+  assert.notEqual(failed.requestId, named.requestId);
+  assert.deepEqual(failed,retry);
+  assert.deepEqual(retry,{action:'post-anonymous',anonymous:true,content:'hello',requestId:failed.requestId});
+  assert.deepEqual(reply,{...retry,requestId:reply.requestId,parentId:'root',replyToId:'reply'});
+  assert.notEqual(reply.requestId,failed.requestId);
+  await assert.rejects(api.post({...draft,anonymous:'true'}),/invalid/);
+  const {api:publicApi}=setup(async()=>assert.fail('must not send a named fallback'));
+  await assert.rejects(publicApi.post(draft),/invalid/);
+  assert.equal(requests.length,4);
+});
