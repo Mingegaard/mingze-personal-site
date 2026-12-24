@@ -13,7 +13,7 @@ const serverErrors = new Set(['voice-unconfigured', 'voice-auth', 'voice-balance
 export function useSpeechAvailability(api) {
   const [available, setAvailable] = useState(!textOnly && localPreview);
   useEffect(() => {
-    if (textOnly || localPreview) return;
+    if (textOnly || localPreview || import.meta.env.MODE === 'managed') return;
     const controller = new AbortController();
     const probe = cloud ? api.speechStatus(controller.signal) :
       fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })

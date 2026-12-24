@@ -58,9 +58,10 @@ function Icon({ kind, size = 20 }) {
     {kind === 'new' ? <><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5H9l-5 2v-5a8.5 8.5 0 1 1 17-5.5Z"/><path d="M12 7v8M8 11h8"/></> : kind === 'sidebar' ? <><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/></> : kind === 'close' ? <path d="m6 6 12 12M18 6 6 18"/> : <><path d="m9.6 3-.7 2.1-2 .9-2-.4L3 8.6l1.3 1.7v2.4L3 14.4l1.9 3 2-.4 2 .9.7 2.1h3.8l.7-2.1 2-.9 2 .4 1.9-3-1.3-1.7v-2.4L20 8.6l-1.9-3-2 .4-2-.9-.7-2.1Z"/><circle cx="11.5" cy="11.5" r="3"/></>}
   </svg>;
 }
+const serverSession = import.meta.env.MODE === 'managed';
 export function App() {
   const [locale, setLocale] = useState(() => {
-    const saved = savedPreference(preferences.locale, 'en');
+    const saved = savedPreference(preferences.locale, serverSession ? 'zh' : 'en');
     return languages.some(([key]) => key === saved) ? saved : 'en';
   });
   const [theme, setTheme] = useState(() => {
@@ -110,7 +111,9 @@ export function App() {
   }, [shownPage, badgeOpen, entrance]);
   const settingsOpener = useRef(null);
   const [usageRevision, setUsageRevision] = useState(0);
-  const api = useMemo(() => createGuestbookApi({ url: import.meta.env.VITE_SUPABASE_URL, publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }), []);
+  const api = useMemo(() => createGuestbookApi(serverSession ? {serverSession} : {
+    url: import.meta.env.VITE_SUPABASE_URL, publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  }), []);
   const voiceAvailable = useSpeechAvailability(api);
   const store = useHarnessChat(api);
   const t = useMemo(() => translator(dictionaries, locale), [locale]);
@@ -132,7 +135,7 @@ export function App() {
   }
   const startChat = () => { store.newChat(); navigate('chat'); };
   useEffect(() => {
-    if (!import.meta.env.VITE_SUPABASE_URL) return;
+    if (serverSession || !import.meta.env.VITE_SUPABASE_URL) return;
     // Establish the public API connection before the visitor opens the guestbook.
     const link=document.createElement('link');
     link.rel='preconnect';link.href=import.meta.env.VITE_SUPABASE_URL;link.crossOrigin='anonymous';

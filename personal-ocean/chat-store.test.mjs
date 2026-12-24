@@ -431,3 +431,14 @@ test('failed migration saves never mark stale preferences as approved current ch
   store.select('old');assert.deepEqual(store.getSnapshot().selection,DEFAULT_SELECTION);
   store.dispose();
 });
+
+test('scoped local history does not follow another account or a public session', async t => {
+  storageFor(t);
+  const alice = createChatStore({historyScope:'account-A', requestChat:async()=>({content:'reply'})});
+  alice.draft('Private question');
+  await alice.send();
+  alice.dispose();
+  assert.equal(createChatStore({historyScope:'account-B'}).getSnapshot().chats.length,0);
+  assert.equal(createChatStore().getSnapshot().chats.length,0);
+  assert.equal(createChatStore({historyScope:'account-A'}).getSnapshot().chats[0].messages[0].content,'Private question');
+});

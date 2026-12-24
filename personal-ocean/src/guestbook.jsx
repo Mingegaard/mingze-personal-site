@@ -22,6 +22,61 @@ function VisitorAvatar({ seed }) {
   return <svg className="guestbook-avatar" viewBox="0 0 48 48" aria-hidden="true" style={{'--visitor-hue':hue}}><rect className="guestbook-avatar-bg" width="48" height="48" rx="17"/><g className="guestbook-avatar-tiles">{cells}</g></svg>;
 }
 
+function ProfileAvatar({ author }) {
+  const [failed, setFailed] = useState(null);
+  const { avatarUrl } = author;
+  if (typeof avatarUrl === 'string' && avatarUrl && failed !== avatarUrl) {
+    try {
+      const url = new URL(avatarUrl);
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        return <img className="guestbook-avatar guestbook-photo" alt="" referrerPolicy="no-referrer"
+          src={url.href} onError={() => setFailed(avatarUrl)}/>;
+      }
+    } catch { /* A malformed photo URL still leaves the author's name available. */ }
+  }
+  const initial = Array.from(nameOf(author).replace(/^@/, '').trim())[0];
+  return <span className="guestbook-avatar guestbook-initial" aria-hidden="true">{initial || '?'}</span>;
+}
+
+// Share one server identity across the main composer and any open reply forms.
+function useViewer(api) {
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState(null);
+  const required = typeof api.getViewer === 'function';
+  useEffect(() => {
+    if (!required) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const viewer = await api.getViewer({ signal });
+        if (typeof viewer?.displayName !== 'string' || !viewer.displayName.trim()) throw new Error('invalid-viewer');
+        if (!signal.aborted) setResult({ api, attempt, viewer });
+      } catch {
+        if (!signal.aborted) setResult({ api, attempt, failed: true });
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [api, attempt, required]);
+  if (!required) return null;
+  const current = result?.api === api && result.attempt === attempt ? result : null;
+  return { viewer: current?.viewer, failed: current?.failed, retry: () => setAttempt(n => n + 1) };
+}
+
+function PostingIdentity({ identity, t }) {
+  const { viewer, failed, retry } = identity;
+  return <div className="guestbook-viewer" role="status">
+    {viewer ? <>
+      <ProfileAvatar author={viewer}/>
+      <span>{t('postingAs', { name: viewer.displayName })}</span>
+    </> : failed ? <div className="guestbook-inline-error">
+      <span>{t('viewerError')}</span>
+      <button type="button" className="guestbook-text-button" onClick={retry}>{t('retry')}</button>
+    </div> : t('loading')}
+  </div>;
+}
+
 function errorCopy(error, t, fallback) {
   const code = String(error?.code || error?.message || '');
   if (/rate.?limit|too.?many|429/i.test(code)) return t('rateLimited');
@@ -44,7 +99,7 @@ function CommentTime({ value, t }) {
   return <time dateTime={date.toISOString()} title={absolute}>{label}</time>;
 }
 
-function MessageComposer({ t, onSubmit, target, onCancel }) {
+function MessageComposer({ t, onSubmit, target, onCancel, identity }) {
   const [draft,setDraft] = useState('');
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -52,11 +107,12 @@ function MessageComposer({ t, onSubmit, target, onCancel }) {
   const input = useRef(null), pending = useRef(false), mounted = useRef(true);
   const errorId = useId();
   const length = [...draft].length;
+  const canPost = (!identity || !!identity.viewer) && !!draft.trim() && length <= LIMIT;
   useEffect(() => { mounted.current=true; return () => {mounted.current=false;}; },[]);
   useEffect(() => { if(target) input.current?.focus(); },[target?.id]);
   const submit = async event => {
     event?.preventDefault();
-    if (pending.current || !draft.trim() || length > LIMIT) return;
+    if (pending.current || !canPost) return;
     pending.current=true;setBusy(true);setError('');setNotice('');
     try {
       await onSubmit(draft.trim());
@@ -65,18 +121,21 @@ function MessageComposer({ t, onSubmit, target, onCancel }) {
     finally {pending.current=false;if (mounted.current) setBusy(false);}
   };
   return <form className={`guestbook-composer${target?' guestbook-composer-reply':''}`} onSubmit={submit}>
+    {identity && <PostingIdentity identity={identity} t={t}/>}
     {target && <div className="guestbook-reply-context"><span>{t('replyTo',{name:nameOf(target).replace(/^@/,'')})}</span><button type="button" className="guestbook-text-button" disabled={busy} onClick={onCancel}>{t('cancel')}</button></div>}
     <textarea ref={input} value={draft} rows={target?2:3} maxLength={LIMIT*2} placeholder={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):t('placeholder')} aria-label={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):t('placeholder')} aria-describedby={error?errorId:undefined} aria-invalid={!!error} disabled={busy}
       onChange={event=>{setDraft([...event.target.value].slice(0,LIMIT).join(''));setError('');setNotice('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)&&!event.nativeEvent.isComposing){event.preventDefault();void submit();}}}/>
-    <div className="guestbook-composer-footer"><span className="guestbook-character-count">{t('characters',{count:length,max:LIMIT})}</span><button className="guestbook-submit" type="submit" disabled={busy||!draft.trim()}>{busy?t('posting'):t(target?'reply':'post')}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div>
+    <div className="guestbook-composer-footer"><span className="guestbook-character-count">{t('characters',{count:length,max:LIMIT})}</span><button className="guestbook-submit" type="submit" disabled={busy||!canPost}>{busy?t('posting'):t(target?'reply':'post')}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div>
     {error && <p className="guestbook-error" role="alert" id={errorId}>{error}</p>}
     <span className="guestbook-sr-only" role="status">{notice}</span>
   </form>;
 }
 
-function Message({ comment, root, t, onReply, replyTo, disabled = false }) {
+function Message({ comment, root, t, onReply, replyTo, disabled = false, useProfiles }) {
   return <article className={`guestbook-message${root?' guestbook-message-root':''}`}>
-    <VisitorAvatar seed={comment.avatarSeed || comment.id}/>
+    {useProfiles || comment.avatarUrl !== undefined
+      ? <ProfileAvatar author={comment}/>
+      : <VisitorAvatar seed={comment.avatarSeed || comment.id}/>}
     <div className="guestbook-message-body"><div className="guestbook-message-identity"><span className="guestbook-name">{nameOf(comment)}</span></div>
       <p className="guestbook-message-text">{replyTo && <span className="guestbook-reply-recipient">{t('replyTo',{name:String(replyTo).replace(/^@/,'')})}<span aria-hidden="true"> · </span></span>}{comment.content}</p>
       <div className="guestbook-message-meta"><CommentTime value={comment.createdAt} t={t}/><button type="button" className="guestbook-text-button" disabled={disabled} onClick={()=>onReply(comment)}>{t('reply')}</button></div>
@@ -84,7 +143,7 @@ function Message({ comment, root, t, onReply, replyTo, disabled = false }) {
   </article>;
 }
 
-function MessageThread({ comment, t, api, onReplyPosted }) {
+function MessageThread({ comment, t, api, onReplyPosted, identity }) {
   const [expanded,setExpanded] = useState(false);
   const [target,setTarget] = useState(null);
   const [posting,setPosting] = useState(false);
@@ -136,19 +195,20 @@ function MessageThread({ comment, t, api, onReplyPosted }) {
   };
   const count=Math.max(comment.replyCount||0,replies.items.length);
   return <section className="guestbook-thread">
-    <Message comment={comment} root t={t} onReply={setTarget} disabled={posting}/>
+    <Message comment={comment} root t={t} onReply={setTarget} disabled={posting} useProfiles={!!identity}/>
     {count>0 && <button type="button" className="guestbook-expand" aria-expanded={expanded} aria-controls={repliesId} onClick={toggle}><span className="guestbook-expand-line" aria-hidden="true"/>{t(expanded?'hideReplies':'showReplies',{count})}<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{transform:expanded?'rotate(180deg)':undefined}}><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
     {expanded && <div className="guestbook-replies" id={repliesId} aria-label={t('replyList')}>
-      {replies.items.map(reply=><Message key={reply.id} comment={reply} t={t} onReply={setTarget} disabled={posting} replyTo={reply.replyToId&&reply.replyToId!==comment.id?(reply.replyToDisplayName||nameOf(replies.items.find(item=>item.id===reply.replyToId))):null}/>)}
+      {replies.items.map(reply=><Message key={reply.id} comment={reply} t={t} onReply={setTarget} disabled={posting} useProfiles={!!identity} replyTo={reply.replyToId&&reply.replyToId!==comment.id?(reply.replyToDisplayName||nameOf(replies.items.find(item=>item.id===reply.replyToId))):null}/>)}
       {replies.busy&&!replies.items.length && <p className="guestbook-loading" role="status">{t('loading')}</p>}
       {replies.error && <div className="guestbook-inline-error" role="alert"><span>{replies.error}</span><button type="button" className="guestbook-text-button" onClick={()=>load(replies.errorCursor,true)}>{t('retry')}</button></div>}
       {replies.cursor&&!replies.error&&<button type="button" className="guestbook-text-button guestbook-more-replies" disabled={replies.busy} onClick={()=>load(replies.cursor)}>{t(replies.busy?'loading':'moreReplies')}<span aria-hidden="true"> ↓</span></button>}
     </div>}
-    {target && <div className="guestbook-reply-form"><MessageComposer t={t} target={target} onSubmit={postReply} onCancel={()=>setTarget(null)}/></div>}
+    {target && <div className="guestbook-reply-form"><MessageComposer t={t} identity={identity} target={target} onSubmit={postReply} onCancel={()=>setTarget(null)}/></div>}
   </section>;
 }
 
 export function GuestbookPage({ t, api }) {
+  const identity = useViewer(api);
   const initialFeed=()=>{
     const cached=api.peekList?.();
     return {items:cached?.items || [],cursor:cached?.nextCursor??null,loaded:!!cached,busy:!cached,error:'',errorCursor:null};
@@ -192,9 +252,9 @@ export function GuestbookPage({ t, api }) {
   };
   return <section className="personal-guestbook" aria-label={t('guestbook')}><div className="guestbook-wrap">
     <header className="guestbook-heading"><h1>{t('guestbook')}</h1><p>{t('intro')}</p></header>
-    <MessageComposer t={t} onSubmit={post}/>
+    <MessageComposer t={t} identity={identity} onSubmit={post}/>
     <div className="guestbook-feed" aria-label={t('messageList')} aria-busy={feed.busy}>
-      {feed.items.map(comment=><MessageThread key={comment.id} comment={comment} t={t} api={api} onReplyPosted={replied}/>)}
+      {feed.items.map(comment=><MessageThread key={comment.id} comment={comment} t={t} api={api} identity={identity} onReplyPosted={replied}/>)}
       {feed.loaded&&!feed.error&&!feed.items.length&&<div className="guestbook-empty"><GuestbookIcon size={28}/><h2>{t('emptyTitle')}</h2><p>{t('emptyHint')}</p></div>}
       {feed.busy&&!feed.loaded&&<p className="guestbook-loading" role="status"><span className="guestbook-loading-dot" aria-hidden="true"/>{t('loading')}</p>}
       {feed.error&&<div className="guestbook-feed-error" role="alert"><p>{feed.error}</p><button type="button" className="guestbook-secondary" onClick={()=>load(feed.errorCursor,true)}>{t('retry')}</button></div>}

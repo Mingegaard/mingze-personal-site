@@ -12,4 +12,18 @@ const rows = {
   pt: ['Livro de visitas','Deixe uma mensagem ao passar.','O que gostaria de partilhar?','Não é preciso iniciar sessão. Ao publicar, são criados um ID de visitante e um avatar.','Publicar mensagem','A publicar…','Responder','Responder a @{name}','Cancelar','Ver {count} respostas','Ocultar respostas','Mais respostas','Mais mensagens','A carregar…','Não foi possível carregar as mensagens.','Não foi possível publicar. O texto continua aqui; tente novamente.','Tentar novamente','Ainda não há mensagens','Seja a primeira pessoa a deixar uma nota.','Agora mesmo','Mensagens dos visitantes','Respostas à mensagem','{count} / {max}','Mensagem publicada','Resposta publicada','Está a publicar muito depressa. Aguarde um momento.','O livro de visitas está temporariamente indisponível. Tente mais tarde.','Escreva uma mensagem com 1 a 1000 caracteres.','pt'],
 };
 
-export const guestbookLocales = Object.fromEntries(Object.entries(rows).map(([locale, values]) => [locale, Object.fromEntries(keys.map((key, index) => [key, values[index]]))]));
+const viewerLabels = {
+  zh: { postingAs: '以「{name}」的身份发布', viewerError: '无法获取当前登录信息。' },
+  en: { postingAs: 'Posting as {name}', viewerError: 'Could not load your profile.' },
+  ja: { postingAs: '{name} として投稿', viewerError: 'プロフィールを読み込めませんでした。' },
+  es: { postingAs: 'Publicar como {name}', viewerError: 'No se pudo cargar tu perfil.' },
+  fr: { postingAs: 'Publier en tant que {name}', viewerError: 'Impossible de charger votre profil.' },
+  de: { postingAs: 'Posten als {name}', viewerError: 'Dein Profil konnte nicht geladen werden.' },
+  ru: { postingAs: 'Опубликовать от имени {name}', viewerError: 'Не удалось загрузить ваш профиль.' },
+  pt: { postingAs: 'Publicar como {name}', viewerError: 'Não foi possível carregar o seu perfil.' },
+};
+
+export const guestbookLocales = Object.fromEntries(Object.entries(rows).map(([locale, values]) => [locale, {
+  ...Object.fromEntries(keys.map((key, index) => [key, values[index]])),
+  ...viewerLabels[locale],
+}]));

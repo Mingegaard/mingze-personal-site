@@ -30,3 +30,10 @@ supabase/.branches/
 .idea/
 .vscode/
 *.swp
+
+# Managed host defaults and deployment metadata
+db.properties
+ai.properties
+.cowork.json
+.cowork/
+__pycache__/

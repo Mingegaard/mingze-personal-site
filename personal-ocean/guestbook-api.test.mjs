@@ -427,3 +427,38 @@ test('unavailable session storage never blocks reads, posts, or cache invalidati
   assert.equal((await api.post({content:'hello'})).id,'created');
   assert.equal(api.peekList(),null);
 });
+
+test('hosted guestbook uses the same-origin session without visitor registration or identity fields', async t => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {value: new URL('https://example.org/sites/demo/#guestbook'),configurable:true});
+  t.after(() => {
+    if (old) Object.defineProperty(globalThis, 'location', old);
+    else delete globalThis.location;
+  });
+  const calls = [];
+  const viewer = {displayName:'小花',avatarUrl:'https://example.org/photo.jpg'};
+  const storage = memoryStorage();
+  const api = createGuestbookApi({serverSession:true, storage, cacheStorage:storage,
+    url:'https://unused.example.org',publishableKey:'unused',fetchImpl:async (url,options)=>{
+      calls.push({url,...options});
+      if (url.endsWith('/session/me')) return Response.json(viewer);
+      if (options.method === 'GET') return Response.json({items:[],nextCursor:null});
+      return Response.json({id:'msg',...viewer});
+    }});
+  assert.deepEqual(await api.getViewer(),viewer);
+  await api.list();
+  await api.replies({parentId:'root'});
+  await api.post({content:'你好',displayName:'forged',avatarUrl:'bad'});
+  await api.requestChat({messages:[{role:'user',content:'Hi'}]});
+  assert.deepEqual(calls.map(c=>c.url),[
+    'session/me','guestbook?action=list','guestbook?action=replies&parentId=root','guestbook','personal-chat',
+  ].map(path=>'https://example.org/sites/demo/api/'+path));
+  assert.deepEqual(Object.keys(JSON.parse(calls[3].body)).sort(),['action','content','requestId']);
+  assert.equal(storage.values.size,0);
+  for (const c of calls) {
+    assert.equal(c.credentials,'same-origin');
+    assert.equal(c.headers.apikey,undefined);
+    assert.equal(c.headers['X-Visitor-Token'],undefined);
+    assert.equal(c.cache,'no-store');
+  }
+});
