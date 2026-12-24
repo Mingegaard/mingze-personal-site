@@ -87,13 +87,14 @@
   flex: 1 1 0;
   width: 100%;
   min-height: 0;
-  padding: 16px 0 0;
+  padding: 0;
   justify-content: flex-end;
   overflow: visible;
   pointer-events: none;
 }
 .chat-desk [data-docked] .personal-chat-project-context {
   align-self: flex-start;
+  margin-top: 16px;
   pointer-events: auto;
 }
 .chat-desk [data-docked] .personal-chat-messages {
@@ -102,9 +103,18 @@
   max-height: 100%;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scrollbar-width: none;
   pointer-events: auto;
 }
-.chat-desk[data-badge-open=true] [data-docked] .personal-chat-messages { max-height: min(100%, 36dvh); }
+.chat-desk [data-docked] .personal-chat-messages::-webkit-scrollbar { display: none; }
+/* Scroll the first message's inset away with the history. */
+.chat-desk [data-docked] .personal-chat-messages:first-child {
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+@container (max-width: 944px) {
+  /* The badge toggle overlaps the 800px message column on narrow screens. */
+  .chat-desk [data-docked] .personal-chat-messages:first-child { padding-top: max(72px, env(safe-area-inset-top)); }
+}
 .chat-desk [data-docked] .personal-message:last-of-type { margin-bottom: 6px; }
 .chat-desk[data-badge-open=true] .personal-project-page .personal-chat-scroll {
   padding-block-start: calc(var(--badge-framing-height) * .88 + 12px);
@@ -113,6 +123,12 @@
   width: fit-content;
   max-width: 100%;
   padding: 9px 13px;
+}
+.chat-desk[data-badge-open=true] .personal-message-assistant {
+  /* Keep the letters readable where the transcript crosses the ASCII portrait. */
+  --ink-edge: var(--ocean-paper);
+  text-shadow: 1px 0 1px var(--ink-edge), -1px 0 1px var(--ink-edge),
+    0 1px 1px var(--ink-edge), 0 -1px 1px var(--ink-edge), 0 0 5px var(--ink-edge);
 }
 .chat-desk .personal-chat-composer { background: color-mix(in srgb, var(--ocean-glass), var(--ocean-paper) 52%); }
 .chat-desk .personal-chat-disclaimer { margin: 8px 0 0; text-shadow: 0 0 4px var(--ocean-paper); }
@@ -140,7 +156,6 @@
   .chat-badge-toggle { top: 12px; inset-inline-end: 12px; }
   .chat-desk .personal-chat[data-docked] { padding-inline: 12px; }
   .chat-desk .personal-project-page { --badge-framing-height: min(36dvh, 295px); }
-  .chat-desk[data-badge-open=true] [data-docked] .personal-chat-messages { max-height: min(100%, 32dvh); }
 }
 @media (max-height: 550px) {
   .chat-desk .personal-chat[data-docked] {
