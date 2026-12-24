@@ -1,5 +1,6 @@
 import { DEFAULT_SELECTION, validSelection } from './chat-options.mjs';
 import { CHAT_COMPLETIONS_URL } from './chat-provider.mjs';
+import { streamReply } from '../supabase/functions/personal-chat/stream-response.mjs';
 import { SYSTEM_PROMPT } from './chat-prompt.mjs';
 import { parseWebsiteReply, websiteMessages } from '../supabase/functions/personal-chat/reply.mjs';
 
@@ -28,18 +29,27 @@ export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
     }
     if (active >= 3) return Response.json({ error: 'busy' }, { status: 429 });
     active++;
+    let streaming = false;
+    const finish = () => { active--; };
     try {
       const key = await resolveKey();
       if (!key) return Response.json({ error: 'unconfigured' }, { status: 503 });
+      const abort = new AbortController();
+      const stream = input.stream === true;
       const upstream = await fetchImpl(CHAT_COMPLETIONS_URL, {
         method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
+        signal: AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(110000)]),
         // Reasoning is temporarily disabled for every saved UI choice to contain costs.
         body: JSON.stringify({ model: selection.model, thinking: { type: 'disabled' },
-          max_tokens: 1024, stream: false, response_format: { type: 'json_object' },
+          max_tokens: 1024, stream, response_format: { type: 'json_object' },
           messages: websiteMessages(SYSTEM_PROMPT, messages) }),
       });
       if (!upstream.ok) return Response.json({ error: upstream.status === 402 ? 'balance' : 'upstream' }, { status: 502 });
+      if (stream) {
+        const response = streamReply(upstream, {abort, finish});
+        streaming = true;
+        return response;
+      }
       const result = await upstream.json();
       const reply = parseWebsiteReply(result.choices?.[0]?.message?.content);
       if (!reply) return Response.json({ error: 'upstream' }, { status: 502 });
@@ -49,6 +59,6 @@ export function createChatHandler({ resolveKey, fetchImpl = fetch }) {
       if (error instanceof TypeError) return Response.json({ error: 'upstream-unreachable' }, { status: 502 });
       return Response.json({ error: 'unavailable' }, { status: 502 });
     }
-    finally { active--; }
+    finally { if (!streaming) finish(); }
   };
 }

@@ -22,12 +22,54 @@ function fitComposer(input) {
   input.style.overflowY = input.scrollHeight > input.clientHeight ? 'auto' : 'hidden';
 }
 
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+
+// Only the current turn mounts empty. Saved messages always appear in full.
+function ReplyText({text, streaming, follow}) {
+  const [shown, setShown] = useState(text);
+  const el = useRef(null);
+  const target = useRef(text);
+  const timer = useRef(null);
+  useLayoutEffect(() => {
+    target.current = text;
+    if (!text.startsWith(shown) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      clearTimeout(timer.current);
+      timer.current = null;
+      setShown(text);
+      return;
+    }
+    if (timer.current !== null || text === shown) return;
+    let visible = shown;
+    function tick() {
+      timer.current = null;
+      const remaining = target.current.slice(visible.length);
+      if (!remaining) return;
+      // Show small deltas one grapheme at a time. Catch up when the network batches them.
+      let count = Math.ceil(remaining.length / 15);
+      for (const part of graphemes?.segment(remaining) ?? remaining) {
+        visible += part.segment ?? part;
+        if (!--count) break;
+      }
+      setShown(visible);
+      timer.current = setTimeout(tick, 22);
+    }
+    tick();
+  }, [text, shown]);
+  useLayoutEffect(() => () => { clearTimeout(timer.current); timer.current = null; }, []);
+  useLayoutEffect(() => {
+    if (!follow?.current) return;
+    const list = el.current.closest('.personal-chat-messages');
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [shown, follow]);
+  const writing = streaming || shown !== text;
+  return <div ref={el} aria-busy={writing} data-typing={writing && !!shown || undefined}>{shown}</div>;
+}
+
 export function PersonalChat({store, t, portrait, welcome, suggestions, backdrop, composerStart, docked = false}) {
   const state = useSyncExternalStore(store.subscribe,store.getSnapshot);
   const chat = state.chats.find(c => c.id === state.selected);
   const history = chat?.messages ?? [];
-  const waitingForAudio = !!state.pendingReply && history.at(-1) === state.pendingReply;
-  const messages = waitingForAudio ? history.slice(0, -1) : history;
+  const messages = state.busy ? [...history, {role:'assistant', content:state.streamText}] : history;
   const project = state.projects.find(p => p.id === state.projectId);
   const active = messages.length > 0;
   const compact = docked || active;
@@ -50,25 +92,32 @@ export function PersonalChat({store, t, portrait, welcome, suggestions, backdrop
     return () => observer.disconnect();
   },[showProject]);
   const hasPortrait = Boolean(portrait);
-  const latest = messages.at(-1);
+  const latest = history.at(-1);
+  const follow = useRef(true);
+  useLayoutEffect(() => { follow.current = true; }, [state.selected]);
+  function trackScroll(event) {
+    const list = event.currentTarget;
+    follow.current = list.scrollHeight - list.clientHeight - list.scrollTop < 48;
+  }
   useLayoutEffect(() => {
     const list = end.current?.parentElement;
     if (!list) return;
     if (docked) {
-      list.scrollTop = list.scrollHeight;
-    } else if (hasPortrait && latest?.role === 'assistant' && !state.busy && !waitingForAudio) {
+      if (state.busy) follow.current = true;
+      if (follow.current) list.scrollTop = list.scrollHeight;
+    } else if (hasPortrait && latest?.role === 'assistant' && !state.busy) {
       const reply = list.querySelector('.personal-message:last-of-type');
       if (reply) list.scrollTop += reply.getBoundingClientRect().top - list.getBoundingClientRect().top;
     } else {
       end.current.scrollIntoView({block: 'nearest'});
     }
-  }, [latest, state.busy, waitingForAudio, hasPortrait, docked]);
+  }, [latest, state.busy, state.selected, hasPortrait, docked]);
   if (showProject) return <ProjectPage project={project} state={state} store={store} t={t}>{backdrop}</ProjectPage>;
   const disclaimer = <p id={disclaimerId} className="personal-chat-disclaimer" aria-hidden={!active || undefined}>{t('chatDisclaimer')}</p>;
   const modelProps = {selection: state.selection, onSelect: store.setSelection, disabled: state.busy, t};
   const starter = t(welcome ? 'studioPlaceholder' : 'chatPlaceholder');
   const suggestion = history.length === 0 ? starter : latest?.role === 'assistant' ? latest.followUp : '';
-  const showHint = docked && !!suggestion && !state.draft && !state.busy && !waitingForAudio && !state.error;
+  const showHint = docked && !!suggestion && !state.draft && !state.busy && !state.error;
   const prompt = docked ? (showHint ? suggestion : t('chatInputPrompt')) : starter;
   const insertLabel = showHint ? t('chatInsertSuggestion', {question: suggestion}) : '';
   const description = [showHint && shortcutId, active && disclaimerId].filter(Boolean).join(' ') || undefined;
@@ -127,14 +176,17 @@ export function PersonalChat({store, t, portrait, welcome, suggestions, backdrop
     <div className="personal-chat-scroll">
       {project && <button type="button" className="personal-chat-project-context" onClick={()=>store.openProject(project.id)}><FolderIcon/><span>{project.name}</span></button>}
       {messages.length === 0 ? (suggestions ?? (!docked && (welcome || <h1 className="personal-chat-title">{t('homeTitle')}</h1>))) :
-        <div className="personal-chat-messages" aria-live="polite">
-          {messages.map((message,index) => <article key={index} className={`personal-message personal-message-${message.role}`} aria-label={t(message.role === 'user' ? 'chatYou' : 'chatAssistant')}>
+        <div className="personal-chat-messages" aria-live="polite" onScroll={trackScroll}>
+          {messages.map((message,index) => <article key={state.selected + ':' + index}
+            hidden={message.role === 'assistant' && !message.content} className={`personal-message personal-message-${message.role}`} aria-label={t(message.role === 'user' ? 'chatYou' : 'chatAssistant')}>
             {portrait && <p className="studio-speaker"><span aria-hidden="true"/>{message.role === 'user' ? t('chatYou') : 'Mingze Gao'}</p>}
-            <div>{message.content}</div>
+            {message.role === 'assistant' && index === messages.length - 1
+              ? <ReplyText text={message.content} streaming={state.busy} follow={docked ? follow : null}/>
+              : <div>{message.content}</div>}
           </article>)}
-          {(state.busy || waitingForAudio) && <p className={portrait ? 'personal-chat-status site-reply-wait' : 'personal-chat-status'} role="status" aria-atomic="true">
+          {state.busy && !state.streamText && <p className={portrait ? 'personal-chat-status site-reply-wait' : 'personal-chat-status'} role="status" aria-atomic="true">
             {portrait && <span className="site-reply-wait-dots" aria-hidden="true"><i/><i/><i/></span>}
-            <span>{t(waitingForAudio ? 'voiceLoading' : 'chatThinking')}</span>
+            <span>{t('chatThinking')}</span>
           </p>}
           <div ref={end}/>
         </div>}

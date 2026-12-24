@@ -1,3 +1,4 @@
+import { readChatResponse } from './chat-response.js';
 import { DEFAULT_SELECTION, validSelection, normalizeSelection } from '../chat-options.mjs';
 const KEY = 'personal-ocean.chats.v1';
 const SELECTION_VERSION = 2;
@@ -21,11 +22,14 @@ export function createChatStore({requestChat} = {}) {
   } catch {}
   let selection = DEFAULT_SELECTION;
   try { const savedSelection = JSON.parse(localStorage.getItem(KEY + '.selection')); selection = restoreSelection(savedSelection,savedSelection?.selectionVersion); } catch {}
-  let state = { chats:saved, projects, expandedProjects:[], projectId:null, projectView:false, selected:null, busy:false, pendingReply:null, error:null, storageError:false, draft:'', selection };
+  let state = { chats:saved, projects, expandedProjects:[], projectId:null, projectView:false, selected:null, busy:false, pendingReply:null, streamText:'', error:null, storageError:false, draft:'', selection };
   const listeners = new Set();
-  let controller;
+  let controller, finishing;
   let replyPresenter;
   const publish = (patch, persist = true) => {
+    if (patch.busy === false || 'selected' in patch) {
+      patch = {streamText:'', pendingReply:null, ...patch};
+    }
     state = {...state, ...patch};
     if (persist && (patch.chats || patch.projects)) {
       try { localStorage.setItem(KEY + '.projects', JSON.stringify({projects:state.projects,chats:state.chats})); state = {...state,storageError:false}; }
@@ -154,7 +158,27 @@ export function createChatStore({requestChat} = {}) {
         && chat.messages.at(-1)?.role === 'user' && chat.messages.at(-1).content === content;
       chat.messages = retryLast ? [...chat.messages] : [...chat.messages, {role:'user',content}];
       delete chat.failedMessageIndex;
+      let release;
       const pending = new AbortController(); controller = pending;
+      const presenter = replyPresenter;
+      const current = () => controller === pending && !pending.signal.aborted && state.selected === chat.id;
+      let reply;
+      const onDelta = text => {
+        if (current() && !reply) publish({streamText:state.streamText + text}, false);
+      };
+      const onAnswer = result => {
+        if (!current() || reply) return;
+        reply = {role:'assistant',content:result.content};
+        const followUp = typeof result.followUp === 'string' ? result.followUp.trim() : '';
+        if (followUp) reply.followUp = followUp;
+        // The visitor's single slot is held until the SSE response (including
+        // optional speech) closes. Accept a follow-up now, but queue its POST.
+        if (requestChat) finishing = new Promise(resolve => { release = resolve; });
+        publish({
+          chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,reply]} : c),
+          busy:false, pendingReply:presenter && presenter === replyPresenter ? reply : null,
+        });
+      };
       publish({chats:[chat,...state.chats.filter(c => c.id !== chat.id)],selected:chat.id,draft:'',busy:true,error:null});
       try {
         // Keep the most recent turns within the server's bounded text budget.
@@ -164,39 +188,39 @@ export function createChatStore({requestChat} = {}) {
           messages.unshift({role:message.role,content:message.content}); size += message.content.length;
         }
         let result;
+        const payload = {messages,...chat.selection,stream:true};
+        const callbacks = {signal:pending.signal,onDelta,onAnswer};
         if (requestChat) {
-          const speech = replyPresenter?.wantsSpeech?.() ? {speech:true} : {};
-          result = await requestChat({messages,...chat.selection,...speech,signal:pending.signal});
+          if (finishing) {
+            await finishing;
+            if (!current()) return;
+          }
+          const speech = presenter?.wantsSpeech?.() ? {speech:true} : {};
+          result = await requestChat({...payload,...speech,...callbacks});
         } else {
           const response = await fetch('/api/personal-chat', {method:'POST',credentials:'same-origin',
-            headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,...chat.selection}),signal:pending.signal});
-          result = await response.json();
+            headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:pending.signal});
+          result = await readChatResponse(response, callbacks);
           if (!response.ok) throw new Error(result.error ?? 'unavailable');
         }
         if (typeof result?.content !== 'string') throw new Error(result?.error ?? 'unavailable');
-        if (controller !== pending) return;
-        const reply = {role:'assistant',content:result.content};
-        const followUp = typeof result.followUp === 'string' ? result.followUp.trim() : '';
-        if (followUp) reply.followUp = followUp;
-        const present = replyPresenter?.present;
-        // Persist the completed answer immediately. Only its first appearance
-        // in the current view waits for the presenter.
-        publish({
-          chats:state.chats.map(c => c.id === chat.id ? {...c,messages:[...c.messages,reply]} : c),
-          busy:false, pendingReply:present ? reply : null,
-        });
-        if (present && state.pendingReply === reply) {
-          const reveal = () => { if (state.pendingReply === reply) publish({pendingReply:null}, false); };
-          // Audio belongs only to this playback, never to local storage or model history.
-          try { present(reply.content, reveal, result.speech); } catch { reveal(); }
+        if (!current()) return;
+        onAnswer(result);
+        if (presenter && presenter === replyPresenter && state.pendingReply === reply) {
+          const started = () => { if (state.pendingReply === reply) publish({pendingReply:null}, false); };
+          try { presenter.present(reply.content, started, result.speech); } catch { started(); }
         }
       } catch (error) {
-        if (controller !== pending) return;
+        if (!current()) return;
+        if (reply) { publish({pendingReply:null}, false); return; }
         publish({chats:state.chats.map(c => c.id === chat.id ? {...c,failedMessageIndex:chat.messages.length - 1} : c),
-          busy:false,error:error.name === 'AbortError' ? null : error.message,draft:content});
-      } finally { if (controller === pending) controller = null; }
+          busy:false,error:error.name === 'AbortError' ? null : error.message,draft:state.draft || content});
+      } finally {
+        if (release) { finishing = null; release(); }
+        if (controller === pending) controller = null;
+      }
     },
-    dispose: () => { controller?.abort(); listeners.clear(); },
+    dispose: () => { controller?.abort(); controller = null; listeners.clear(); },
   };
   return store;
 }

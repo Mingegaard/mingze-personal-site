@@ -1,3 +1,4 @@
+import { readChatResponse } from './chat-response.js';
 // Only the Supabase public URL/key belong here. Model and database secrets stay in Edge Functions.
 const FRESH_MS = 30_000, STALE_MS = 5 * 60_000, READ_TIMEOUT_MS = 15_000, MAX_PAGES = 40;
 const pageKey = query => JSON.stringify(['guestbook',query.action,query.parentId ?? null,query.cursor ?? null]);
@@ -42,7 +43,7 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       pages.set(pageKey(query),{query,at:saved.at,page:saved.page});
     } else if (saved) cacheStorage?.removeItem(cacheStorageKey);
   } catch { /* An unavailable or full session store must not block public reads. */ }
-  const call = async (name,{body,query,signal,token}={}) => {
+  const call = async (name,{body,query,signal,token,callbacks}={}) => {
     if (!base || (body && !publishableKey)) throw Object.assign(new Error('unconfigured'),{code:'unconfigured'});
     const endpoint = new URL(`${base}/functions/v1/${name}`);
     for (const [key,value] of Object.entries(query || {})) if(value != null) endpoint.searchParams.set(key,value);
@@ -51,6 +52,7 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       headers:body?{apikey:publishableKey,'Content-Type':'application/json',...(token?{'X-Visitor-Token':token}:{})}:{},
       ...(body?{body:JSON.stringify(body)}:{}),
     });
+    if (response.ok && callbacks) return readChatResponse(response, {...callbacks, signal});
     const result = await response.json().catch(()=>null);
     if (!response.ok) {
       const code = typeof result?.error === 'string' ? result.error : 'unavailable';
@@ -122,10 +124,10 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
     }).finally(()=>{registering=null;});
     return registering;
   };
-  const write = async (name,body,signal) => {
+  const write = async (name,body,signal,callbacks) => {
     const current = await identity();
     signal?.throwIfAborted();
-    try { return await call(name,{body,signal,token:current.token}); }
+    try { return await call(name,{body,signal,callbacks,token:current.token}); }
     catch(error) {
       if(error.status !== 401 || error.code !== 'visitor') throw error;
       // The server rejected the identity before writing; recover once, never retry a submitted post.
@@ -135,7 +137,7 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       }
       const replacement=await identity();
       signal?.throwIfAborted();
-      return call(name,{body,signal,token:replacement.token});
+      return call(name,{body,signal,callbacks,token:replacement.token});
     }
   };
   return {
@@ -154,6 +156,6 @@ export function createGuestbookApi({url,publishableKey,fetchImpl=fetch,storage,c
       return result;
     },
     speechStatus:signal=>call('personal-chat',{query:{action:'speech-status'},signal}),
-    requestChat:({signal,...body})=>write('personal-chat',body,signal),
+    requestChat:({signal,onDelta,onAnswer,...body})=>write('personal-chat',body,signal,{onDelta,onAnswer}),
   };
 }

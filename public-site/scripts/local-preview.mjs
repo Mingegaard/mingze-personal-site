@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { createChatHandler } from '../../personal-ocean/chat-api.mjs';
@@ -48,10 +49,13 @@ async function localApi(req, res, next) {
       ...(statusOnly ? {} : {body: Readable.toWeb(req), duplex: 'half'}),
     });
     const result = await handle(request);
-    const body = Buffer.from(await result.arrayBuffer());
-    if (!res.destroyed) res.writeHead(result.status, Object.fromEntries(result.headers)).end(body);
+    if (res.destroyed) return await result.body?.cancel();
+    res.writeHead(result.status, Object.fromEntries(result.headers));
+    if (result.body) await pipeline(Readable.fromWeb(result.body), res);
+    else res.end();
   } catch {
-    if (!res.destroyed) res.writeHead(502, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: 'unavailable' }));
+    if (res.headersSent) res.destroy();
+    else if (!res.destroyed) res.writeHead(502, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: 'unavailable' }));
   }
 }
 

@@ -3,28 +3,28 @@ import assert from 'node:assert/strict';
 import { createChatStore } from './src/chat-store.js';
 import { CHAT_MODELS, CHAT_EFFORTS, DEFAULT_SELECTION } from './chat-options.mjs';
 
-test('new replies wait for their own playback while saved history remains readable', async t => {
+test('new replies persist immediately while playback readiness is tracked separately', async t => {
   storageFor(t);
   const store = createChatStore({requestChat: async () => ({content: 'Hello'})});
   const reveals = [];
   const detach = store.presentNewRepliesWith((text, reveal) => reveals.push(reveal));
-  const visibleOnUpdate = [];
+  const audioReadyOnUpdate = [];
   store.subscribe(() => {
     const state = store.getSnapshot();
     const last = state.chats[0]?.messages.at(-1);
-    if (last?.role === 'assistant') visibleOnUpdate.push(last !== state.pendingReply);
+    if (last?.role === 'assistant') audioReadyOnUpdate.push(last !== state.pendingReply);
   });
 
   store.draft('First question');
   await store.send();
-  assert.deepEqual(visibleOnUpdate, [false]);
+  assert.deepEqual(audioReadyOnUpdate, [false]);
   const restored = createChatStore();
   assert.equal(restored.getSnapshot().chats[0].messages.at(-1).content, 'Hello');
   assert.equal(restored.getSnapshot().pendingReply, null);
   restored.dispose();
 
   reveals[0]();
-  assert.deepEqual(visibleOnUpdate, [false, true]);
+  assert.deepEqual(audioReadyOnUpdate, [false, true]);
   store.draft('Next question');
   await store.send();
   reveals[0]();
@@ -431,3 +431,32 @@ test('failed migration saves never mark stale preferences as approved current ch
   store.select('old');assert.deepEqual(store.getSnapshot().selection,DEFAULT_SELECTION);
   store.dispose();
 });
+
+for (const cancel of [false, true]) {
+  test('an immediate follow-up waits for speech to release the visitor slot, cancel=' + cancel, async t => {
+    storageFor(t);
+    const ended = Promise.withResolvers();
+    const requests = [], spoken = [];
+    const store = createChatStore({requestChat: async ({messages,onAnswer}) => {
+      requests.push(messages.at(-1).content);
+      if (requests.length === 2) return {content:'Second'};
+      onAnswer({content:'First',followUp:'When?'});
+      await ended.promise;
+      return {content:'First',speech:{audioHex:'0011'}};
+    }});
+    t.after(() => store.dispose());
+    store.presentNewRepliesWith(text => spoken.push(text), () => true);
+    store.draft('What?');
+    const first = store.send();
+    store.draft('When?');
+    const next = store.send();
+    assert.equal(store.getSnapshot().busy,true);
+    assert.deepEqual(requests,['What?']);
+    if (cancel) store.stop();
+    ended.resolve();
+    await Promise.all([first,next]);
+    assert.deepEqual(requests,cancel ? ['What?'] : ['What?','When?']);
+    assert.deepEqual(spoken,cancel ? [] : ['Second']);
+    assert.equal(store.getSnapshot().busy,false);
+  });
+}

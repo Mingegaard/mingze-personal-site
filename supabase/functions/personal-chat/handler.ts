@@ -1,6 +1,7 @@
 import { ApiError, cors, failure, json, readJson, visitorHash, requestHash } from '../_shared/http.ts';
 import type { Env, Rpc } from '../_shared/http.ts';
 import { parseWebsiteReply, websiteMessages, websiteSystemPrompt } from './reply.mjs';
+import { streamReply } from './stream-response.mjs';
 import { speakAnswer } from './speech.ts';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -8,6 +9,12 @@ const MODEL = 'deepseek-flash';
 const LEGACY_MODEL = 'deepseek-v4-flash';
 const efforts = ['off', 'low', 'medium', 'high', 'max'];
 const usageFields = ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_cache_hit_tokens', 'prompt_cache_miss_tokens'];
+function publicUsage(raw: Record<string, number> = {}) {
+  const usage = Object.fromEntries(usageFields
+    .filter(field => Number.isSafeInteger(raw?.[field]) && raw[field] >= 0)
+    .map(field => [field, raw[field]]));
+  return Object.keys(usage).length ? {usage} : {};
+}
 const boundedSetting = (env: Env, name: string, fallback: number, max: number) => {
   const value = Number(env(name) ?? fallback);
   return Number.isInteger(value) && value >= 1 && value <= max ? value : fallback;
@@ -17,6 +24,12 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
   const system = websiteSystemPrompt(profile);
   return async (request: Request): Promise<Response> => {
     let headers: Record<string, string> = {}, reservation: string | undefined, upstreamSignal: AbortSignal | undefined;
+    let streaming = false;
+    async function finish() {
+      if (!reservation) return;
+      try { await rpc('site_finish_ai_request', { p_id: reservation }); }
+      catch { /* The short SQL lease expires automatically; reservations remain counted. */ }
+    }
     try {
       headers = cors(request, env);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -46,24 +59,32 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
         p_daily_requests: boundedSetting(env, 'AI_DAILY_REQUEST_LIMIT', 50, 500),
         p_daily_tokens: boundedSetting(env, 'AI_DAILY_TOKEN_LIMIT', 500000, 2000000),
       });
-      upstreamSignal = AbortSignal.any([request.signal, AbortSignal.timeout(110000)]);
+      const stream = input.stream === true;
+      const abort = new AbortController();
+      const client = AbortSignal.any([request.signal, abort.signal]);
+      upstreamSignal = AbortSignal.any([client, AbortSignal.timeout(110000)]);
       const upstream = await fetchImpl(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         signal: upstreamSignal,
-        body: JSON.stringify({ model: MODEL, stream: false, max_tokens: maxTokens,
+        body: JSON.stringify({ model: MODEL, stream, max_tokens: maxTokens,
           thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: upstreamMessages }),
       });
       if (!upstream.ok) throw new ApiError(502, upstream.status === 402 ? 'balance' : 'upstream');
+      if (stream) {
+        const response = streamReply(upstream, {
+          headers, abort, finish, usage: publicUsage,
+          voice: input.speech === true ? (text: string) => speakAnswer(text, env, fetchImpl, client) : undefined,
+        });
+        streaming = true;
+        return response;
+      }
       const result = await upstream.json();
       const reply = parseWebsiteReply(result?.choices?.[0]?.message?.content);
       if (!reply) throw new ApiError(502, 'upstream');
-      const usage = Object.fromEntries(usageFields
-        .filter(field => Number.isSafeInteger(result?.usage?.[field]) && result.usage[field] >= 0)
-        .map(field => [field, result.usage[field]]));
       const speech = input.speech === true && !request.signal.aborted
         ? await speakAnswer(reply.content, env, fetchImpl, request.signal) : undefined;
-      return json({ ...reply, speech, ...(Object.keys(usage).length ? { usage } : {}) }, headers);
+      return json({ ...reply, speech, ...publicUsage(result?.usage) }, headers);
     } catch (error) {
       if (!(error instanceof ApiError) && upstreamSignal) {
         if (request.signal.aborted) error = new ApiError(499, 'cancelled');
@@ -76,10 +97,7 @@ export function createChatHandler({ env, rpc, profile, fetchImpl = fetch }: { en
       return failure(error, headers);
     }
     finally {
-      if (reservation) {
-        try { await rpc('site_finish_ai_request', { p_id: reservation }); }
-        catch { /* The short SQL lease expires automatically; reservations remain counted. */ }
-      }
+      if (!streaming) await finish();
     }
   };
 }

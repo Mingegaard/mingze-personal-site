@@ -4,16 +4,15 @@ import { prepareSpeechClip, followSpeech, followText } from './speech-mouth.js';
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 const textOnly = !(AudioEngine && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
 const cloud = import.meta.env.MODE === 'github-pages';
-const localPreview = import.meta.env.MODE === 'local-preview';
 const idle = {status: 'idle', error: null};
 const serverErrors = new Set(['voice-unconfigured', 'voice-auth', 'voice-balance', 'voice-limit',
   'voice-unavailable', 'voice-upstream', 'busy', 'timeout']);
 
 // Pages receives audio with the chat response. The local server uses its own API.
 export function useSpeechAvailability(api) {
-  const [available, setAvailable] = useState(!textOnly && localPreview);
+  const [available, setAvailable] = useState(false);
   useEffect(() => {
-    if (textOnly || localPreview) return;
+    if (textOnly) return;
     const controller = new AbortController();
     const probe = cloud ? api.speechStatus(controller.signal) :
       fetch('/api/personal-speech/status', { signal: controller.signal, credentials: 'same-origin' })
@@ -151,9 +150,7 @@ export function bindAvatarReplies(store, soundOn, report, voiceAvailable = true)
       while (job.index < job.parts.length) {
         signal.throwIfAborted();
         if (!job.clip) {
-          // The message list already indicates the initial wait. Later gaps
-          // and retries use the status beside the playback control.
-          report({status: store.getSnapshot().pendingReply ? 'preparing' : 'loading', error: null});
+          report({status:'loading', error:null});
           const result = await (job.next || load(job.index));
           job.next = null;
           if (result.error) throw result.error;
