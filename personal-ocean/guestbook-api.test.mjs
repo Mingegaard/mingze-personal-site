@@ -67,6 +67,83 @@ test('cloud chats share visitor identity and omit browser abort signals from the
   await assert.rejects(api.requestChat({messages:[],signal:controller.signal}),{name:'AbortError'});
 });
 
+test('site likes load fresh public counts without registering or caching visitor data', async()=>{
+  const reads=[];
+  const {api,values}=setup(async(url,request)=>{
+    reads.push({url,...request});
+    return Response.json({count:reads.length-1,extra:'ignored'});
+  });
+  assert.deepEqual(await api.likes(),{count:0});
+  assert.deepEqual(await api.likes(),{count:1});
+  assert.equal(values.size,0);
+  assert.equal(reads[0].method,'GET');
+  assert.equal(reads[0].url,'https://example.supabase.co/functions/v1/guestbook?action=likes');
+  assert.deepEqual(reads[0].headers,{});
+  assert.equal(reads[0].credentials,'omit');
+});
+
+test('like presses share one in-flight write, registered identity and retry ID until confirmed', async()=>{
+  const writes=[];
+  let registrations=0;
+  const {api}=setup(async(url,request)=>{
+    const body=JSON.parse(request.body);
+    if(body.action==='register'){registrations++;return Response.json(savedVisitor);}
+    writes.push({url,...request,body});
+    if(writes.length===1)throw new TypeError('lost response');
+    if(writes.length===2)return Response.json({count:'invalid'});
+    return Response.json({count:writes.length});
+  });
+  const first=api.like();
+  assert.equal(first,api.like());
+  await assert.rejects(first,{message:'lost response'});
+  await assert.rejects(api.like(),{code:'unavailable'});
+  assert.deepEqual(await api.like(),{count:3});
+  assert.deepEqual(await api.like(),{count:4});
+  assert.equal(registrations,1);
+  const [a,b,c,d]=writes;
+  assert.equal(a.url,'https://example.supabase.co/functions/v1/guestbook');
+  assert.equal(a.method,'POST');
+  assert.equal(a.headers['X-Visitor-Token'],savedVisitor.token);
+  assert.match(a.body.requestId,/^[0-9a-f-]{36}$/);
+  assert.deepEqual(a.body,{action:'like',requestId:a.body.requestId});
+  assert.deepEqual(a.body,b.body);
+  assert.deepEqual(a.body,c.body);
+  assert.notEqual(c.body.requestId,d.body.requestId);
+});
+
+test('likes reject malformed counts, honour cancellation and propagate throttling', async()=>{
+  const invalid=[null,{}, {count:-1},{count:2.1},{count:Number.MAX_SAFE_INTEGER+1}];
+  const {api}=setup(async(_,request)=>request.method==='GET'?Response.json(invalid.shift()):Response.json({error:'rate-limit'},{status:429}),savedVisitor);
+  await assert.rejects(api.likes({signal:AbortSignal.abort()}),{name:'AbortError'});
+  assert.equal(invalid.length,5);
+  while(invalid.length)await assert.rejects(api.likes(),{code:'unavailable'});
+  await assert.rejects(api.like(),{code:'rate-limit',status:429});
+});
+
+test('stalled like requests time out and can retry without double counting', async context=>{
+  context.mock.timers.enable({apis:['setTimeout']});
+  const writes=[],sent=deferred();
+  const {api}=setup(async(_,request)=>{
+    if(request.method==='POST'){
+      writes.push(JSON.parse(request.body));
+      if(writes.length===2)return Response.json({count:5});
+      sent.resolve();
+    }
+    return new Promise(()=>{});
+  },savedVisitor);
+  const controller=new AbortController();
+  const cancel=assert.rejects(api.likes({signal:controller.signal}),{name:'AbortError'});
+  controller.abort();
+  await cancel;
+  const read=assert.rejects(api.likes(),{name:'TimeoutError'});
+  const write=assert.rejects(api.like(),{name:'TimeoutError'});
+  await sent.promise;
+  context.mock.timers.tick(15_000);
+  await Promise.all([read,write]);
+  assert.deepEqual(await api.like(),{count:5});
+  assert.deepEqual(writes[0],writes[1]);
+});
+
 test('a blocked visitor is not replaced with a new identity', async()=>{
   const calls=[];
   const {api,values}=setup(async(_,options)=>{

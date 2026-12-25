@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { SiteLike } from './site-like.jsx';
 
 const LIMIT = 1000;
 const mergeComments = (before, after) => [...new Map([...before, ...after].map(comment => [comment.id, comment])).values()];
@@ -44,7 +45,7 @@ function CommentTime({ value, t }) {
   return <time dateTime={date.toISOString()} title={absolute}>{label}</time>;
 }
 
-function MessageComposer({ t, onSubmit, target, onCancel }) {
+function MessageComposer({ t, onSubmit, target, onCancel, inputId }) {
   const [draft,setDraft] = useState('');
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -66,7 +67,7 @@ function MessageComposer({ t, onSubmit, target, onCancel }) {
   };
   return <form className={`guestbook-composer${target?' guestbook-composer-reply':''}`} onSubmit={submit}>
     {target && <div className="guestbook-reply-context"><span>{t('replyTo',{name:nameOf(target).replace(/^@/,'')})}</span><button type="button" className="guestbook-text-button" disabled={busy} onClick={onCancel}>{t('cancel')}</button></div>}
-    <textarea ref={input} value={draft} rows={target?2:3} maxLength={LIMIT*2} placeholder={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):t('placeholder')} aria-label={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):t('placeholder')} aria-describedby={error?errorId:undefined} aria-invalid={!!error} disabled={busy}
+    <textarea id={inputId} ref={input} value={draft} rows={target?2:3} maxLength={LIMIT*2} placeholder={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):t('placeholder')} aria-label={target?t('replyTo',{name:nameOf(target).replace(/^@/,'')}):undefined} aria-describedby={error?errorId:undefined} aria-invalid={!!error} disabled={busy}
       onChange={event=>{setDraft([...event.target.value].slice(0,LIMIT).join(''));setError('');setNotice('');}} onKeyDown={event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)&&!event.nativeEvent.isComposing){event.preventDefault();void submit();}}}/>
     <div className="guestbook-composer-footer"><span className="guestbook-character-count">{t('characters',{count:length,max:LIMIT})}</span><button className="guestbook-submit" type="submit" disabled={busy||!draft.trim()}>{busy?t('posting'):t(target?'reply':'post')}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div>
     {error && <p className="guestbook-error" role="alert" id={errorId}>{error}</p>}
@@ -149,6 +150,7 @@ function MessageThread({ comment, t, api, onReplyPosted }) {
 }
 
 export function GuestbookPage({ t, api }) {
+  const inputId = useId();
   const initialFeed=()=>{
     const cached=api.peekList?.();
     return {items:cached?.items || [],cursor:cached?.nextCursor??null,loaded:!!cached,busy:!cached,error:'',errorCursor:null};
@@ -190,9 +192,12 @@ export function GuestbookPage({ t, api }) {
     mutations.current++;
     setFeed(value=>({...value,items:value.items.map(item=>item.id===id?{...item,replyCount:(item.replyCount||0)+1}:item)}));
   };
-  return <section className="personal-guestbook" aria-label={t('guestbook')}><div className="guestbook-wrap">
-    <header className="guestbook-heading"><h1>{t('guestbook')}</h1><p>{t('intro')}</p></header>
-    <MessageComposer t={t} onSubmit={post}/>
+  return <section className="personal-guestbook" aria-label={t('guestbook')}><div className="wrap guestbook-wrap">
+    <header className="guestbook-heading">
+      <div><h1>{t('guestbook')}</h1><p><label htmlFor={inputId}>{t('intro')}</label></p></div>
+      <SiteLike api={api} t={t}/>
+    </header>
+    <MessageComposer t={t} inputId={inputId} onSubmit={post}/>
     <div className="guestbook-feed" aria-label={t('messageList')} aria-busy={feed.busy}>
       {feed.items.map(comment=><MessageThread key={comment.id} comment={comment} t={t} api={api} onReplyPosted={replied}/>)}
       {feed.loaded&&!feed.error&&!feed.items.length&&<div className="guestbook-empty"><GuestbookIcon size={28}/><h2>{t('emptyTitle')}</h2><p>{t('emptyHint')}</p></div>}

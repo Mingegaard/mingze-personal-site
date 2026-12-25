@@ -1,5 +1,11 @@
-import { ApiError, cors, failure, json, readJson, randomToken, digest, visitorHash, requestHash, isUuid, readCursor, makeCursor } from '../_shared/http.ts';
+import { ApiError, cors, failure, json, readJson, randomToken, digest, visitorHash, requestHash, requestIp, isUuid, readCursor, makeCursor } from '../_shared/http.ts';
 import type { Env, Rpc } from '../_shared/http.ts';
+
+function likeCount(count: unknown, headers: Record<string, string>) {
+  // Never pass through a row containing the address or visitor identity.
+  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) throw new ApiError(503, 'unavailable');
+  return json({ count }, headers);
+}
 
 export function createGuestbookHandler({ env, rpc }: { env: Env; rpc: Rpc }) {
   return async (request: Request): Promise<Response> => {
@@ -9,6 +15,7 @@ export function createGuestbookHandler({ env, rpc }: { env: Env; rpc: Rpc }) {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       if (request.method === 'GET') {
         const url = new URL(request.url), action = url.searchParams.get('action') ?? 'list';
+        if (action === 'likes') return likeCount(await rpc('site_like_count', {}), headers);
         if (!['list', 'replies'].includes(action)) throw new ApiError(400, 'invalid');
         const parentId = action === 'replies' ? url.searchParams.get('parentId') : null;
         if (action === 'replies' && !isUuid(parentId)) throw new ApiError(400, 'invalid');
@@ -23,6 +30,13 @@ export function createGuestbookHandler({ env, rpc }: { env: Env; rpc: Rpc }) {
         const token = randomToken();
         const visitor = await rpc('site_register_visitor', { p_token_hash: await digest(token), p_request_hash: await requestHash(request, env) });
         return json({ token, visitor }, headers, 201);
+      }
+      if (input?.action === 'like') {
+        if (!isUuid(input.requestId)) throw new ApiError(400, 'invalid');
+        const count = await rpc('site_like', {
+          p_token_hash: await visitorHash(request), p_ip: requestIp(request), p_request_id: input.requestId,
+        });
+        return likeCount(count, headers);
       }
       if (input?.action !== 'post' || typeof input.content !== 'string') throw new ApiError(400, 'invalid');
       const content = input.content.trim(), parentId = input.parentId ?? null, replyToId = input.replyToId ?? null;

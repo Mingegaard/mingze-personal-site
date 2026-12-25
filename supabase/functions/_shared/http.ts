@@ -69,6 +69,10 @@ export async function visitorHash(request: Request): Promise<string> {
 export async function requestHash(request: Request, env: Env): Promise<string> {
   const salt = env('REQUEST_HASH_SALT');
   if (!salt || salt.length < 32) throw new ApiError(503, 'unconfigured');
+  return digest(`${salt}:${requestIp(request)}`);
+}
+
+export function requestIp(request: Request): string {
   // The hosted endpoint is behind Cloudflare. Never fall back to client-supplied
   // forwarding chains: their first entry can be forged to evade the quota.
   const raw = request.headers.get('cf-connecting-ip')?.trim() ?? '';
@@ -88,7 +92,7 @@ export async function requestHash(request: Request, env: Env): Promise<string> {
     } catch { /* Reject malformed addresses below. */ }
   }
   if (!address) throw new ApiError(503, 'unavailable');
-  return digest(`${salt}:${address}`);
+  return address;
 }
 
 export function createRpc(env: Env, fetchImpl: typeof fetch = fetch): Rpc {

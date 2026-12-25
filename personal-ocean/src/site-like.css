@@ -1,0 +1,122 @@
+.personal-guestbook .guestbook-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.guestbook-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.personal-guestbook {
+  --like-blue: #226ab2;
+}
+body[data-ds-dark-theme] .personal-guestbook { --like-blue: #85bbed; }
+.site-like {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  max-width: 100%;
+  text-align: right;
+  position: relative;
+  z-index: 1;
+}
+.site-like-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  gap: 10px;
+  padding: 9px 14px;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--like-blue) 32%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--like-blue) 6%, var(--ocean-paper));
+  color: var(--like-blue);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--like-blue) 12%, transparent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 150ms, border-color 150ms, transform 120ms;
+}
+.site-like-action[aria-busy=true] { cursor: progress; border-color: currentColor; }
+.site-like-heart { display: grid; position: relative; flex: none; }
+.site-like-core { fill: var(--ocean-paper); transition: fill 150ms; }
+.site-like-action[data-liked] .site-like-core { fill: currentColor; }
+.site-like-count {
+  min-width: 3ch;
+  padding-inline-start: 12px;
+  margin-inline-start: 3px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  font-size: 15px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.site-like-note, .site-like-error {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-secondary);
+  text-shadow: 0 0 5px var(--ocean-paper);
+}
+.site-like-error { color: var(--dsw-alias-label-primary); max-width: 34ch; }
+@media (hover: hover) {
+  .site-like-action:hover {
+    transform: translateY(-1px);
+    border-color: currentColor;
+    background: color-mix(in srgb, var(--like-blue) 11%, var(--ocean-paper));
+  }
+  .site-like-action:hover .site-like-core { fill: color-mix(in srgb, currentColor 36%, var(--ocean-paper)); }
+}
+.site-like-action:active { transform: translateY(1px); transition-duration: 90ms; }
+.site-like-action[data-liked] svg { animation: like-beat 440ms ease-out; }
+.site-like-action[data-liked] .site-like-count { animation: like-tick 320ms ease-out; }
+.site-like-burst {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  font: 650 14px/1 var(--site-text, monospace);
+}
+.site-like-burst i, .site-like-burst b {
+  position: absolute;
+  translate: -50% -50%;
+  font-style: normal;
+  text-shadow: 0 0 3px var(--ocean-paper);
+  animation: like-spray 680ms cubic-bezier(.15,.7,.25,1) var(--delay, 0ms) both;
+}
+.site-like-burst i:nth-child(3n) { color: var(--guestbook-ink); font-size: 11px; }
+.site-like-burst i:nth-child(4n) { color: #499fea; font-size: 16px; }
+.site-like-burst b { animation: like-plus 850ms ease-out both; white-space: nowrap; font-size: 17px; }
+@keyframes like-spray {
+  from { transform: scale(.3); opacity: 0; }
+  16%, 50% { opacity: 1; }
+  75% { transform: translate(var(--x),var(--y)); }
+  to { transform: translate(var(--x),calc(var(--y) + 9px)) scale(.7); opacity: 0; }
+}
+@keyframes like-beat {
+  0% { transform: scale(.78); }
+  36% { transform: scale(1.25); }
+  70% { transform: scale(.95); }
+}
+@keyframes like-plus {
+  from { opacity: 0; transform: translateY(-8px); }
+  22%, 65% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-52px); }
+}
+@keyframes like-tick { from { opacity: .3; transform: translateY(4px); } }
+@container (max-width: 610px) {
+  .personal-guestbook .guestbook-heading { flex-direction: column; align-items: stretch; gap: 16px; }
+  .site-like { justify-items: start; text-align: left; }
+  .site-like-action { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-like-burst { display: none; }
+  .site-like-action, .site-like-action:active, .site-like-action:hover,
+  .site-like-action[data-liked] svg, .site-like-action[data-liked] .site-like-count, .site-like-core {
+    transition: none;
+    transform: none;
+    animation: none;
+  }
+}

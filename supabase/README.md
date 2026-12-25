@@ -1,6 +1,6 @@
 # 公共网站服务
 
-`guestbook` 和 `personal-chat` 为 Supabase Edge Functions。公开网页只持有项目 URL 和 publishable key；服务端使用 Supabase 注入的 service role key。Supabase Auth 不创建账号，访客首次发言时得到随机 256-bit 令牌，浏览器保存它；数据库只保存令牌 SHA-256。清除浏览器数据会产生新访客身份。
+`guestbook` 和 `personal-chat` 为 Supabase Edge Functions。公开网页只持有项目 URL 和 publishable key；服务端使用 Supabase 注入的 service role key。Supabase Auth 不创建账号，访客首次发言或点赞时得到随机 256-bit 令牌，浏览器保存它；数据库只保存令牌 SHA-256。清除浏览器数据会产生新访客身份。
 
 ## 部署配置
 
@@ -14,6 +14,14 @@
 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 由平台注入，不写进仓库。`verify_jwt=false` 是针对自定义匿名访客令牌的端点配置；写入和 AI 请求在处理函数内校验 `X-Visitor-Token`，没有公开的匿名写表权限。CORS 不是鉴权机制；数据库事务负责全站硬限制。源 IP 摘要限流作为额外保护，不替代全站限制。
 
 `schema.sql` 是待迁移的完整 schema。使用当前 CLI 的 `migration new` 生成实际 migration 文件，再放入 SQL。部署前后检查 Supabase advisors；用 SQL / Data API 验证匿名用户不能读 `site_visitors`、`site_rate_limits`、`site_ai_requests` 或写 `site_messages`。所有函数使用 `security invoker` 和固定空 search_path；需要管理员权限的 RPC 只授权 service_role。
+
+## 网站点赞
+
+- `GET /functions/v1/guestbook?action=likes` 返回全站总数 `{"count":0}`，无需注册访客。
+- `POST /functions/v1/guestbook` 携带 `X-Visitor-Token` 和 `{"action":"like","requestId":"<UUID>"}`。每次新点赞生成一个 UUID，超时重试沿用原值。成功时只返回当前总数。
+- 每个来源 IP 在滚动 60 秒内最多成功点赞 30 次，超限返回 HTTP 429。点赞独立于 AI 额度。
+
+服务端从托管入口的 `CF-Connecting-IP` 读取地址。每次有效点赞都在同一事务内写入 `site_private.site_likes`（请求编号、原始 IP、时间）并递增 `site_private.site_like_total`。重复请求直接返回总数。匿名和登录用户均无权读取明细。仅在 Supabase 管理后台查看操作记录，勿将 IP 输出到公开页面或日志。
 
 ## 留言接口
 
@@ -47,7 +55,7 @@ GitHub Pages 工作流只发布静态页面。修改 `functions/personal-chat/` 
 
 同一来源 IP 的摘要在**滚动 24 小时内最多预留 10 次 AI 请求**，与访客身份无关；清空浏览器数据、重新注册访客或跨过 UTC 零点均不重置额度。第 11 次在调用模型之前返回 `ip-limit`，前端按既有余额不足提示展示。完成、失败、中止或租约过期均不返还这 10 次额度；被限额拒绝的请求不会新增预留，也不会占用其他限流计数。留言和回复使用独立账本，不计入 AI 次数。
 
-数据库仅保存服务端计算的带盐 `request_hash`，不保存原始 IP。窗口条件为 `created_at > now() - interval '24 hours'`，恰好满 24 小时的记录不再计数。旧预留保留为 `request_hash = null`，仍计入原有全站预算，不能追溯归属于某个 IP；新预留 RPC 拒绝空或非法摘要及空预算参数。摘要和时间的复合索引用于窗口计数；配额检查与插入继续持有原全局事务锁。若轮换 `REQUEST_HASH_SALT`，已有摘要将无法与新摘要对应，因此会重置按来源统计的窗口；不要把轮换当作日常刷新操作。
+AI 额度表仅保存服务端计算的带盐 `request_hash`，不保存原始 IP。窗口条件为 `created_at > now() - interval '24 hours'`，恰好满 24 小时的记录不再计数。旧预留保留为 `request_hash = null`，仍计入原有全站预算，不能追溯归属于某个 IP；新预留 RPC 拒绝空或非法摘要及空预算参数。摘要和时间的复合索引用于窗口计数；配额检查与插入继续持有原全局事务锁。若轮换 `REQUEST_HASH_SALT`，已有摘要将无法与新摘要对应，因此会重置按来源统计的窗口；不要把轮换当作日常刷新操作。
 
 来源识别依赖 Supabase 托管入口的 Cloudflare 覆盖并提供 `CF-Connecting-IP`；后端只接受合法单个 IPv4/IPv6 地址并规范化，不接受浏览器自行提供的身份字段，不退回 `X-Forwarded-For` 或 `unknown`。缺少可信来源时停止请求。代理、公司网络或家庭网络共用同一出口 IP 的访客会共享这 10 次额度；更换网络也会改变来源。上线检查应验证托管入口确实覆盖伪造的该请求头，不能仅凭 CORS 认为来源可信。
 

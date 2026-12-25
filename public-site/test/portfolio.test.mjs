@@ -18,6 +18,9 @@ async function checkWebP(path, width, height) {
 }
 
 test('all interface languages name the new destinations and controls', () => {
+  assert.deepEqual(portfolioPages, ['publications', 'works', 'snaps']);
+  assert.equal(portfolioLabels.en.publications, 'Publications');
+  assert.equal(portfolioLabels.zh.works, '作品');
   for (const [lang] of languages) {
     for (const key of [...portfolioPages, ...Object.keys(portfolioLabels.en)]) {
       assert.ok(portfolioLabels[lang][key]?.trim(), lang + ' / ' + key);
