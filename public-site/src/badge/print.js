@@ -1,4 +1,4 @@
-import qrUrl from './website-qr.png';
+import qrUrl from './wechat-qr.webp';
 
 export const faceWidth = 768;
 export const faceHeight = 1080;
@@ -10,12 +10,6 @@ const resolvedDark = () => document.body.hasAttribute('data-ds-dark-theme');
 const badgeBlue = '#146bc3';
 export const fabric = {
   strap: badgeBlue, weave: '#327eca', stitch: '#79abdd', lettering: '#ffffff'
-};
-const lightPrint = {
-  reverse: '#4c4c4c', reverseInk: '#f2f2f2'
-};
-const darkPrint = {
-  reverse: '#25282c', reverseInk: '#e0e3e6'
 };
 
 function imageAt(url) {
@@ -64,26 +58,42 @@ export function paintBadgePortrait(front, portrait, dark) {
 
 export function paintBadgeBack(back, qr, dark = resolvedDark()) {
   const b = back.getContext('2d');
-  const palette = dark ? darkPrint : lightPrint;
-
-  b.fillStyle = palette.reverse;
+  const inset = 44;
+  const right = faceWidth - inset;
+  b.save();
+  b.fillStyle = dark ? '#123e70' : badgeBlue;
   b.fillRect(0, 0, faceWidth, faceHeight);
-  b.fillStyle = palette.reverseInk;
-  label(b, 'Mingze Gao', `600 88px ${sans}`, 46, 235);
-  label(b, '高铭泽', `500 36px ${han}`, 717, 231, 'right');
-  b.fillRect(49, 271, 668, 3);
-  if (qr) {
-    // The source includes a four-module white quiet zone. Keep modules on
-    // integer pixels on a white tile, including in the dark appearance.
-    const side = 594;
-    const left = Math.round((faceWidth - side) / 2);
-    b.save();
-    b.imageSmoothingEnabled = false;
-    b.drawImage(qr, left, 309, side, side);
-    b.restore();
+
+  // Leave the middle of the woven stripe clear for the lanyard clip.
+  b.fillStyle = 'rgba(255,255,255,.45)';
+  for (let i = 0; i < 18; i++) {
+    const x = inset + i * 12;
+    const y = 46 + (i % 2) * 12;
+    b.fillRect(x, y, 12, 12);
+    b.fillRect(faceWidth - x - 12, y, 12, 12);
   }
-  b.fillStyle = palette.reverseInk;
-  label(b, 'gaomingze.com', `500 45px ${mono}`, faceWidth / 2, 993, 'center');
+  b.fillStyle = '#fff';
+  label(b, 'Mingze Gao', `400 82px "Geist Pixel Square", ${mono}`, inset - 4, 166);
+  label(b, '高铭泽', `500 44px ${han}`, right, 164, 'right');
+
+  // The supplied code includes four modules of clear space on all sides.
+  const size = 730;
+  const top = 218;
+  b.fillRect(0, top, faceWidth, size);
+  label(b, 'gaomingze.com', `500 34px ${mono}`, right, 1026, 'right');
+  if (qr) {
+    b.drawImage(qr, (faceWidth - size) / 2, top, size, size);
+    b.translate(inset, 990);
+    for (const x of [0, 48]) {
+      for (const y of [0, 48]) {
+        b.fillRect(x, y, x ? -18 : 18, y ? -6 : 6);
+        b.fillRect(x, y, x ? -6 : 6, y ? -18 : 18);
+      }
+    }
+    b.fillRect(9, 21, 30, 6);
+    label(b, 'WeChat', `600 46px ${mono}`, 68, 40);
+  }
+  b.restore();
 }
 
 export function paintStrap(canvas = document.createElement('canvas')) {

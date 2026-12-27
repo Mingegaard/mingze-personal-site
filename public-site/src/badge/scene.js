@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { createSimulation, configureSimulation, feedLooseRibbon, placeHanging, stepSimulation } from './dynamics.js';
 import {
   layout, THICKNESS, BEVEL, BAND_COLUMNS, buildCardGeometry, buildBandGeometry, buildEnvironment,
-  buildWeaveTexture, buildGrainTexture, makeCanvasTexture
+  buildWeaveTexture, makeCanvasTexture
 } from './materials.js';
 import { SAMPLES, createBandUpdater } from './band.js';
 import { barHeight, createSnapHook, createStrapEnd, strapWidth } from './clasp.js';
@@ -85,7 +85,6 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const frontTexture = makeCanvasTexture(frontPrint, anisotropy);
   const backTexture = makeCanvasTexture(backPrint, anisotropy);
-  const grain = buildGrainTexture();
   const weave = buildWeaveTexture();
   const strapPrint = paintStrap();
   const tileRatio = strapPrint.height / strapPrint.width;
@@ -93,9 +92,9 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
   strapTexture.wrapT = THREE.RepeatWrapping;
   weave.repeat.set(2, 2 * tileRatio);
 
-  const finish = { normalMap: grain, normalScale: new THREE.Vector2(0.04, 0.04), roughness: 0.78, metalness: 0 };
+  // Keep both printed faces colour-accurate, especially the QR code as the card swings.
   const frontMaterial = new THREE.MeshBasicMaterial({ map: frontTexture, toneMapped: false });
-  const backMaterial = new THREE.MeshStandardMaterial({ ...finish, map: backTexture });
+  const backMaterial = new THREE.MeshBasicMaterial({ map: backTexture, toneMapped: false });
   const edgeMaterial = new THREE.MeshStandardMaterial({ color: document.body.hasAttribute('data-ds-dark-theme') ? 0x667079 : 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0 });
   const metal = new THREE.MeshStandardMaterial({ color: 0x66686b, roughness: 0.25, metalness: 1 });
   const polished = new THREE.MeshStandardMaterial({ color: 0xc6c7c9, roughness: 0.21, metalness: 1 });
@@ -443,7 +442,7 @@ function createScene(renderer, container, frontPrint, backPrint, { back, placeme
       [body, frontFace, ribbon].forEach(mesh => mesh.geometry.dispose());
       for (const fitting of [hook, strapEnd]) fitting.traverse(part => part.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, cloth, metal, polished, blackNickel].forEach(material => material.dispose());
-      [frontTexture, backTexture, grain, weave, strapTexture].forEach(texture => texture.dispose());
+      [frontTexture, backTexture, weave, strapTexture].forEach(texture => texture.dispose());
       environment.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

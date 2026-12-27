@@ -4,14 +4,14 @@ import { watchPrintProjection } from './badge/print-projection.js';
 import './badge/personal-badge.css';
 
 const labels = {
-  zh: ['高铭泽的工牌，翻面', '按左右方向键摆动工牌。', '高铭泽，个人网站 gaomingze.com'],
-  en: ['Flip Mingze Gao’s badge', 'Use the left and right arrow keys to swing the badge.', 'Mingze Gao, personal website gaomingze.com'],
-  ja: ['高銘澤の名札を裏返す', '左右の矢印キーで名札を揺らせます。', '高銘澤の個人サイト gaomingze.com'],
-  de: ['Mingze Gaos Ausweis umdrehen', 'Den Ausweis mit den Pfeiltasten schwingen.', 'Mingze Gao, persönliche Website gaomingze.com'],
-  es: ['Girar la credencial de Mingze Gao', 'Usa las flechas izquierda y derecha para balancearla.', 'Mingze Gao, sitio personal gaomingze.com'],
-  fr: ['Retourner le badge de Mingze Gao', 'Utilisez les flèches gauche et droite pour le balancer.', 'Mingze Gao, site personnel gaomingze.com'],
-  pt: ['Virar o crachá de Mingze Gao', 'Use as setas para a esquerda e para a direita para balançá-lo.', 'Mingze Gao, site pessoal gaomingze.com'],
-  ru: ['Перевернуть бейдж Гао Минцзэ', 'Нажмите стрелку влево или вправо, чтобы раскачать бейдж.', 'Гао Минцзэ, личный сайт gaomingze.com']
+  zh: ['高铭泽的工牌，翻面', '按左右方向键摆动工牌。', '扫码添加高铭泽的微信。个人网站 gaomingze.com'],
+  en: ['Flip Mingze Gao’s badge', 'Use the left and right arrow keys to swing the badge.', 'Scan to add Mingze Gao on WeChat. Personal website gaomingze.com'],
+  ja: ['高銘澤の名札を裏返す', '左右の矢印キーで名札を揺らせます。', 'QRコードで高銘澤をWeChatに追加。個人サイト gaomingze.com'],
+  de: ['Mingze Gaos Ausweis umdrehen', 'Den Ausweis mit den Pfeiltasten schwingen.', 'QR-Code scannen, um Mingze Gao auf WeChat hinzuzufügen. Persönliche Website gaomingze.com'],
+  es: ['Girar la credencial de Mingze Gao', 'Usa las flechas izquierda y derecha para balancearla.', 'Escanea el código para añadir a Mingze Gao en WeChat. Sitio personal gaomingze.com'],
+  fr: ['Retourner le badge de Mingze Gao', 'Utilisez les flèches gauche et droite pour le balancer.', 'Scannez le code pour ajouter Mingze Gao sur WeChat. Site personnel gaomingze.com'],
+  pt: ['Virar o crachá de Mingze Gao', 'Use as setas para a esquerda e para a direita para balançá-lo.', 'Escaneie o código para adicionar Mingze Gao no WeChat. Site pessoal gaomingze.com'],
+  ru: ['Перевернуть бейдж Гао Минцзэ', 'Нажмите стрелку влево или вправо, чтобы раскачать бейдж.', 'Отсканируйте код, чтобы добавить Гао Минцзэ в WeChat. Личный сайт gaomingze.com']
 };
 
 let previousFace, forgetFace;
@@ -112,10 +112,11 @@ export default function PersonalBadge({ lang = 'en', active = true, placement = 
     syncTheme();
     const theme = new MutationObserver(syncTheme);
     theme.observe(document.body, {attributes: true, attributeFilter: ['data-ds-dark-theme']});
+    const nameFont = document.fonts?.load('82px "Geist Pixel Square"', 'Mingze Gao').catch(() => null);
     loadQr().then(async qr => {
       if (!alive) return;
       art.qr = qr;
-      await document.fonts?.ready;
+      await Promise.all([nameFont, document.fonts?.ready]);
       if (alive) {
         paintBadgeBack(reverse.current, qr, art.dark);
         engine.current?.refreshBack();

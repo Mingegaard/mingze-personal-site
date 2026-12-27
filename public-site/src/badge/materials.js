@@ -146,43 +146,6 @@ const makeCanvasTexture = (canvas, anisotropy) => {
   return texture;
 };
 
-const buildGrainTexture = () => {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return new THREE.CanvasTexture(canvas);
-  const random = seeded(7);
-  const field = Float32Array.from({ length: size * size }, () => random());
-  const height = (x, y) => {
-    let sum = 0;
-    for (let j = -1; j <= 1; j++) {
-      for (let i = -1; i <= 1; i++) sum += field[((y + j + size) % size) * size + ((x + i + size) % size)];
-    }
-    return (sum / 9) * 1.6;
-  };
-  const image = ctx.createImageData(size, size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const nx = height((x - 1 + size) % size, y) - height((x + 1) % size, y);
-      const ny = height(x, (y - 1 + size) % size) - height(x, (y + 1) % size);
-      const length = Math.hypot(nx, ny, 1);
-      const i = (y * size + x) * 4;
-      image.data[i] = ((nx / length) * 0.5 + 0.5) * 255;
-      image.data[i + 1] = ((ny / length) * 0.5 + 0.5) * 255;
-      image.data[i + 2] = ((1 / length) * 0.5 + 0.5) * 255;
-      image.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(5, 7);
-  return texture;
-};
-
 const buildWeaveTexture = () => {
   const size = 128;
   const threads = 8;
@@ -227,4 +190,4 @@ const buildWeaveTexture = () => {
 };
 
 
-export { buildCardGeometry, buildBandGeometry, buildEnvironment, makeCanvasTexture, buildGrainTexture, buildWeaveTexture };
+export { buildCardGeometry, buildBandGeometry, buildEnvironment, makeCanvasTexture, buildWeaveTexture };
