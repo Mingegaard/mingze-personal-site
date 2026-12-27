@@ -345,14 +345,7 @@
   background-color: white;
 }
 .work-media img { height: auto; }
-@container (min-width: 480px) {
-  .case-program + .work-media {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-  .case-program + .work-media img { height: 100%; }
-}
+.case-program + .work-media .folio-frame { flex-basis: 100%; }
 .case-clip { display: block; width: 100%; aspect-ratio: 16/9; margin-top: 16px; border-radius: 14px; background: #171717; }
 .case-paper { margin-top: 20px; }
 .case-paper summary { cursor: pointer; color: var(--accent); min-height: 44px; line-height: 44px; }
