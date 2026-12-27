@@ -1,5 +1,5 @@
 {
-  "subtitle": "拿手好戏 · A robotic hand shadow show",
+  "subtitle": "A robotic hand shadow show",
   "subtitleZh": "Dexterity Theatre",
   "intro": "I co-created this six-act shadow show with Linkerbot and Yuequan Bionics for the 2026 World Robot Conference. On the screen, a bird opens its beak. Just below it, two metal fingers part.",
   "introZh": "我和灵心巧手、月泉仿生科技共同创作了这出六幕手影戏，在 2026 世界机器人大会展出。抬头看，幕布上的小鸟张开了嘴。视线往下一移，原来是两根机械手指分开了。",
@@ -36,31 +36,7 @@
       "blocks": [
         {
           "text": "On a midsummer night, the shadows stir. The animals’ little theatre opens its doors.",
-          "textZh": "仲夏的夜晚，影子悄悄醒来。一座属于动物们的小剧场，就此开幕。",
-          "images": [
-            {
-              "src": "works/shadow-play-pair.webp",
-              "width": 1920,
-              "height": 1280,
-              "previews": [
-                600,
-                1000
-              ],
-              "alt": "Two silver hands cast a single winged silhouette.",
-              "altZh": "两只银色灵巧手的影子重叠，像一对展开的翅膀。"
-            },
-            {
-              "src": "works/shadow-play-palm.webp",
-              "width": 1920,
-              "height": 1280,
-              "previews": [
-                600,
-                1000
-              ],
-              "alt": "An open gloved hand and a smaller curled hand cast shadows side by side.",
-              "altZh": "戴着手套的手掌张开，旁边另一只手蜷起手指，在光里留下一道小小的剪影。"
-            }
-          ]
+          "textZh": "仲夏的夜晚，影子悄悄醒来。一座属于动物们的小剧场，就此开幕。"
         },
         {
           "cues": [
@@ -109,6 +85,35 @@
           ],
           "images": [
             {
+              "src": "works/shadow-play-pair.webp",
+              "width": 1920,
+              "height": 1280,
+              "previews": [
+                600,
+                1000
+              ],
+              "alt": "Two silver hands cast a single winged silhouette.",
+              "altZh": "两只银色灵巧手的影子重叠，像一对展开的翅膀。"
+            },
+            {
+              "src": "snaps/shadow-play.webp",
+              "width": 1920,
+              "height": 1280,
+              "alt": "A snake and a milu deer face each other in two circles of light.",
+              "altZh": "蛇和麋鹿在两束光中相望。"
+            },
+            {
+              "src": "works/shadow-play-palm.webp",
+              "width": 1920,
+              "height": 1280,
+              "previews": [
+                600,
+                1000
+              ],
+              "alt": "One hand casts the shadow of a tree as a woodpecker taps at the trunk.",
+              "altZh": "张开的手掌投出树冠的影子，一旁的啄木鸟正轻敲树干。"
+            },
+            {
               "src": "works/shadow-play-birds.webp",
               "width": 1706,
               "height": 1279,
@@ -116,8 +121,22 @@
                 600,
                 1000
               ],
-              "alt": "Two long-necked bird shadows face each other above the visible robotic arms.",
-              "altZh": "两只长颈鸟的剪影相对而立，幕布下方可以看见投出手影的机械臂。"
+              "alt": "A duckling faces a swan across the screen, with the robotic arms visible below.",
+              "altZh": "幕布上小鸭和天鹅相对而立，下方能看见投出手影的机械臂。"
+            },
+            {
+              "src": "works/shadow-play-monkey-elephant.webp",
+              "width": 720,
+              "height": 544,
+              "alt": "A monkey reaches toward an elephant with a curled trunk.",
+              "altZh": "猴子探出手，对面的大象卷起长鼻。"
+            },
+            {
+              "src": "works/shadow-play-finale.webp",
+              "width": 720,
+              "height": 544,
+              "alt": "Two little birds turn towards each other in the final act.",
+              "altZh": "终幕里，两只小鸟在灯光中转向彼此。"
             }
           ]
         }
@@ -154,8 +173,8 @@
           ]
         },
         {
-          "text": "The exhibition brought together the Beijing Economic-Technological Development Area and Tsinghua University’s Academy of Arts & Design. The performers included Yuequan Bionics’ Y-Hand M2.",
-          "textZh": "「具身花园」由北京经济技术开发区与清华大学美术学院联合打造。参与手影演出的设备包括月泉仿生的应手 Y-Hand M2。"
+          "text": "The exhibition brought together the Beijing Economic-Technological Development Area and Tsinghua University’s Academy of Arts & Design.",
+          "textZh": "「具身花园」由北京经济技术开发区与清华大学美术学院联合打造。"
         }
       ]
     }
@@ -169,8 +188,8 @@
       "href": "https://mp.weixin.qq.com/s/zpyr3hho90cex7lE09DdJw"
     },
     {
-      "label": "Yuequan Bionics · Y-Hand M2",
-      "labelZh": "月泉仿生 · 应手 Y-Hand M2",
+      "label": "Yuequan Bionics · World Robot Conference",
+      "labelZh": "月泉仿生 · 世界机器人大会现场",
       "href": "https://mp.weixin.qq.com/s/bShFlwBknJMEsFAoy1_syA"
     }
   ]

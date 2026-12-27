@@ -88,7 +88,7 @@ test('every chapter has bilingual content, its own images and playable media fil
   assert.deepEqual(counts, {
     'egopoint-bench': [3, 2],
     wristp2: [10, 21],
-    'shadow-play': [2, 5],
+    'shadow-play': [2, 8],
     palmtrack: [9, 23],
     pebbl: [9, 18],
     eatinter: [8, 19],
@@ -107,7 +107,9 @@ test('Dexterity Theatre opens six acts from one recording at Works 03', async ()
   const {default: story} = await import('../src/portfolio/cases/shadow-play.json', {with: {type: 'json'}});
   assert.match(story.introZh, /灵心巧手、月泉仿生科技共同创作/);
   assert.deepEqual(story.sections.map(section => section.titleZh), ['作品展示', '搭建']);
-  const cues = story.sections[0].blocks.flatMap(block => block.cues ?? []);
+  const {cues, images} = story.sections[0].blocks.find(block => block.cues);
+  assert.equal(images.length, cues.length);
+  assert.ok(images.every(image => image.altZh));
   assert.deepEqual(cues.map(cue => cue.start), [0, 60, 117, 168, 222, 276]);
   assert.deepEqual(cues.map(cue => cue.titleZh), [
     '蝴蝶 × 兔子', '蛇 × 麋鹿', '猫头鹰 × 啄木鸟', '小鸭 × 天鹅', '猴子 × 大象', '小鸟 × 小鸟',
