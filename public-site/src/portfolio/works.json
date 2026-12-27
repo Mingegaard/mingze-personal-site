@@ -31,6 +31,23 @@
     "video": "https://youtube.com/watch?v=YpAovtPCKt0"
   },
   {
+    "id": "shadow-play",
+    "title": "Dexterity Theatre",
+    "titleZh": "拿手好戏",
+    "tags": ["Hardware", "UX"],
+    "year": 2026,
+    "summary": "Robotic hands cast a forest of animal shadows at the 2026 World Robot Conference in Beijing.",
+    "summaryZh": "在 2026 世界机器人大会的「具身花园」里，灵巧手用影子演了一场仲夏夜的森林故事。",
+    "cover": "snaps/shadow-play.webp",
+    "width": 1920,
+    "height": 1280,
+    "coverAlt": "Two robotic arms cast animal silhouettes in separate pools of light between red curtains.",
+    "coverAltZh": "红幕之间，两侧机械臂在两束圆形灯光里投出动物剪影。",
+    "video": "works/shadow-play.mp4",
+    "duration": 308,
+    "videoSize": [720, 544]
+  },
+  {
     "id": "palmtrack",
     "title": "PalmTrack",
     "tags": [
@@ -124,22 +141,5 @@
     "height": 720,
     "coverAlt": "A hand holds a phone showing the Mercedes-Benz app.",
     "video": null
-  },
-  {
-    "id": "shadow-play",
-    "title": "Shadow Play",
-    "titleZh": "拿手好戏",
-    "tags": ["Hardware", "UX"],
-    "year": 2026,
-    "summary": "Robotic hands cast a forest of animal shadows at the 2026 World Robot Conference in Beijing.",
-    "summaryZh": "在 2026 世界机器人大会的「具身花园」里，灵巧手用影子演了一场仲夏夜的森林故事。",
-    "cover": "snaps/shadow-play.webp",
-    "width": 1920,
-    "height": 1280,
-    "coverAlt": "Two robotic arms cast animal silhouettes in separate pools of light between red curtains.",
-    "coverAltZh": "红幕之间，两侧机械臂在两束圆形灯光里投出动物剪影。",
-    "video": "works/shadow-play.mp4",
-    "duration": 308,
-    "videoSize": [720, 544]
   }
 ]

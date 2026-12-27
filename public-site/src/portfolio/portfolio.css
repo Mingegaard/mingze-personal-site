@@ -311,11 +311,27 @@
 .case-contents button[aria-current] span { color: var(--accent); }
 .case-section + .case-section { margin-top: 42px; padding-top: 36px; border-top: 1px solid var(--rule); }
 .case-section h2 { scroll-margin-top: 32px; font-size: 20px; margin-bottom: 12px; }
-.case-section-title:has(.case-cue) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.case-section-title:has(.case-cue) h2 { margin: 0; }
-.portfolio .case-cue { flex: none; font-variant-numeric: tabular-nums; }
+.case-program { list-style: none; padding: 0; margin: 20px 0; border-bottom: 1px solid var(--rule); }
+.case-program li { border-top: 1px solid var(--rule); }
+.portfolio .case-cue {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  line-height: 1.5;
+}
+.cue-title { font-weight: 550; font-size: 15px; }
+.cue-number, .cue-time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.cue-time { display: inline-flex; align-items: center; gap: 5px; }
+.cue-story { grid-column: 2 / -1; color: var(--quiet); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+.case-cue:is(:hover, :focus-visible) .cue-title { color: var(--accent); }
 .case-cue-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.case-references { margin-top: 16px; }
+.case-references { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.case-references h2 { margin-bottom: 8px; }
+.case-references .folio-actions { display: grid; justify-items: start; }
 .case-section h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .case-section h3 { font-size: 16px; margin: 26px 0 8px; line-height: 1.4; font-weight: 550; }
 .case-section p { text-shadow: 0 0 5px var(--ocean-paper); font-size: 16px; line-height: 1.7; margin-top: 10px; text-wrap: pretty; }
@@ -329,6 +345,7 @@
   background-color: white;
 }
 .work-media img { height: auto; }
+.work-media:has(+ .case-program) .folio-frame { flex-basis: 0; min-width: 0; }
 .case-clip { display: block; width: 100%; aspect-ratio: 16/9; margin-top: 16px; border-radius: 14px; background: #171717; }
 .case-paper { margin-top: 20px; }
 .case-paper summary { cursor: pointer; color: var(--accent); min-height: 44px; line-height: 44px; }
@@ -554,6 +571,8 @@
   .folio-frame { border-radius: 10px; }
 }
 @container (max-width: 420px) {
+  .portfolio .case-cue { column-gap: 6px; }
+  .cue-story { grid-column: 1 / -1; }
   .work-filters { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 0 4px; }
   .work-filters button { padding: 0; }
   .portfolio .case-facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 12px; padding: 14px; }

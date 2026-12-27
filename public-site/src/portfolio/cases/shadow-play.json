@@ -1,8 +1,8 @@
 {
   "subtitle": "拿手好戏 · A robotic hand shadow show",
-  "subtitleZh": "一场由灵巧手表演的手影戏",
-  "intro": "I co-created this piece with Linkerbot and Yuequan Bionics for the 2026 World Robot Conference. Look up at the screen and a bird opens its beak. Look down and two metal fingers part.",
-  "introZh": "我和灵心巧手、月泉仿生科技共同创作了这场手影戏，在 2026 世界机器人大会展出。抬头看，幕布上的小鸟张开了嘴。视线往下一移，原来是两根机械手指分开了。",
+  "subtitleZh": "Dexterity Theatre",
+  "intro": "I co-created this six-act shadow show with Linkerbot and Yuequan Bionics for the 2026 World Robot Conference. On the screen, a bird opens its beak. Just below it, two metal fingers part.",
+  "introZh": "我和灵心巧手、月泉仿生科技共同创作了这出六幕手影戏，在 2026 世界机器人大会展出。抬头看，幕布上的小鸟张开了嘴。视线往下一移，原来是两根机械手指分开了。",
   "facts": [
     {
       "label": "Exhibition",
@@ -31,13 +31,12 @@
   ],
   "sections": [
     {
-      "title": "Two hands, one shadow",
-      "titleZh": "两只手，一个影子",
-      "start": 4,
+      "title": "Performance",
+      "titleZh": "作品展示",
       "blocks": [
         {
-          "text": "In a forest on a midsummer night, a rabbit, a deer and a swan take turns chasing and imitating one another. Watch the pool of light on the left. Two silver hands overlap in the beam. As the fingers fan out, their shadows form a single pair of wings.",
-          "textZh": "仲夏夜的森林里，兔子、小鹿和天鹅轮番登场，互相追逐，学着对方的动作。先看左边的光圈。两只银色的灵巧手一前一后伸进光里，手指向两侧舒展，幕布上便出现了一对翅膀。",
+          "text": "On a midsummer night, the shadows stir. The animals’ little theatre opens its doors.",
+          "textZh": "仲夏的夜晚，影子悄悄醒来。一座属于动物们的小剧场，就此开幕。",
           "images": [
             {
               "src": "works/shadow-play-pair.webp",
@@ -49,20 +48,7 @@
               ],
               "alt": "Two silver hands cast a single winged silhouette.",
               "altZh": "两只银色灵巧手的影子重叠，像一对展开的翅膀。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "An open palm",
-      "titleZh": "手掌张开时",
-      "start": 129,
-      "blocks": [
-        {
-          "text": "A gloved hand opens on the right. For a moment, all five fingers are easy to count. A second, smaller shadow reaches up beside the wrist. Watch how the gap between the two shapes changes as the fingers curl.",
-          "textZh": "右边戴着手套的灵巧手张开了，五根手指清晰可数。手腕旁边又探出一个小小的影子。随着手指弯曲，两个影子之间留出的那道光也跟着变了形。",
-          "images": [
+            },
             {
               "src": "works/shadow-play-palm.webp",
               "width": 1920,
@@ -75,17 +61,52 @@
               "altZh": "戴着手套的手掌张开，旁边另一只手蜷起手指，在光里留下一道小小的剪影。"
             }
           ]
-        }
-      ]
-    },
-    {
-      "title": "Beak to beak",
-      "titleZh": "隔着光对话",
-      "start": 180,
-      "blocks": [
+        },
         {
-          "text": "Three minutes in, a long neck rises on the left. Across the dark strip between the lights, another beak opens. The two birds never have to touch. A small tilt of the wrist makes one look as though it has heard the other.",
-          "textZh": "演到第三分钟，左边的鸟伸长了脖子，右边的鸟也张开了嘴。两束光之间始终隔着一段暗处。手腕稍稍一偏，幕上的鸟就像听见了对方的声音。",
+          "cues": [
+            {
+              "start": 0,
+              "title": "Butterfly × Rabbit",
+              "titleZh": "蝴蝶 × 兔子",
+              "text": "A butterfly rides the evening breeze. A rabbit gives chase.",
+              "textZh": "蝴蝶追着晚风，兔子追着蝴蝶。"
+            },
+            {
+              "start": 60,
+              "title": "Snake × Milu Deer",
+              "titleZh": "蛇 × 麋鹿",
+              "text": "A milu deer pauses to watch a snake wind through the grass.",
+              "textZh": "蛇蜿蜒穿过草丛，麋鹿停下脚步望着它。"
+            },
+            {
+              "start": 117,
+              "title": "Owl × Woodpecker",
+              "titleZh": "猫头鹰 × 啄木鸟",
+              "text": "An owl listens in the dark. A woodpecker taps out a reply.",
+              "textZh": "猫头鹰在夜色里倾听，啄木鸟轻敲树干回应。"
+            },
+            {
+              "start": 168,
+              "title": "Duckling × Swan",
+              "titleZh": "小鸭 × 天鹅",
+              "text": "A swan slows its wingbeats so a duckling can follow along.",
+              "textZh": "小鸭学着天鹅展开翅膀，天鹅也放慢了动作。"
+            },
+            {
+              "start": 222,
+              "title": "Monkey × Elephant",
+              "titleZh": "猴子 × 大象",
+              "text": "A monkey reaches out a hand. An elephant edges closer.",
+              "textZh": "猴子伸出手，大象也慢慢靠近。"
+            },
+            {
+              "start": 276,
+              "title": "Bird × Bird",
+              "titleZh": "小鸟 × 小鸟",
+              "text": "Two birds chase each other, then settle as the curtain falls.",
+              "textZh": "两只小鸟追逐、停驻，仲夏夜的小剧场落幕。"
+            }
+          ],
           "images": [
             {
               "src": "works/shadow-play-birds.webp",
@@ -103,8 +124,8 @@
       ]
     },
     {
-      "title": "Setting the stage",
-      "titleZh": "从布展到开演",
+      "title": "Stage setup",
+      "titleZh": "搭建",
       "blocks": [
         {
           "text": "The stage sat inside a curved wall at the Embodied Garden exhibition. Red curtains framed the screen. Cutouts of trees and birds along its lower edge gave the moving shadows a place to land and left the arms in view.",
@@ -139,6 +160,8 @@
       ]
     }
   ],
+  "referencesTitle": "Press coverage",
+  "referencesTitleZh": "相关报道",
   "references": [
     {
       "label": "inBeijing · Exhibition story",

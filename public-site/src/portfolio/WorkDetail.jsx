@@ -51,6 +51,23 @@ function PaperReader({paper}) {
   </details>;
 }
 
+function Programme({cues, read, labels, watch}) {
+  return <ol className="case-program">
+    {cues.map((cue, index) => <li key={cue.start}>
+      <button type="button" className="case-cue" onClick={() => watch(cue.start)}>
+        <span className="cue-number" aria-hidden="true">{number(index + 1)}</span>
+        <span className="cue-title">{read(cue,'title')}</span>
+        <span className="cue-time">
+          <PortfolioIcon name="play" size={15}/>
+          <span className="case-cue-label">{labels.watch}</span>
+          {timecode(cue.start)}
+        </span>
+        <span className="cue-story">{read(cue,'text')}</span>
+      </button>
+    </li>)}
+  </ol>;
+}
+
 function Contents({sections, labels, read, pane}) {
   const [current, setCurrent] = useState(0);
   useEffect(() => {
@@ -135,18 +152,11 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
       <Contents {...{sections, labels, read, pane}}/>
       <div className="case-chapters">
         {sections.map((section, i) => <section className="case-section" key={i}>
-          <div className="case-section-title">
-            <h2 tabIndex={-1}>{read(section,'title')}</h2>
-            {section.start != null && <button type="button" className="folio-link case-cue"
-              onClick={() => watch(section.start)}>
-              <PortfolioIcon name="play" size={15}/>
-              <span className="case-cue-label">{labels.watch} · {read(section,'title')}</span>
-              {timecode(section.start)}
-            </button>}
-          </div>
+          <h2 tabIndex={-1}>{read(section,'title')}</h2>
           {section.blocks.map((block, j) => <React.Fragment key={j}>
             {block.heading && <h3>{read(block,'heading')}</h3>}
             {block.text && read(block,'text').split(/\n\n+/).map((paragraph,k) => <p key={k}>{paragraph}</p>)}
+            {block.cues && <Programme cues={block.cues} {...{read, labels, watch}}/>}
             {!!block.images?.length && <div className="work-media">
               {block.images.map(photo => <button type="button" className="folio-frame" key={photo.src}
                 onClick={() => select(images.indexOf(photo))}>
@@ -162,9 +172,12 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
               src={asset('works/' + work.id + '-' + block.clip + '.mp4')}/>}
           </React.Fragment>)}
         </section>)}
-        {study.references && <div className="folio-actions case-references">
-          {study.references.map(ref => <External key={ref.href} href={ref.href}>{read(ref,'label')}</External>)}
-        </div>}
+        {study.references && <aside className="case-references">
+          <h2>{read(study,'referencesTitle')}</h2>
+          <div className="folio-actions">
+            {study.references.map(ref => <External key={ref.href} href={ref.href}>{read(ref,'label')}</External>)}
+          </div>
+        </aside>}
       </div>
     </div>
     <footer className="case-end">

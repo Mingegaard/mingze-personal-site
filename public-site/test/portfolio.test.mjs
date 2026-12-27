@@ -64,7 +64,7 @@ test('every chapter has bilingual content, its own images and playable media fil
     for (const section of story.sections) {
       assert.ok(section.title && section.titleZh && section.blocks.length);
       for (const block of section.blocks) {
-        assert.ok(block.text || block.images?.length || block.clip);
+        assert.ok(block.text || block.images?.length || block.cues?.length || block.clip);
         if (block.heading) assert.ok(block.headingZh);
         if (block.text) assert.ok(block.textZh);
         if (block.clip) {
@@ -88,23 +88,33 @@ test('every chapter has bilingual content, its own images and playable media fil
   assert.deepEqual(counts, {
     'egopoint-bench': [3, 2],
     wristp2: [10, 21],
+    'shadow-play': [2, 5],
     palmtrack: [9, 23],
     pebbl: [9, 18],
     eatinter: [8, 19],
     'beyond-qomolangma': [2, 4],
     alibaba: [3, 5],
     'mercedes-benz': [3, 3],
-    'shadow-play': [4, 5],
   });
 });
 
-test('Shadow Play has bilingual credits and cues into one streamable recording', async () => {
-  const work = projects.find(work => work.id === 'shadow-play');
+test('Dexterity Theatre opens six acts from one recording at Works 03', async () => {
+  const work = projects[2];
+  assert.equal(work.id, 'shadow-play');
+  assert.equal(work.title, 'Dexterity Theatre');
   assert.equal(work.titleZh, '拿手好戏');
   assert.ok(work.coverAltZh);
   const {default: story} = await import('../src/portfolio/cases/shadow-play.json', {with: {type: 'json'}});
   assert.match(story.introZh, /灵心巧手、月泉仿生科技共同创作/);
-  assert.deepEqual(story.sections.flatMap(s => s.start == null ? [] : [s.start]), [4, 129, 180]);
+  assert.deepEqual(story.sections.map(section => section.titleZh), ['作品展示', '搭建']);
+  const cues = story.sections[0].blocks.flatMap(block => block.cues ?? []);
+  assert.deepEqual(cues.map(cue => cue.start), [0, 60, 117, 168, 222, 276]);
+  assert.deepEqual(cues.map(cue => cue.titleZh), [
+    '蝴蝶 × 兔子', '蛇 × 麋鹿', '猫头鹰 × 啄木鸟', '小鸭 × 天鹅', '猴子 × 大象', '小鸟 × 小鸟',
+  ]);
+  assert.ok(cues.every(cue => cue.title && cue.text && cue.textZh && cue.start < work.duration));
+  assert.equal(story.referencesTitleZh, '相关报道');
+  assert.equal(story.references.length, 2);
   assert.deepEqual(work.videoSize, [720, 544]);
   assert.equal(work.duration, 308);
   const movie = await readFile(new URL('../public/' + work.video, import.meta.url));
