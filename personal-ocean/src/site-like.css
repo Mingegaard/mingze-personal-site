@@ -54,13 +54,13 @@ body[data-ds-dark-theme] .personal-guestbook { --like-blue: #85bbed; }
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.site-like-note, .site-like-error {
+.site-like-error {
+  max-width: 34ch;
   font-size: 11px;
   line-height: 1.5;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-primary);
   text-shadow: 0 0 5px var(--ocean-paper);
 }
-.site-like-error { color: var(--dsw-alias-label-primary); max-width: 34ch; }
 @media (hover: hover) {
   .site-like-action:hover {
     transform: translateY(-1px);

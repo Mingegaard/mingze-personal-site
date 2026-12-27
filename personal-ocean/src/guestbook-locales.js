@@ -13,18 +13,18 @@ const rows = {
 };
 
 const likes = {
-  zh: ['给网站点赞', '点赞会记录 IP，用于防刷。', '全站共 {count} 个赞', '未能确认点赞，请重试。', '点赞太快了，请稍后再试。'],
-  en: ['Like this site', 'We log your IP to prevent spam.', 'Site likes: {count}', 'Like not confirmed. Try again.', 'Too many likes. Try again shortly.'],
-  ja: ['サイトにいいね', '不正防止のため IP を記録します。', 'いいねの合計 {count} 件', 'いいねを確認できません。再試行してください。', '少し待ってから再試行してください。'],
-  es: ['Me gusta este sitio', 'Guardamos tu IP para evitar abusos.', 'Me gusta del sitio: {count}', 'No se pudo confirmar. Inténtalo de nuevo.', 'Espera un momento antes de volver a votar.'],
-  fr: ['J’aime ce site', 'Votre IP est enregistrée pour éviter les abus.', 'Mentions J’aime du site : {count}', 'Échec de la confirmation. Réessayez.', 'Trop de votes. Réessayez dans un instant.'],
-  de: ['Seite liken', 'Wir speichern deine IP zum Schutz vor Spam.', 'Likes der Website: {count}', 'Like nicht bestätigt. Bitte erneut versuchen.', 'Zu viele Likes. Bitte warte kurz.'],
-  ru: ['Нравится сайт', 'Для защиты от спама мы сохраняем ваш IP.', 'Лайков на сайте: {count}', 'Не удалось подтвердить лайк. Попробуйте ещё раз.', 'Слишком часто. Повторите позже.'],
-  pt: ['Gosto deste site', 'Guardamos o seu IP para evitar abusos.', 'Gostos no site: {count}', 'Não foi possível confirmar. Tente novamente.', 'Demasiados gostos. Aguarde um pouco.'],
+  zh: ['给网站点赞', '全站共 {count} 个赞', '未能确认点赞，请重试。', '点赞太快了，请稍后再试。'],
+  en: ['Like this site', 'Site likes: {count}', 'Like not confirmed. Try again.', 'Too many likes. Try again shortly.'],
+  ja: ['サイトにいいね', 'いいねの合計 {count} 件', 'いいねを確認できません。再試行してください。', '少し待ってから再試行してください。'],
+  es: ['Me gusta este sitio', 'Me gusta del sitio: {count}', 'No se pudo confirmar. Inténtalo de nuevo.', 'Espera un momento antes de volver a votar.'],
+  fr: ['J’aime ce site', 'Mentions J’aime du site : {count}', 'Échec de la confirmation. Réessayez.', 'Trop de votes. Réessayez dans un instant.'],
+  de: ['Seite liken', 'Likes der Website: {count}', 'Like nicht bestätigt. Bitte erneut versuchen.', 'Zu viele Likes. Bitte warte kurz.'],
+  ru: ['Нравится сайт', 'Лайков на сайте: {count}', 'Не удалось подтвердить лайк. Попробуйте ещё раз.', 'Слишком часто. Повторите позже.'],
+  pt: ['Gosto deste site', 'Gostos no site: {count}', 'Não foi possível confirmar. Tente novamente.', 'Demasiados gostos. Aguarde um pouco.'],
 };
 
 export const guestbookLocales = Object.fromEntries(Object.entries(rows).map(([locale, values]) => {
-  const [likeSite, likePrivacy, likeTotal, likeError, likeLimit] = likes[locale];
+  const [likeSite, likeTotal, likeError, likeLimit] = likes[locale];
   return [locale, {...Object.fromEntries(keys.map((key, index) => [key, values[index]])),
-    likeSite, likePrivacy, likeTotal, likeError, likeLimit}];
+    likeSite, likeTotal, likeError, likeLimit}];
 }));

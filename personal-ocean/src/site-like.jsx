@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './site-like.css';
 
 // Offsets in pixels from the heart. Keep the lower spray above the composer.
@@ -25,7 +25,6 @@ function Heart({burst}) {
 }
 
 export function SiteLike({api,t}) {
-  const noteId = useId();
   const [count,setCount] = useState(null);
   const [busy,setBusy] = useState(false);
   const [burst,setBurst] = useState(0);
@@ -64,13 +63,12 @@ export function SiteLike({api,t}) {
 
   const total = count?.toLocaleString(t('locale'));
   return <div className="site-like">
-    <button type="button" className="site-like-action" onClick={like} aria-describedby={noteId}
+    <button type="button" className="site-like-action" onClick={like}
       aria-disabled={busy} aria-busy={busy} data-liked={burst > 0 || undefined}>
       <Heart burst={burst}/>
       <span>{t('likeSite')}</span>
       <span className="site-like-count" aria-hidden="true" key={count}>{total ?? '–'}</span>
     </button>
-    <span id={noteId} className="site-like-note">{t('likePrivacy')}</span>
     <span role="status" aria-atomic="true" className="guestbook-sr-only">{total && t('likeTotal',{count:total})}</span>
     {error && <span role="alert" className="site-like-error">{t(error)}</span>}
   </div>;
