@@ -28,7 +28,7 @@ function followPointer(event) {
   note.style.setProperty('--note-position', Math.round(x - origin.left) + 'px ' + Math.round(y - origin.top) + 'px');
 }
 
-function GalleryCover({work, lazy}) {
+function GalleryCover({work, locale, lazy}) {
   const canvas = useRef(null);
   const [mode, setMode] = useState('loading');
   function renderCover(event) {
@@ -40,7 +40,7 @@ function GalleryCover({work, lazy}) {
     }
   }
   return <div className="work-art" data-mode={mode}>
-    <Cover work={work} lazy={lazy} onLoad={renderCover}
+    <Cover work={work} locale={locale} lazy={lazy} onLoad={renderCover}
       sizes="(max-width: 759px) calc(100vw - 108px), (max-width: 900px) 85vw, min(46vw, 680px)"/>
     <canvas ref={canvas} aria-hidden="true"/>
   </div>;
@@ -100,10 +100,10 @@ function ProjectGallery({filtered, locale, pane}) {
     {filtered.map((work, index) => <a href={workUrl(work)} key={work.id} className="work-card"
       onPointerEnter={followPointer} onPointerMove={followPointer}
       aria-labelledby={'title-' + work.id} aria-describedby={'note-' + work.id}>
-      <GalleryCover work={work} lazy={index >= 2}/>
+      <GalleryCover work={work} locale={locale} lazy={index >= 2}/>
       <div className="work-card-title">
         <span className="folio-meta" aria-hidden="true">{number(works.indexOf(work) + 1)}</span>
-        <h2 id={'title-' + work.id}>{work.title}</h2>
+        <h2 id={'title-' + work.id}>{locale === 'zh' && work.titleZh || work.title}</h2>
         <PortfolioIcon name="arrow" size={20}/>
       </div>
       <div className="work-note" id={'note-' + work.id}>

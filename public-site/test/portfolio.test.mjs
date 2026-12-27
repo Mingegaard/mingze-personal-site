@@ -48,12 +48,17 @@ test('every chapter has bilingual content, its own images and playable media fil
     assert.match(path, /^works\/[a-z0-9-]+\.mp4$/);
     assert.ok((await stat(new URL('../public/' + path, import.meta.url))).size > 1024);
   };
-  for (const {id} of projects) {
+  for (const {id, video} of projects) {
     const text = await readFile(new URL('../src/portfolio/cases/' + id + '.json', import.meta.url), 'utf8');
     assert.doesNotMatch(text, /mingegaard\.github\.io/i);
     const story = JSON.parse(text);
     assert.ok(story.subtitle && story.subtitleZh && story.intro && story.introZh);
     assert.ok(story.facts.every(f => f.label && f.value && f.labelZh && f.valueZh));
+    if (video?.startsWith('works/')) await checkMovie(video);
+    for (const ref of story.references ?? []) {
+      assert.ok(ref.label && ref.labelZh);
+      assert.equal(new URL(ref.href).protocol, 'https:');
+    }
     if (story.demo) await checkMovie(story.demo);
     const start = files.size;
     for (const section of story.sections) {
@@ -89,7 +94,22 @@ test('every chapter has bilingual content, its own images and playable media fil
     'beyond-qomolangma': [2, 4],
     alibaba: [3, 5],
     'mercedes-benz': [3, 3],
+    'shadow-play': [4, 5],
   });
+});
+
+test('Shadow Play has bilingual credits and cues into one streamable recording', async () => {
+  const work = projects.find(work => work.id === 'shadow-play');
+  assert.equal(work.titleZh, '拿手好戏');
+  assert.ok(work.coverAltZh);
+  const {default: story} = await import('../src/portfolio/cases/shadow-play.json', {with: {type: 'json'}});
+  assert.match(story.introZh, /灵心巧手、月泉仿生科技共同创作/);
+  assert.deepEqual(story.sections.flatMap(s => s.start == null ? [] : [s.start]), [4, 129, 180]);
+  assert.deepEqual(work.videoSize, [720, 544]);
+  assert.equal(work.duration, 308);
+  const movie = await readFile(new URL('../public/' + work.video, import.meta.url));
+  assert.ok(movie.includes('avc1') && movie.includes('mp4a'));
+  assert.ok(movie.indexOf('moov') > 0 && movie.indexOf('moov') < movie.indexOf('mdat'));
 });
 
 test('paper links resolve to a project on this site', () => {

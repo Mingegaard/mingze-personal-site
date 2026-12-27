@@ -1,0 +1,154 @@
+{
+  "subtitle": "拿手好戏 · A robotic hand shadow show",
+  "subtitleZh": "一场由灵巧手表演的手影戏",
+  "intro": "I co-created this piece with Linkerbot and Yuequan Bionics for the 2026 World Robot Conference. Look up at the screen and a bird opens its beak. Look down and two metal fingers part.",
+  "introZh": "我和灵心巧手、月泉仿生科技共同创作了这场手影戏，在 2026 世界机器人大会展出。抬头看，幕布上的小鸟张开了嘴。视线往下一移，原来是两根机械手指分开了。",
+  "facts": [
+    {
+      "label": "Exhibition",
+      "labelZh": "展览",
+      "value": "Embodied Garden",
+      "valueZh": "具身花园科技艺术展"
+    },
+    {
+      "label": "Location",
+      "labelZh": "地点",
+      "value": "Beijing, China",
+      "valueZh": "北京 · 北人亦创国际会展中心"
+    },
+    {
+      "label": "Date",
+      "labelZh": "时间",
+      "value": "August 2026",
+      "valueZh": "2026 年 8 月"
+    },
+    {
+      "label": "Role",
+      "labelZh": "我的角色",
+      "value": "Co-creator",
+      "valueZh": "共同创作"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Two hands, one shadow",
+      "titleZh": "两只手，一个影子",
+      "start": 4,
+      "blocks": [
+        {
+          "text": "In a forest on a midsummer night, a rabbit, a deer and a swan take turns chasing and imitating one another. Watch the pool of light on the left. Two silver hands overlap in the beam. As the fingers fan out, their shadows form a single pair of wings.",
+          "textZh": "仲夏夜的森林里，兔子、小鹿和天鹅轮番登场，互相追逐，学着对方的动作。先看左边的光圈。两只银色的灵巧手一前一后伸进光里，手指向两侧舒展，幕布上便出现了一对翅膀。",
+          "images": [
+            {
+              "src": "works/shadow-play-pair.webp",
+              "width": 1920,
+              "height": 1280,
+              "previews": [
+                600,
+                1000
+              ],
+              "alt": "Two silver hands cast a single winged silhouette.",
+              "altZh": "两只银色灵巧手的影子重叠，像一对展开的翅膀。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An open palm",
+      "titleZh": "手掌张开时",
+      "start": 129,
+      "blocks": [
+        {
+          "text": "A gloved hand opens on the right. For a moment, all five fingers are easy to count. A second, smaller shadow reaches up beside the wrist. Watch how the gap between the two shapes changes as the fingers curl.",
+          "textZh": "右边戴着手套的灵巧手张开了，五根手指清晰可数。手腕旁边又探出一个小小的影子。随着手指弯曲，两个影子之间留出的那道光也跟着变了形。",
+          "images": [
+            {
+              "src": "works/shadow-play-palm.webp",
+              "width": 1920,
+              "height": 1280,
+              "previews": [
+                600,
+                1000
+              ],
+              "alt": "An open gloved hand and a smaller curled hand cast shadows side by side.",
+              "altZh": "戴着手套的手掌张开，旁边另一只手蜷起手指，在光里留下一道小小的剪影。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Beak to beak",
+      "titleZh": "隔着光对话",
+      "start": 180,
+      "blocks": [
+        {
+          "text": "Three minutes in, a long neck rises on the left. Across the dark strip between the lights, another beak opens. The two birds never have to touch. A small tilt of the wrist makes one look as though it has heard the other.",
+          "textZh": "演到第三分钟，左边的鸟伸长了脖子，右边的鸟也张开了嘴。两束光之间始终隔着一段暗处。手腕稍稍一偏，幕上的鸟就像听见了对方的声音。",
+          "images": [
+            {
+              "src": "works/shadow-play-birds.webp",
+              "width": 1706,
+              "height": 1279,
+              "previews": [
+                600,
+                1000
+              ],
+              "alt": "Two long-necked bird shadows face each other above the visible robotic arms.",
+              "altZh": "两只长颈鸟的剪影相对而立，幕布下方可以看见投出手影的机械臂。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Setting the stage",
+      "titleZh": "从布展到开演",
+      "blocks": [
+        {
+          "text": "The stage sat inside a curved wall at the Embodied Garden exhibition. Red curtains framed the screen. Cutouts of trees and birds along its lower edge gave the moving shadows a place to land and left the arms in view.",
+          "textZh": "在「具身花园」的展厅里，小剧场嵌在一面弧形墙内。红幕从两侧垂下，幕布下沿的树丛和小鸟剪影给活动的手影留了一处落脚的地方，也让观众能看清机械臂的动作。",
+          "images": [
+            {
+              "src": "works/shadow-play-installation.webp",
+              "width": 1706,
+              "height": 1279,
+              "previews": [
+                600
+              ],
+              "alt": "Two installers on ladders fit the curved panel above the shadow theatre.",
+              "altZh": "布展人员站在梯子上，安装手影剧场上方的弧形面板。"
+            },
+            {
+              "src": "works/shadow-play-onsite.webp",
+              "width": 1706,
+              "height": 1279,
+              "previews": [
+                600
+              ],
+              "alt": "On site in a white hard hat, with the screen and red curtains behind me.",
+              "altZh": "布展现场，我戴着白色安全帽，身后是剧场的幕布和红帘。"
+            }
+          ]
+        },
+        {
+          "text": "The exhibition brought together the Beijing Economic-Technological Development Area and Tsinghua University’s Academy of Arts & Design. The performers included Yuequan Bionics’ Y-Hand M2.",
+          "textZh": "「具身花园」由北京经济技术开发区与清华大学美术学院联合打造。参与手影演出的设备包括月泉仿生的应手 Y-Hand M2。"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "inBeijing · Exhibition story",
+      "labelZh": "北京印迹 · 走进拿手好戏",
+      "href": "https://mp.weixin.qq.com/s/zpyr3hho90cex7lE09DdJw"
+    },
+    {
+      "label": "Yuequan Bionics · Y-Hand M2",
+      "labelZh": "月泉仿生 · 应手 Y-Hand M2",
+      "href": "https://mp.weixin.qq.com/s/bShFlwBknJMEsFAoy1_syA"
+    }
+  ]
+}

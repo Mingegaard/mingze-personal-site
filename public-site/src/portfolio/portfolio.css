@@ -311,6 +311,11 @@
 .case-contents button[aria-current] span { color: var(--accent); }
 .case-section + .case-section { margin-top: 42px; padding-top: 36px; border-top: 1px solid var(--rule); }
 .case-section h2 { scroll-margin-top: 32px; font-size: 20px; margin-bottom: 12px; }
+.case-section-title:has(.case-cue) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.case-section-title:has(.case-cue) h2 { margin: 0; }
+.portfolio .case-cue { flex: none; font-variant-numeric: tabular-nums; }
+.case-cue-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.case-references { margin-top: 16px; }
 .case-section h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .case-section h3 { font-size: 16px; margin: 26px 0 8px; line-height: 1.4; font-weight: 550; }
 .case-section p { text-shadow: 0 0 5px var(--ocean-paper); font-size: 16px; line-height: 1.7; margin-top: 10px; text-wrap: pretty; }
@@ -334,7 +339,7 @@
 .case-end a:last-child:hover { color: var(--accent); }
 .case-player {
   padding: 0;
-  width: min(100vw - 32px, 1120px, (100dvh - 100px) * 16 / 9);
+  width: min(100vw - 32px, 1120px, (100dvh - 100px) * var(--player-ratio));
   border: 0;
   border-radius: 18px;
   background: #141414;
@@ -346,7 +351,7 @@
 .player-bar a { display: flex; align-items: center; gap: 4px; min-height: 44px; }
 .player-bar button { flex: none; width: 44px; height: 44px; border-radius: 50%; }
 .player-bar button:hover { background: #ffffff20; }
-.case-player :is(iframe,video) { display: block; background: black; border: 0; width: 100%; aspect-ratio: 16/9; }
+.case-player :is(iframe,video) { display: block; background: black; border: 0; width: 100%; aspect-ratio: var(--player-ratio); }
 
 /* Bibliography */
 .paper {

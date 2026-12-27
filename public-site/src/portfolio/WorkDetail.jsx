@@ -1,11 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { asset, Cover, number } from './Elements.jsx';
+import { asset, Cover, External, number } from './Elements.jsx';
 import { PortfolioIcon } from './Icon.jsx';
 import { Lightbox } from './Lightbox.jsx';
 import papers from './publications.json';
 
 // Keep the case studies in the detail chunk, out of the chat and index bundles.
 const cases = import.meta.glob('./cases/*.json', {eager: true, import: 'default'});
+const timecode = seconds => number(Math.floor(seconds / 60)) + ':' + number(seconds % 60);
 
 function photoSources(photo) {
   if (!photo.previews) return undefined;
@@ -14,27 +15,28 @@ function photoSources(photo) {
   return [...previews, asset(photo.src) + ' ' + photo.width + 'w'].join(', ');
 }
 
-function MediaDialog({work, source, labels, closeLabel, dismiss}) {
+function MediaDialog({work, title, source, labels, closeLabel, dismiss}) {
   const dialog = useRef(null);
   useLayoutEffect(() => {
     const el = dialog.current;
     el.showModal();
     return () => el.close();
   }, []);
-  return <dialog ref={dialog} className="case-player" aria-label={work.title} onCancel={dismiss}
+  const [width, height] = work.videoSize ?? [16, 9];
+  return <dialog ref={dialog} className="case-player" style={{'--player-ratio': width / height}} aria-label={title} onCancel={dismiss}
     onClick={event => { if (event.target === dialog.current) dismiss(); }}>
     <div className="player-bar">
-      <span>{work.title}</span>
+      <span>{title}</span>
       {source.youtube && <a href={work.video} target="_blank" rel="noopener noreferrer">
         YouTube <PortfolioIcon name="outbound" size={14}/>
       </a>}
       <button type="button" aria-label={closeLabel} onClick={dismiss}><PortfolioIcon name="close" size={22}/></button>
     </div>
     {source.youtube
-      ? <iframe title={work.title + ' · ' + labels.watch} allow="autoplay; encrypted-media; picture-in-picture"
+      ? <iframe title={title + ' · ' + labels.watch} allow="autoplay; encrypted-media; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin" allowFullScreen
           src={'https://www.youtube-nocookie.com/embed/' + source.youtube + '?autoplay=1'}/>
-      : <video controls autoPlay playsInline src={source.src} aria-label={work.title}/>}
+      : <video controls autoPlay playsInline src={source.src} aria-label={title}/>}
   </dialog>;
 }
 
@@ -88,15 +90,19 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
   const study = cases['./cases/' + work.id + '.json'];
   const {sections, facts} = study;
   const read = (item, key) => locale === 'zh' && item[key + 'Zh'] || item[key];
+  const title = read(work, 'title');
   const images = sections.flatMap(section => section.blocks.flatMap(block => block.images || []));
   const paper = papers.find(item => item.work === work.id);
-  function watch() {
-    if (work.video.endsWith('.mp4')) return play({src: work.video});
+  function watch(seconds = 0) {
+    if (work.video.endsWith('.mp4')) {
+      const src = work.video.startsWith('works/') ? asset(work.video) : work.video;
+      return play({src: seconds ? src + '#t=' + seconds : src});
+    }
     const url = new URL(work.video);
     play({youtube: url.searchParams.get('v') || url.pathname.slice(1)});
   }
   const demo = study.demo && (() => play({src: asset(study.demo)}));
-  const cover = <Cover work={work}/>;
+  const cover = <Cover work={work} locale={locale}/>;
   return <article className="work-detail" data-enter="">
     <div className="work-trail">
       <a className="folio-link work-back" href="#works"><PortfolioIcon name="back"/>{labels.works}</a>
@@ -104,12 +110,13 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
     </div>
     <header className="work-lead">
       <div>
-        <h1>{work.title}</h1>
+        <h1>{title}</h1>
         <p className="work-subtitle">{read(study,'subtitle')}</p>
         <p className="work-summary">{read(study,'intro')}</p>
         {(work.video || paper) && <div className="folio-actions">
-          {work.video && <button className="folio-link" type="button" onClick={watch}>
+          {work.video && <button className="folio-link" type="button" onClick={() => watch()}>
             <PortfolioIcon name="play" size={16}/>{labels.watch}
+            {work.duration && <span>· {timecode(work.duration)}</span>}
           </button>}
           {paper && <a className="folio-link" href={'#publications/' + work.id}>
             <PortfolioIcon name="publications" size={16}/>{paper.venue} {paper.year}
@@ -118,7 +125,7 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
       </div>
       {demo || work.video
         ? <button type="button" className="folio-frame case-cover" aria-label={demo ? labels.demo : labels.watch}
-            onClick={demo || watch}>{cover}<span><PortfolioIcon name="play" size={23}/></span></button>
+            onClick={demo || (() => watch())}>{cover}<span><PortfolioIcon name="play" size={23}/></span></button>
         : <div className="folio-frame">{cover}</div>}
     </header>
     {!!facts.length && <dl className="case-facts">
@@ -128,7 +135,15 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
       <Contents {...{sections, labels, read, pane}}/>
       <div className="case-chapters">
         {sections.map((section, i) => <section className="case-section" key={i}>
-          <h2 tabIndex={-1}>{read(section,'title')}</h2>
+          <div className="case-section-title">
+            <h2 tabIndex={-1}>{read(section,'title')}</h2>
+            {section.start != null && <button type="button" className="folio-link case-cue"
+              onClick={() => watch(section.start)}>
+              <PortfolioIcon name="play" size={15}/>
+              <span className="case-cue-label">{labels.watch} · {read(section,'title')}</span>
+              {timecode(section.start)}
+            </button>}
+          </div>
           {section.blocks.map((block, j) => <React.Fragment key={j}>
             {block.heading && <h3>{read(block,'heading')}</h3>}
             {block.text && read(block,'text').split(/\n\n+/).map((paragraph,k) => <p key={k}>{paragraph}</p>)}
@@ -147,14 +162,17 @@ export default function WorkDetail({work, next, labels, locale, pane, closeLabel
               src={asset('works/' + work.id + '-' + block.clip + '.mp4')}/>}
           </React.Fragment>)}
         </section>)}
+        {study.references && <div className="folio-actions case-references">
+          {study.references.map(ref => <External key={ref.href} href={ref.href}>{read(ref,'label')}</External>)}
+        </div>}
       </div>
     </div>
     <footer className="case-end">
       <a className="folio-link work-back" href="#works"><PortfolioIcon name="back"/>{labels.works}</a>
-      <a href={'#works/' + next.id}><span>{labels.nextProject}</span>{next.title}<PortfolioIcon name="arrow"/></a>
+      <a href={'#works/' + next.id}><span>{labels.nextProject}</span>{read(next,'title')}<PortfolioIcon name="arrow"/></a>
     </footer>
-    {selected !== null && <Lightbox photos={images} start={selected} title={work.title} dismiss={() => select(null)}
+    {selected !== null && <Lightbox photos={images} start={selected} title={title} dismiss={() => select(null)}
       {...{locale, labels, closeLabel}}/>}
-    {player && <MediaDialog source={player} dismiss={() => play(null)} {...{work, labels, closeLabel}}/>}
+    {player && <MediaDialog source={player} dismiss={() => play(null)} {...{work, title, labels, closeLabel}}/>}
   </article>;
 }
