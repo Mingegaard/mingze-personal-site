@@ -31,7 +31,29 @@ function imageAt(url) {
 export function loadPoster(dark) {
   return imageAt(`${import.meta.env.BASE_URL}portrait/badge-ascii${dark ? '-dark' : ''}.webp`);
 }
-export function loadQr() { return imageAt(qrUrl); }
+
+let qrPrint;
+export async function loadQr() {
+  const qr = await imageAt(qrUrl);
+  if (!qr || qrPrint) return qrPrint ?? null;
+
+  // Render the WeChat code in black once for both the 3D and static badge.
+  const canvas = document.createElement('canvas');
+  canvas.width = qr.naturalWidth;
+  canvas.height = qr.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(qr, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const {data} = pixels;
+  for (let i = 0; i < data.length; i += 4) {
+    // Retain a narrow antialiased edge between the orange ink and white paper.
+    const light = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    data[i] = data[i + 1] = data[i + 2] = (light - 160) * 4;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  qrPrint = canvas;
+  return qrPrint;
+}
 
 function label(ctx, text, font, x, y, align = 'left') {
   ctx.font = font;
